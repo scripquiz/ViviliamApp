@@ -1,9 +1,23 @@
 apply plugin: 'com.android.application'
 
-def releaseStoreFile = findProperty('VIVILIAM_RELEASE_STORE_FILE') ?: '../../viviliam-key.keystore'
-def releaseStorePassword = findProperty('VIVILIAM_RELEASE_STORE_PASSWORD') ?: 'viviliam'
-def releaseKeyAlias = findProperty('VIVILIAM_RELEASE_KEY_ALIAS') ?: 'viviliam'
-def releaseKeyPassword = findProperty('VIVILIAM_RELEASE_KEY_PASSWORD') ?: 'viviliam'
+// Release signing values come from ~/.gradle/gradle.properties (outside the repo).
+// No defaults: a release build fails with a clear message if any are missing.
+def releaseSigningPropNames = [
+    'VIVILIAM_RELEASE_STORE_FILE',
+    'VIVILIAM_RELEASE_STORE_PASSWORD',
+    'VIVILIAM_RELEASE_KEY_ALIAS',
+    'VIVILIAM_RELEASE_KEY_PASSWORD',
+]
+def missingReleaseSigningProps = releaseSigningPropNames.findAll { !findProperty(it) }
+
+gradle.taskGraph.whenReady { graph ->
+    def buildingRelease = graph.allTasks.any { it.project == project && it.name.contains('Release') }
+    if (buildingRelease && !missingReleaseSigningProps.isEmpty()) {
+        throw new GradleException(
+            "Release signing properties missing: ${missingReleaseSigningProps.join(', ')}. " +
+            "Add them to ~/.gradle/gradle.properties (C:/Users/<you>/.gradle/gradle.properties).")
+    }
+}
 
 android {
     namespace = "com.viviliam.app"
@@ -41,10 +55,12 @@ android {
     signingConfigs {
         release {
             // Property-driven signing keeps builds non-interactive in CI/local terminals.
-            storeFile file(releaseStoreFile)
-            storePassword releaseStorePassword
-            keyAlias releaseKeyAlias
-            keyPassword releaseKeyPassword
+            if (missingReleaseSigningProps.isEmpty()) {
+                storeFile file(findProperty('VIVILIAM_RELEASE_STORE_FILE'))
+                storePassword findProperty('VIVILIAM_RELEASE_STORE_PASSWORD')
+                keyAlias findProperty('VIVILIAM_RELEASE_KEY_ALIAS')
+                keyPassword findProperty('VIVILIAM_RELEASE_KEY_PASSWORD')
+            }
         }
     }
     

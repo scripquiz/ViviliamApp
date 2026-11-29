@@ -65,16 +65,9 @@ const config: CapacitorConfig = {
     webContentsDebuggingEnabled: true,
     // Android build configuration
     buildOptions: {
-      keystorePath: '../viviliam-key.keystore',
-      keystoreAlias: 'key0',
+      keystorePath: 'C:/Users/viviliam/keys/viviliam-key.keystore',
+      keystoreAlias: 'viviliam',
     },
-  },
-  ios: {
-    contentInset: 'automatic',
-    backgroundColor: '#ffffff',
-    allowsLinkPreview: false,
-    // Optimize iOS network handling
-    preferredContentMode: 'mobile',
   },
 };
 

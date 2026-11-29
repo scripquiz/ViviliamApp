@@ -12,7 +12,6 @@ import { IonicSafeString } from '@ionic/angular/standalone';
 import { ShareService } from '../providers/share.service';
 import { IonLoaderService } from '../ion-loader.service';
 import { AlertController } from '@ionic/angular/standalone';
-//import { InAppBrowser, InAppBrowserObject } from '@ionic-native/in-app-browser/ngx';
 import { Browser } from '@capacitor/browser';
 import { App } from '@capacitor/app';
 import { addIcons } from "ionicons";

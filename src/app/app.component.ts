@@ -8,8 +8,6 @@ import {
   Platform,
   NavController
 } from '@ionic/angular/standalone';
-// Remove Cordova ScreenOrientation import
-// import { ScreenOrientation } from '@awesome-cordova-plugins/screen-orientation/ngx';
 // Import the new ScreenOrientationService
 import { ScreenOrientationService } from './services/screen-orientation.service';
 import { Router, RouterModule } from '@angular/router';
@@ -55,8 +53,6 @@ import {
 import { Component, OnInit, OnDestroy, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonLoaderService } from '../app/ion-loader.service';
-// Remove Insomnia import
-// import { Insomnia } from '@awesome-cordova-plugins/insomnia/ngx';
 // Import WakeLockService
 import { WakeLockService } from './services/wake-lock.service';
 // Replace Cordova Network import with our new Capacitor NetworkService

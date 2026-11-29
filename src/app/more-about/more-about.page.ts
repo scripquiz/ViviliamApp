@@ -7,8 +7,6 @@ import { addIcons } from "ionicons";
 import { arrowBackOutline, informationCircleOutline } from "ionicons/icons";
 import { IonHeader, IonToolbar, IonTitle, IonButtons, IonIcon, IonContent } from "@ionic/angular/standalone";
 
-//import { InAppBrowser } from '@awesome-cordova-plugins/in-app-browser/ngx';
-
 @Component({
   selector: 'app-more-about',
   templateUrl: './more-about.page.html',

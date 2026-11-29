@@ -5,10 +5,6 @@ import { addIcons } from "ionicons";
 import { homeOutline, bookOutline, gridOutline, search, menu } from "ionicons/icons";
 import { IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel } from "@ionic/angular/standalone";
 
-// import {
-//       NativePageTransitions,
-//       NativeTransitionOptions,
-//     } from '@ionic-native/native-page-transitions/ngx'
 @Component({
   selector: 'app-tabslink',
   templateUrl: './tabslink.page.html',

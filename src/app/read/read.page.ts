@@ -33,7 +33,6 @@ import { Clipboard } from '@capacitor/clipboard';
 
 import { MenuController } from '@ionic/angular/standalone';
 // Replace Cordova ScreenOrientation with our Capacitor service
-// import { ScreenOrientation } from '@awesome-cordova-plugins/screen-orientation/ngx';
 import { ScreenOrientationService } from '../services/screen-orientation.service';
 import { CommonModule, ViewportScroller } from '@angular/common';
 

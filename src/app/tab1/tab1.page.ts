@@ -6,7 +6,6 @@ import { Clipboard } from '@capacitor/clipboard';
 import { ShareService } from '../providers/share.service';
 import { App } from '@capacitor/app';
 // Replace Cordova ScreenOrientation import with our Capacitor service
-// import { ScreenOrientation } from '@awesome-cordova-plugins/screen-orientation/ngx';
 import { ScreenOrientationService } from '../services/screen-orientation.service';
 import { NetworkService } from '../services/network.service';
 import { Toast } from '@capacitor/toast';
@@ -16,7 +15,6 @@ import {
   DatabaseService,
   DatabaseConnection,
 } from 'src/app/services/database.service';
-//import { InAppBrowser } from '@awesome-cordova-plugins/in-app-browser/ngx';
 import { Browser } from '@capacitor/browser';
 import { IonHeader, IonToolbar, IonTitle, IonContent, IonItem, IonTextarea, IonButton, IonLabel, IonInput, IonSelect, IonSelectOption, IonList, IonNote, IonModal, IonDatetime } from "@ionic/angular/standalone";
 

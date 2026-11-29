@@ -31,7 +31,6 @@ import {
 import { addIcons } from 'ionicons';
 import { arrowBackOutline, move } from 'ionicons/icons';
 // Replace Cordova ScreenOrientation with our Capacitor service
-// import { ScreenOrientation } from '@awesome-cordova-plugins/screen-orientation/ngx';
 import { ScreenOrientationService } from '../services/screen-orientation.service';
 
 import { AppComponent } from '../../app/app.component';

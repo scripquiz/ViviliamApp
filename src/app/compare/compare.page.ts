@@ -25,7 +25,6 @@ import { ellipsisVertical } from 'ionicons/icons';
 import { AuthserviceProvider } from '../../providers/authservice/authservice';
 import { MenuController } from '@ionic/angular/standalone';
 // Replace Cordova ScreenOrientation with our Capacitor service
-// import { ScreenOrientation } from '@awesome-cordova-plugins/screen-orientation/ngx';
 import { ScreenOrientationService } from '../services/screen-orientation.service';
 // Import Capacitor Toast
 import { Toast } from '@capacitor/toast';
