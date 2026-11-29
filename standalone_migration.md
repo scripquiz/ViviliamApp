@@ -82,3 +82,25 @@ Each page → `standalone: true`, `imports: [CommonModule, FormsModule, IonicMod
   - [x] 5a — constructor injection → `inject()` via `ng generate @angular/core:inject` on `src/app` and `src/providers` (33 files, incl. `AuthserviceProvider`). Constructor bodies kept; no logic changes. Lint 259 → 93 (0 `prefer-inject`; the rest is `template/eqeqeq`), build OK, 41/41. Needs device smoke test.
   - [x] 5b — `ng generate @angular/core:control-flow` on `src/app`. No live `*ngIf`/`*ngFor`/`ngSwitch` remained (the 7 earlier matches are all inside HTML comments), so it only removed the now-unused `CommonModule` from 19 pages. Pages still using `ngStyle`/pipes (`home`, `read`, `compare`, `search`, `tab1`, …) keep `CommonModule`. Build OK, 41/41, lint unchanged (93, all `template/eqeqeq`). Needs device smoke test.
   - [x] 5c — `IonicModule` → `@ionic/angular/standalone` via the Ionic codemod (re-applied by hand to keep CRLF and 2-space indent). `app.config.ts` uses standalone `provideIonicAngular`/`IonicRouteStrategy`; `providePageTesting()` uses `provideIonicAngular()`. Every component imports its own `Ion*` components and registers icons with `addIcons()`; `angular.json` drops the ionicons SVG asset glob. Unused imports from commented-out markup removed (FABs in read/readmarklist). 0 `IonicModule` left. Build OK (only the existing bundle-budget warning), 41/41, lint unchanged (93). Needs device smoke test.
+- [x] Settings toggles persist across restarts (ids 4, 8, 25, 29, 30, 31, 32) via `saveToggle()` (update, insert if no row). Root cause: `currentTarget` was null in the `ion-toggle` handlers, so they threw before saving. Device-verified (commit 54439e9).
+
+## Next steps (planned 2026-11-29)
+
+Most valuable first:
+
+- [ ] **A. Check the other `currentTarget.value` handlers (recommended).** Same root cause as the toggle bug: if `currentTarget` is null the handler throws before it saves. About 60 uses:
+
+  | File | Handlers |
+  |---|---|
+  | `settings.page.ts` | verse-number size, line spacing, verse spacing (ids 9, 10, 14, ~lines 370–410), daily verse/quiz/quote (~709–724), read speed (~730), text size (~741) |
+  | `app.component.ts` | side-menu verse number / paragraph mode (ids 8, 4, ~1310–1333), language (481), category (586), search option (610), search from/to book (620–657), font (902, also uses `.text`), text size (942), line/verse spacing (1084–1115) |
+  | `home.page.ts:632`, `readmarklist.page.ts:233`, `tab1.page.ts:238` | one each |
+
+  Not all are necessarily broken. It depends on which element fires the event (`ion-select`/`ion-range` vs. native `<select>`).
+  1. Read each template binding and sort the handlers into "works" and "broken".
+  2. Switch only the broken ones to `event.detail.value` / `event.detail.checked`, in device-testable batches. Settings and side-menu persistence first.
+
+  Quick device check first: change the side-menu verse-number or paragraph toggle, or the Settings line-spacing select, then restart the app and see if the change stuck.
+- [ ] **B. Add ids 4 and 8 to the missing-row inserts in `startup.page.ts`.** The `saveToggle()` insert fallback already covers this, so it's a small cleanup to do with A.
+- [ ] **C. Review the other plan docs** for unfinished items: `UPGRADE_PLAN.md`, `DARK_MODE_IMPLEMENTATION.md`, `DARK_MODE_QUICK_START.md`, `Home_Changes.md`, `home_clean.md`, `PREBUILT_DB_WORKFLOW.md`.
+- [ ] **D. Shrink the bundle further.** Initial bundle is 1.50 MB against the 1.6 MB warning, so not urgent.
