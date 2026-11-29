@@ -62,7 +62,6 @@ import { WakeLockService } from './services/wake-lock.service';
 // Replace Cordova Network import with our new Capacitor NetworkService
 import { NetworkService } from './services/network.service';
 // Capacitor imports
-import { SplashScreen } from '@capacitor/splash-screen';
 import { App } from '@capacitor/app';
 // Replace Cordova Clipboard with Capacitor Clipboard
 import { Clipboard } from '@capacitor/clipboard';
@@ -372,10 +371,8 @@ export class AppComponent implements OnDestroy {
   // Initialize Capacitor plugins
   async initializeCapacitor() {
     try {
-      // Hide splash screen with fade effect
-      await SplashScreen.hide({
-        fadeOutDuration: 500,
-      });
+      // Splash is hidden by HomePage (SplashService) once it has painted, so
+      // it doesn't fade out onto an empty white WebView.
 
       // Load last reading position
       this.loadLastReadingPosition();

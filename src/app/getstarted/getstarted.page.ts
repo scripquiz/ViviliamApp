@@ -14,6 +14,7 @@ import { AppComponent } from '../../app/app.component';
 // Replace Cordova ScreenOrientation with our Capacitor service
 // import { ScreenOrientation } from '@awesome-cordova-plugins/screen-orientation/ngx';
 import { ScreenOrientationService } from '../services/screen-orientation.service';
+import { SplashService } from '../services/splash.service';
 import { IonContent } from "@ionic/angular/standalone";
 
 @Component({
@@ -33,6 +34,7 @@ export class GetstartedPage {
   databaseService = inject(DatabaseService);
   platform = inject(Platform);
   navctrl = inject(NavController);
+  private splashService = inject(SplashService);
 
   public orientation: any;
   public fileSeq: any = 1;
@@ -114,6 +116,7 @@ export class GetstartedPage {
   }
   ionViewDidEnter() {
     console.log('ionViewDidEnter fired');
+    this.splashService.hideAfterPaint();
     this.platform.ready().then(() => {
       if (
         this.screenorientation.type.toUpperCase().indexOf('LANDSCAPE') != -1
