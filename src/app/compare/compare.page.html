@@ -31,7 +31,6 @@
   [scrollEvents]="true"
   (ionScroll)="handleScroll($event)"
 >
-  <!-- <div class="{{'elastic-gradiant ' + showBottomNavCompare}}"></div> -->
   <div
     class="{{'page_nav_arrow-left_ ' + ' ' + showBottomNavCompare + ' ' +  showPrevNav}}"
     (click)="gotoPrevVers()"
@@ -58,7 +57,6 @@
     [class]="'container-Read ' + orientation + ' ' + paragraphModeClass + ' ' +   + ' theme' + selectedTheme"
     style="padding-bottom: 150px; position: relative; top: 0"
   >
-    <!-- <div id="item{{ verseItem.vnumber }}" [class]="textSizeCSS" *ngFor="let verseItem of verseList; let i=index" tappable text-wrap (click)=selectItem(i,verseItem.isSelected) -->
 
     @for (verseItem of authservice.verseListCompare; track verseItem; let i =
     $index) {

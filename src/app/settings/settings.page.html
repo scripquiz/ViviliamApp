@@ -1,4 +1,3 @@
-<!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"> -->
 <ion-header>
   <ion-toolbar>
     <ion-title>Settings</ion-title>
@@ -19,35 +18,6 @@
   <div class="row" style="padding-bottom: 150px">
     <div class="col">
       <div class="tabs">
-        <!--         <div class="tab">
-        <input type="checkbox" class="settings-check" id="chck6">
-        <label class="tab-label" for="chck6">Home</label>
-        <div class="tab-content">
-
-          <div>
-            <ion-item>
-              <ion-select label="Daily Bible Verse" placeholder="Daily Bible Verse" interface="action-sheet"
-                *ngIf="dailyVerseRefreshed" [(ngModel)]="selectedLanguage_DailyBibleVerse" class="select"
-                (ionChange)="setLanguage($event,11)">
-                <ion-select-option value="TAMIL">Tamil</ion-select-option>
-                <ion-select-option value="ENGLISH">English</ion-select-option>
-              </ion-select>
-            </ion-item>
-          </div>
-
-
-          <ion-item>
-            <ion-select label="Daily Bible Quote" placeholder="Daily Bible Quote" interface="action-sheet"
-              *ngIf="dailyQuoteRefreshed" [(ngModel)]="selectedLanguage_DailyBibleQuote"
-              (ionChange)="setLanguage($event,13)">
-              <ion-select-option value="TAMIL">Tamil</ion-select-option>
-              <ion-select-option value="ENGLISH">English</ion-select-option>
-            </ion-select>
-          </ion-item>
-
-
-        </div>
-      </div> -->
         <div class="tab">
           <input type="checkbox" class="settings-check" id="chck1" />
           <label class="tab-label" for="chck1">Bible Reading</label>
@@ -120,32 +90,6 @@
             </div>
           </div>
         </div>
-        <!--         <div class="tab">
-      <input type="checkbox" class="settings-check" id="chck7">
-      <label class="tab-label" for="chck7">Bible Audio</label>
-      <div class="tab-content">
-        <div>
-          <div class="colL linespace">Text Highlight</div>
-          <div class="colR toggleposition">
-            <ion-toggle [checked]="TextHighlightToggle"
-            (ionChange)="setSelecteTextHighlightShow($event)"></ion-toggle>
-          </div>
-        </div>
-        <ion-item>
-          <ion-select label="Speed" placeholder="Select speed" interface="action-sheet" *ngIf="readSpeedRefreshed"
-            [(ngModel)]="read_speed" class="select-font-size" (ionChange)="setReadSpeed($event)">
-            <ion-select-option value=".75">.75x</ion-select-option>
-            <ion-select-option value=".9">.9x</ion-select-option>
-            <ion-select-option value="1">1x</ion-select-option>
-            <ion-select-option value="1.1">1.1x</ion-select-option>
-            <ion-select-option value="1.25">1.25x</ion-select-option>
-            <ion-select-option value="1.5">1.5x</ion-select-option>
-            <ion-select-option value="1.75">1.75x</ion-select-option>
-          </ion-select>
-        </ion-item>
-
-      </div>
-    </div> -->
         <div class="tab">
           <input type="checkbox" class="settings-check" id="chck2" />
           <label class="tab-label settinings-tabitem" for="chck2"
@@ -199,85 +143,7 @@
             </div>
           </div>
         </div>
-        <!--         <div class="tab">
-    <input type="checkbox" class="settings-check" id="chck3">
-    <label class="tab-label" for="chck3">Fonts</label>
-    <div class="tab-content">
-      <ion-segment scrollable="true" [(ngModel)]="fontselectedsegmentemode">
-        <ion-segment-button class="segmentButon" value="TAMIL">
-          <ion-label>Tamil</ion-label>
-        </ion-segment-button><ion-segment-button class="segmentButon" value="ENGLISH">
-        <ion-label>English</ion-label>
-      </ion-segment-button>
 
-    </ion-segment>
-    <div style="color:#000">
-      <div [ngStyle]="{'display': fontselectedsegmentemode=='TAMIL' ? 'block' : 'none'}">
-
-        <ion-list>
-          <ion-item *ngFor="let item of fontListTamil let i=index" (click)="setFont('Tamil',item.id,i)">
-
-
-            <div class="font-rows-tamil">
-              <div style="width:70%;float:left;">
-                <span [innerHTML]="item.font_text"></span>
-              </div>
-              <div class="font-rows-tick-tamil">
-                <ion-icon name="checkmark" class="isset"
-                [ngStyle]="{'display': item.isset==1? 'block' : 'none'}"></ion-icon>
-              </div>
-            </div>
-
-
-          </ion-item>
-        </ion-list>
-      </div>
-      <div [ngStyle]="{'display': fontselectedsegmentemode=='ENGLISH' ? 'block' : 'none'}">
-
-        <ion-list>
-          <ion-item *ngFor="let item of fontListEnglish let i=index" (click)="setFont('English',item.id,i)">
-
-            <div class="font-rows-english">
-              <div style="width:70%;float:left;">
-                <span [innerHTML]="item.font_text"></span>
-              </div>
-              <div class="font-rows-tick-english">
-                <ion-icon name="checkmark" class="isset"
-                [ngStyle]="{'display': item.isset==1? 'block' : 'none'}"></ion-icon>
-              </div>
-            </div>
-
-
-          </ion-item>
-        </ion-list>
-      </div>
-    </div>
-  </div>
-</div> -->
-
-        <!--         <div class="tab">
-<input type="checkbox" class="settings-check" id="chck5">
-<label class="tab-label" for="chck5">Text Size</label>
-<div class="tab-content">
-  <div style="color:#000">
-    <ion-item>
-
-
-      <ion-range min="1" max="5" snaps="true" step=1 value="{{textSize}}" (ionChange)="onChangeSize($event)"
-        style="left:-10px;--bar-height:3px">
-      </ion-range>
-
-    </ion-item>
-    <p style="text-decoration: underline;">Preview</p>
-    <div class="english-preview {{globalFontEnglish}} {{ textSizeCSS }}">
-      In the beginning God created the heavens and the earth.
-    </div>
-    <div class="tamil-preview {{globalFontTamil}} {{ textSizeCSS }}">
-      ஆதியிலே தேவன் வானத்தையும் பூமியையும் சிருஷ்டித்தார்.
-    </div>
-  </div>
-</div>
-</div> -->
       </div>
     </div>
   </div>
