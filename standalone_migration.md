@@ -102,5 +102,5 @@ Most valuable first:
 
   Quick device check first: change the side-menu verse-number or paragraph toggle, or the Settings line-spacing select, then restart the app and see if the change stuck.
 - [ ] **B. Add ids 4 and 8 to the missing-row inserts in `startup.page.ts`.** The `saveToggle()` insert fallback already covers this, so it's a small cleanup to do with A.
-- [ ] **C. Review the other plan docs** for unfinished items: `UPGRADE_PLAN.md`, `DARK_MODE_IMPLEMENTATION.md`, `DARK_MODE_QUICK_START.md`, `Home_Changes.md`, `home_clean.md`, `PREBUILT_DB_WORKFLOW.md`.
+- [ ] **C. Review the other plan docs** for unfinished items: `UPGRADE_PLAN.md`, `Home_Changes.md`, `home_clean.md`, `PREBUILT_DB_WORKFLOW.md`.
 - [ ] **D. Shrink the bundle further.** Initial bundle is 1.50 MB against the 1.6 MB warning, so not urgent.
