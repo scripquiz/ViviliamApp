@@ -89,7 +89,6 @@
 }
 
 .button-native {
-  /* border-radius: var(--border-radius); */
   font-family: inherit;
   font-size: inherit;
   font-style: inherit;
@@ -100,31 +99,19 @@
   text-overflow: inherit;
   text-transform: inherit;
   text-align: inherit;
-  /* white-space: inherit; */
   color: inherit;
   margin: 0px;
-  /* padding-left: var(--padding-start); */
-  /* padding-right: var(--padding-end); */
-  /* padding-top: var(--padding-top); */
-  /* padding-bottom: var(--padding-bottom); */
   -webkit-font-smoothing: antialiased;
   display: flex;
   position: relative;
   flex-flow: row nowrap;
-  /* flex-shrink: 0; */
   align-items: center;
-  /* justify-content: center; */
-  /* width: 130%; */
   height: 100%;
   border: 0px;
   outline: none;
-  /* background: var(--background); */
-  /* line-height: 1; */
   cursor: pointer;
   overflow: hidden;
-  /* user-select: none; */
   z-index: 0;
-  /* appearance: none; */
 }
 
 .backicon {

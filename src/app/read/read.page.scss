@@ -4,12 +4,10 @@ body {
 
 
 .container-read {
-  // width: 100%;
   height: auto;
   margin-bottom: 10px;
   margin-top: 0;
   padding-bottom: 400px;
-  // padding-bottom: calc(50vh);position: relative;top:5px;
 }
 
 .paragraph {
@@ -231,11 +229,6 @@ body {
 }
 
 
-/*   .voiceover0
-  {
-    background-color:none;
-    padding-left: 20px;
-  } */
 .voiceoverplayingverse {
   position: fixed;
   left: calc(50% - 62px);
@@ -348,7 +341,6 @@ body {
 .left-nav-verse {
   position: fixed;
   left: 85px;
-  // top: calc(50vh - 38px);
   top: calc(100vh - 113px);
   z-index: 999;
   width: 45px;
@@ -368,7 +360,6 @@ body {
 .right-nav-chapter {
   position: fixed;
   right: 15px;
-  // top:calc(50vh - 48px);
   top: calc(100vh - 105px);
   z-index: 999;
   display: flex;
@@ -379,7 +370,6 @@ body {
 .right-nav-verse {
   position: fixed;
   left: calc(100% - 125px);
-  // top: calc(50vh - 37px);
   top: calc(100vh - 113px);
   z-index: 999;
   width: 45px;
