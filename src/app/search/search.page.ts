@@ -1,12 +1,34 @@
-import { ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
-import { Component, NgZone } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import {
+  ViewEncapsulation,
+  ChangeDetectionStrategy,
+  inject,
+} from '@angular/core';
+import { Component, NgZone, OnDestroy } from '@angular/core';
 import {
   DatabaseService,
   DatabaseConnection,
 } from 'src/app/services/database.service';
 import { AuthserviceProvider } from 'src/providers/authservice/authservice';
-import { Platform, NavController } from '@ionic/angular';
-import { MenuController } from '@ionic/angular';
+import {
+  Platform,
+  NavController,
+  IonContent,
+  IonIcon,
+  IonInput,
+  IonItem,
+  IonMenuToggle,
+} from '@ionic/angular/standalone';
+import { MenuController } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import {
+  arrowForward,
+  arrowForwardOutline,
+  chevronBack,
+  chevronForward,
+  settingsOutline,
+} from 'ionicons/icons';
 import { ScreenOrientationService } from '../services/screen-orientation.service';
 import { DarkModeService } from '../services/dark-mode.service';
 import { Subscription } from 'rxjs';
@@ -20,9 +42,28 @@ import { Keyboard } from '@capacitor/keyboard';
   styleUrls: ['search.page.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    IonContent,
+    IonIcon,
+    IonInput,
+    IonItem,
+    IonMenuToggle,
+  ],
 })
-export class SearchPage {
+export class SearchPage implements OnDestroy {
+  appComponent = inject(AppComponent);
+  screenorientation = inject(ScreenOrientationService);
+  menuCtrl = inject(MenuController);
+  authservice = inject(AuthserviceProvider);
+  platform = inject(Platform);
+  databaseService = inject(DatabaseService);
+  navctrl = inject(NavController);
+  private ngZone = inject(NgZone);
+  private darkModeService = inject(DarkModeService);
+
   public currentpage: any = 1;
   public totalpages: any = 15;
   public showSearchNavigation: any = 'hide';
@@ -42,17 +83,14 @@ export class SearchPage {
   public isDarkMode: boolean = false;
   private darkModeSubscription: Subscription;
 
-  constructor(
-    public appComponent: AppComponent,
-    public screenorientation: ScreenOrientationService,
-    public menuCtrl: MenuController,
-    public authservice: AuthserviceProvider,
-    public platform: Platform,
-    public databaseService: DatabaseService,
-    public navctrl: NavController,
-    private ngZone: NgZone,
-    private darkModeService: DarkModeService
-  ) {
+  constructor() {
+    addIcons({
+      arrowForward,
+      arrowForwardOutline,
+      chevronBack,
+      chevronForward,
+      settingsOutline,
+    });
     this.setSearchData();
 
     // Subscribe to dark mode state changes

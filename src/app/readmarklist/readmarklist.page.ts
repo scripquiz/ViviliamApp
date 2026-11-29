@@ -1,4 +1,10 @@
-import { ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import {
+  ViewEncapsulation,
+  ChangeDetectionStrategy,
+  inject,
+} from '@angular/core';
 import { Component, ViewChild } from '@angular/core';
 // Replace Cordova Toast with Capacitor Toast
 import { Toast } from '@capacitor/toast';
@@ -8,8 +14,29 @@ import {
   DatabaseService,
   DatabaseConnection,
 } from 'src/app/services/database.service';
-import { Platform, NavController, IonContent } from '@ionic/angular';
-import { AlertController } from '@ionic/angular';
+import {
+  Platform,
+  NavController,
+  IonContent,
+  IonButtons,
+  IonHeader,
+  IonIcon,
+  IonInput,
+  IonSelect,
+  IonSelectOption,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular/standalone';
+import { AlertController } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import {
+  arrowBackOutline,
+  bookOutline,
+  createOutline,
+  gitCompare,
+  menu,
+  trashOutline,
+} from 'ionicons/icons';
 import { AppComponent } from '../../app/app.component';
 import { NetworkService } from '../services/network.service';
 
@@ -19,9 +46,31 @@ import { NetworkService } from '../services/network.service';
   styleUrls: ['./readmarklist.page.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    IonButtons,
+    IonContent,
+    IonHeader,
+    IonIcon,
+    IonInput,
+    IonSelect,
+    IonSelectOption,
+    IonTitle,
+    IonToolbar,
+  ],
 })
 export class ReadmarklistPage {
+  private network = inject(NetworkService);
+  private appComponent = inject(AppComponent);
+  alertController = inject(AlertController);
+  navctrl = inject(NavController);
+  router = inject(Router);
+  databaseService = inject(DatabaseService);
+  platform = inject(Platform);
+  authservice = inject(AuthserviceProvider);
+
   @ViewChild(IonContent, { static: false }) content: IonContent;
   @ViewChild('audio') audio;
 
@@ -54,16 +103,15 @@ export class ReadmarklistPage {
   public startTime: any;
   public endTime: any;
   public interval: any;
-  constructor(
-    private network: NetworkService,
-    private appComponent: AppComponent,
-    public alertController: AlertController,
-    public navctrl: NavController,
-    public router: Router,
-    public databaseService: DatabaseService,
-    public platform: Platform,
-    public authservice: AuthserviceProvider
-  ) {
+  constructor() {
+    addIcons({
+      arrowBackOutline,
+      bookOutline,
+      createOutline,
+      gitCompare,
+      menu,
+      trashOutline,
+    });
     // Note: Removed toast from constructor parameters since Capacitor plugins don't need DI
 
     this.drawer_highlightedit_show = new Date();

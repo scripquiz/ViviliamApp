@@ -2,15 +2,28 @@ import {
   ViewEncapsulation,
   Renderer2,
   ChangeDetectionStrategy,
+  inject,
 } from '@angular/core';
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import {
   DatabaseService,
   DatabaseConnection,
 } from 'src/app/services/database.service';
-import { Platform, NavController, IonContent } from '@ionic/angular';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import {
+  Platform,
+  NavController,
+  IonContent,
+  IonButtons,
+  IonHeader,
+  IonIcon,
+  IonToolbar,
+} from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { ellipsisVertical } from 'ionicons/icons';
 import { AuthserviceProvider } from '../../providers/authservice/authservice';
-import { MenuController } from '@ionic/angular';
+import { MenuController } from '@ionic/angular/standalone';
 // Replace Cordova ScreenOrientation with our Capacitor service
 // import { ScreenOrientation } from '@awesome-cordova-plugins/screen-orientation/ngx';
 import { ScreenOrientationService } from '../services/screen-orientation.service';
@@ -26,9 +39,28 @@ import { AppComponent } from '../../app/app.component';
   styleUrls: ['./compare.page.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    IonButtons,
+    IonContent,
+    IonHeader,
+    IonIcon,
+    IonToolbar,
+  ],
 })
-export class ComparePage implements OnInit {
+export class ComparePage implements OnInit, OnDestroy {
+  darkModeService = inject(DarkModeService);
+  renderer = inject(Renderer2);
+  appComponent = inject(AppComponent);
+  screenorientation = inject(ScreenOrientationService);
+  menuCtrl = inject(MenuController);
+  databaseService = inject(DatabaseService);
+  platform = inject(Platform);
+  authservice = inject(AuthserviceProvider);
+  navctrl = inject(NavController);
+
   @ViewChild(IonContent, { static: false }) content: IonContent;
   @ViewChild('header') header: HTMLElement;
   public paragraphModeClass: any = '';
@@ -60,17 +92,10 @@ export class ComparePage implements OnInit {
   private suppressHeaderToggleUntil = 0;
   private darkModeSubscription: Subscription;
 
-  constructor(
-    public darkModeService: DarkModeService,
-    public renderer: Renderer2,
-    public appComponent: AppComponent,
-    public screenorientation: ScreenOrientationService,
-    public menuCtrl: MenuController,
-    public databaseService: DatabaseService,
-    public platform: Platform,
-    public authservice: AuthserviceProvider,
-    public navctrl: NavController
-  ) {
+  constructor() {
+    addIcons({ ellipsisVertical });
+    const authservice = this.authservice;
+
     console.log('Constructor calleing :' + authservice.timerState);
     //this.startTimer();
     this.selectedTheme = this.authservice.selectedTheme;

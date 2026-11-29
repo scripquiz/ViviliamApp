@@ -1,14 +1,20 @@
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import {
   Component,
   ViewEncapsulation,
   ChangeDetectionStrategy,
+  inject,
 } from '@angular/core';
 import {
   DatabaseService,
   DatabaseConnection,
 } from 'src/app/services/database.service';
-import { Platform, NavController } from '@ionic/angular';
+import { Platform, NavController } from '@ionic/angular/standalone';
 import { AuthserviceProvider } from '../../providers/authservice/authservice';
+import { addIcons } from "ionicons";
+import { arrowBackOutline, volumeHighOutline } from "ionicons/icons";
+import { IonHeader, IonToolbar, IonTitle, IonButtons, IonIcon, IonContent } from "@ionic/angular/standalone";
 
 @Component({
   selector: 'app-setdefaultbible',
@@ -16,9 +22,15 @@ import { AuthserviceProvider } from '../../providers/authservice/authservice';
   styleUrls: ['./setdefaultbible.page.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  standalone: true,
+  imports: [CommonModule, FormsModule, IonHeader, IonToolbar, IonTitle, IonButtons, IonIcon, IonContent],
 })
 export class SetdefaultbiblePage {
+  databaseService = inject(DatabaseService);
+  platform = inject(Platform);
+  authservice = inject(AuthserviceProvider);
+  navctrl = inject(NavController);
+
   public database: DatabaseConnection;
   public bibleListTamil: Array<{
     id: number;
@@ -34,12 +46,7 @@ export class SetdefaultbiblePage {
     description: string;
     isaudioavailable: string;
   }> = [];
-  constructor(
-    public databaseService: DatabaseService,
-    public platform: Platform,
-    public authservice: AuthserviceProvider,
-    public navctrl: NavController
-  ) {
+  constructor() {
     this.platform.ready().then(() => {
       this.databaseService
         .create({
@@ -56,6 +63,7 @@ export class SetdefaultbiblePage {
           }
         );
     });
+    addIcons({ arrowBackOutline, volumeHighOutline });
   }
   bindBibles() {
     this.bibleListEnglish = [];

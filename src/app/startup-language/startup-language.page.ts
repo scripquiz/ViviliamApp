@@ -1,20 +1,23 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthserviceProvider } from '../../providers/authservice/authservice';
-import { MenuController } from '@ionic/angular';
+import { MenuController } from '@ionic/angular/standalone';
+import { IonContent, IonItem } from "@ionic/angular/standalone";
+
 @Component({
   selector: 'app-startup-language',
   templateUrl: './startup-language.page.html',
   styleUrls: ['./startup-language.page.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  standalone: true,
+  imports: [FormsModule, IonContent, IonItem],
 })
 export class StartupLanguagePage {
-  constructor(
-    private menuCtrl: MenuController,
-    private router: Router,
-    private authservice: AuthserviceProvider
-  ) {}
+  private menuCtrl = inject(MenuController);
+  private router = inject(Router);
+  private authservice = inject(AuthserviceProvider);
 
   navigateto_defaultbible(defaultlanguage) {
     this.authservice.default_language = defaultlanguage;

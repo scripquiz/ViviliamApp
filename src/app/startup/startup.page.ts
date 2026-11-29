@@ -1,19 +1,30 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { Platform, NavController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+
+import { FormsModule } from '@angular/forms';
+import { Platform, NavController } from '@ionic/angular/standalone';
 import { AuthserviceProvider } from '../../providers/authservice/authservice';
 import {
   DatabaseService,
   DatabaseConnection,
 } from 'src/app/services/database.service';
-import { MenuController } from '@ionic/angular';
+import { MenuController } from '@ionic/angular/standalone';
+import { IonContent } from "@ionic/angular/standalone";
+
 @Component({
   selector: 'app-startup',
   templateUrl: './startup.page.html',
   styleUrls: ['./startup.page.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  standalone: true,
+  imports: [FormsModule, IonContent],
 })
 export class StartupPage {
+  private menuCtrl = inject(MenuController);
+  private databaseService = inject(DatabaseService);
+  private platform = inject(Platform);
+  private navctrl = inject(NavController);
+  private authservice = inject(AuthserviceProvider);
+
   private database: DatabaseConnection;
   bibleData = [];
   bibleTable: string =
@@ -50,13 +61,7 @@ export class StartupPage {
     'create table if not exists eventsread(id integer PRIMARY KEY)';
   eventsInstructions: string =
     'create table if not exists eventinstructions(id integer PRIMARY KEY, type TEXT, instruction TEXT)';
-  constructor(
-    private menuCtrl: MenuController,
-    private databaseService: DatabaseService,
-    private platform: Platform,
-    private navctrl: NavController,
-    private authservice: AuthserviceProvider
-  ) {
+  constructor() {
     // this.router.navigateByUrl("/tabslink/home");
     console.log('App started...');
     this.platform.ready().then(() => {

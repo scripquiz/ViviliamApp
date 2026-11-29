@@ -1,11 +1,12 @@
 import {
   Component,
   OnInit,
+  OnChanges,
   Input,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
+  inject,
 } from '@angular/core';
-import { IonicModule } from '@ionic/angular';
 import { FormsModule } from '@angular/forms';
 import { DatabaseConnection } from 'src/app/services/database.service';
 import { AuthserviceProvider } from 'src/providers/authservice/authservice';
@@ -18,15 +19,41 @@ import {
   VerseImageService,
 } from '../../services/verse-image.service';
 import { RatioDialogComponent } from '../../shared/ratio-dialog/ratio-dialog.component';
+import {
+  IonCard,
+  IonIcon,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonPopover,
+  IonSpinner,
+} from '@ionic/angular/standalone';
+import { addIcons } from "ionicons";
+import { ellipsisHorizontal, languageOutline, imageOutline, copyOutline, documentsOutline, shareSocialOutline, shareOutline } from "ionicons/icons";
 
 @Component({
-    selector: 'app-daily-bible-verse',
-    templateUrl: './daily-bible-verse.component.html',
-    styleUrls: ['./daily-bible-verse.component.scss'],
-    imports: [IonicModule, FormsModule, RatioDialogComponent],
-    changeDetection: ChangeDetectionStrategy.OnPush
+  selector: 'app-daily-bible-verse',
+  templateUrl: './daily-bible-verse.component.html',
+  styleUrls: ['./daily-bible-verse.component.scss'],
+  imports: [
+    FormsModule,
+    RatioDialogComponent,
+    IonCard,
+    IonIcon,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonPopover,
+    IonSpinner,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DailyBibleVerseComponent implements OnInit {
+export class DailyBibleVerseComponent implements OnInit, OnChanges {
+  private authservice = inject(AuthserviceProvider);
+  private shareService = inject(ShareService);
+  private cdr = inject(ChangeDetectorRef);
+  private verseImageService = inject(VerseImageService);
+
   // Inputs from parent component
   @Input() database: DatabaseConnection;
 
@@ -44,13 +71,6 @@ export class DailyBibleVerseComponent implements OnInit {
   public isLoading: boolean = true;
   public selectedColorTheme: number = 0; // Default to first theme
   public showRatioDialog: boolean = false;
-
-  constructor(
-    private authservice: AuthserviceProvider,
-    private shareService: ShareService,
-    private cdr: ChangeDetectorRef,
-    private verseImageService: VerseImageService
-  ) {}
 
   ngOnInit() {
     this.dailyVerseLanguage = this.authservice.dailyVerse;
@@ -170,5 +190,9 @@ export class DailyBibleVerseComponent implements OnInit {
   }
   createImage() {
     this.showRatioDialog = true;
+  }
+
+  constructor() {
+    addIcons({ ellipsisHorizontal, languageOutline, imageOutline, copyOutline, documentsOutline, shareSocialOutline, shareOutline });
   }
 }

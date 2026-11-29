@@ -1,20 +1,25 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { NavController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+
+import { FormsModule } from '@angular/forms';
+import { NavController } from '@ionic/angular/standalone';
 import { AuthserviceProvider } from 'src/providers/authservice/authservice';
 import { IonLoaderService } from '../ion-loader.service';
+import { addIcons } from "ionicons";
+import { arrowBackOutline } from "ionicons/icons";
+import { IonHeader, IonToolbar, IonTitle, IonButtons, IonIcon, IonContent } from "@ionic/angular/standalone";
+
 @Component({
   selector: 'app-more-reportbug',
   templateUrl: './more-reportbug.page.html',
   styleUrls: ['./more-reportbug.page.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  standalone: true,
+  imports: [FormsModule, IonHeader, IonToolbar, IonTitle, IonButtons, IonIcon, IonContent],
 })
 export class MoreReportbugPage {
-  constructor(
-    public ionLoaderService: IonLoaderService,
-    public navctrl: NavController,
-    public authservice: AuthserviceProvider
-  ) {}
+  ionLoaderService = inject(IonLoaderService);
+  navctrl = inject(NavController);
+  authservice = inject(AuthserviceProvider);
 
   navBack() {
     this.navctrl.back();
@@ -74,5 +79,9 @@ export class MoreReportbugPage {
         objThis.authservice.serverDownMessage
       );
     }
+  }
+
+  constructor() {
+    addIcons({ arrowBackOutline });
   }
 }

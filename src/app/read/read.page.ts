@@ -2,14 +2,28 @@ import {
   ViewEncapsulation,
   Renderer2,
   ChangeDetectionStrategy,
+  inject,
 } from '@angular/core';
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   DatabaseService,
   DatabaseConnection,
 } from 'src/app/services/database.service';
-import { Platform, NavController, IonContent } from '@ionic/angular';
+import {
+  Platform,
+  NavController,
+  IonContent,
+  IonButtons,
+  IonCol,
+  IonHeader,
+  IonIcon,
+  IonRow,
+  IonToolbar,
+} from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { arrowBack, bookmark, create, ellipsisVertical } from 'ionicons/icons';
+import { FormsModule } from '@angular/forms';
 
 import { AuthserviceProvider } from '../../providers/authservice/authservice';
 import { ShareService } from '../providers/share.service';
@@ -17,11 +31,11 @@ import { ShareService } from '../providers/share.service';
 // Replace Cordova Clipboard with Capacitor Clipboard
 import { Clipboard } from '@capacitor/clipboard';
 
-import { MenuController } from '@ionic/angular';
+import { MenuController } from '@ionic/angular/standalone';
 // Replace Cordova ScreenOrientation with our Capacitor service
 // import { ScreenOrientation } from '@awesome-cordova-plugins/screen-orientation/ngx';
 import { ScreenOrientationService } from '../services/screen-orientation.service';
-import { ViewportScroller } from '@angular/common';
+import { CommonModule, ViewportScroller } from '@angular/common';
 
 import { AppComponent } from '../../app/app.component';
 
@@ -41,9 +55,36 @@ import { AudioFocusService } from '../services/audio-focus.service';
   styleUrls: ['./read.page.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    IonButtons,
+    IonCol,
+    IonContent,
+    IonHeader,
+    IonIcon,
+    IonRow,
+    IonToolbar,
+  ],
 })
-export class ReadPage implements OnInit {
+export class ReadPage implements OnInit, OnDestroy {
+  darkModeService = inject(DarkModeService);
+  renderer = inject(Renderer2);
+  network = inject(NetworkService);
+  wakeLock = inject(WakeLockService);
+  scroller = inject(ViewportScroller);
+  appComponent = inject(AppComponent);
+  screenorientation = inject(ScreenOrientationService);
+  menuCtrl = inject(MenuController);
+  shareService = inject(ShareService);
+  router = inject(Router);
+  databaseService = inject(DatabaseService);
+  platform = inject(Platform);
+  authservice = inject(AuthserviceProvider);
+  navctrl = inject(NavController);
+  private audioFocusService = inject(AudioFocusService);
+
   @ViewChild(IonContent, { static: false }) content: IonContent;
   @ViewChild('audio') audio;
   @ViewChild('header') header: HTMLElement;
@@ -106,23 +147,10 @@ export class ReadPage implements OnInit {
   private progressInterval: any;
   private darkModeSubscription: Subscription;
 
-  constructor(
-    public darkModeService: DarkModeService,
-    public renderer: Renderer2,
-    public network: NetworkService,
-    public wakeLock: WakeLockService,
-    public scroller: ViewportScroller,
-    public appComponent: AppComponent,
-    public screenorientation: ScreenOrientationService,
-    public menuCtrl: MenuController,
-    public shareService: ShareService,
-    public router: Router,
-    public databaseService: DatabaseService,
-    public platform: Platform,
-    public authservice: AuthserviceProvider,
-    public navctrl: NavController,
-    private audioFocusService: AudioFocusService
-  ) {
+  constructor() {
+    addIcons({ arrowBack, bookmark, create, ellipsisVertical });
+    const authservice = this.authservice;
+
     // Note: Removed toast from constructor parameters since Capacitor plugins don't need DI
 
     console.log('Constructor calleing :' + authservice.timerState);
@@ -514,8 +542,7 @@ export class ReadPage implements OnInit {
                 this.appComponent.PauseAudio();
                 this.appComponent.resetAudioState();
                 void Toast.show({
-                  text: `Completed ${completedChapters} chapter${
-                    completedChapters > 1 ? 's' : ''
+                  text: `Completed ${completedChapters} chapter${completedChapters > 1 ? 's' : ''
                   }`,
                   duration: 'short',
                   position: 'bottom',

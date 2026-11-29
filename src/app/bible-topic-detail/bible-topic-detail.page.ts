@@ -1,10 +1,14 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { NavController, Platform } from '@ionic/angular';
+import { NavController, Platform } from '@ionic/angular/standalone';
 import {
   DatabaseConnection,
   DatabaseService,
 } from 'src/app/services/database.service';
+import { addIcons } from "ionicons";
+import { arrowBackOutline } from "ionicons/icons";
+import { IonHeader, IonToolbar, IonTitle, IonButtons, IonIcon, IonContent, IonSegment, IonSegmentButton, IonLabel } from "@ionic/angular/standalone";
 
 interface VerseRow {
   vnumber: number;
@@ -21,9 +25,15 @@ interface TopicSection {
   templateUrl: './bible-topic-detail.page.html',
   styleUrls: ['./bible-topic-detail.page.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  standalone: true,
+  imports: [FormsModule, IonHeader, IonToolbar, IonTitle, IonButtons, IonIcon, IonContent, IonSegment, IonSegmentButton, IonLabel],
 })
 export class BibleTopicDetailPage {
+  private navctrl = inject(NavController);
+  private route = inject(ActivatedRoute);
+  private platform = inject(Platform);
+  private databaseService = inject(DatabaseService);
+
   private readonly BSI_BIBLE_ID = 3;
   private readonly KJV_BIBLE_ID = 2;
   private database: DatabaseConnection;
@@ -33,13 +43,6 @@ export class BibleTopicDetailPage {
   public selectedTopicTitle = '';
   public topicSections: TopicSection[] = [];
   public isLoadingVerses = false;
-
-  constructor(
-    private navctrl: NavController,
-    private route: ActivatedRoute,
-    private platform: Platform,
-    private databaseService: DatabaseService
-  ) {}
 
   async ionViewWillEnter() {
     this.selectedTopicId = Number(this.route.snapshot.paramMap.get('id') || 0);
@@ -195,5 +198,9 @@ export class BibleTopicDetailPage {
     } finally {
       this.isLoadingVerses = false;
     }
+  }
+
+  constructor() {
+    addIcons({ arrowBackOutline });
   }
 }

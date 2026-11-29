@@ -1,10 +1,33 @@
-import { ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import {
+  ViewEncapsulation,
+  ChangeDetectionStrategy,
+  inject,
+} from '@angular/core';
 import { Component } from '@angular/core';
 import {
   DatabaseService,
   DatabaseConnection,
 } from 'src/app/services/database.service';
-import { Platform, NavController } from '@ionic/angular';
+import {
+  Platform,
+  NavController,
+  IonButtons,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonSearchbar,
+  IonSegment,
+  IonSegmentButton,
+  IonText,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { arrowBackOutline } from 'ionicons/icons';
 import { AuthserviceProvider } from '../../providers/authservice/authservice';
 
 @Component({
@@ -13,9 +36,34 @@ import { AuthserviceProvider } from '../../providers/authservice/authservice';
   styleUrls: ['./bookselector.page.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  standalone: true,
+  imports: [
+    FormsModule,
+    IonButtons,
+    IonContent,
+    IonHeader,
+    IonIcon,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonSearchbar,
+    IonSegment,
+    IonSegmentButton,
+    IonText,
+    IonTitle,
+    IonToolbar,
+  ],
 })
 export class BookselectorPage {
+  databaseService = inject(DatabaseService);
+  platform = inject(Platform);
+  authservice = inject(AuthserviceProvider);
+  navctrl = inject(NavController);
+
+  constructor() {
+    addIcons({ arrowBackOutline });
+  }
+
   public database: DatabaseConnection;
   public selectedsegmentemode: any = 'books';
 
@@ -39,13 +87,6 @@ export class BookselectorPage {
   public showsearchbar: any = 'show';
   public showchapterverseinfobar: any = 'hide';
   public chapterverseinfo: any = '';
-
-  constructor(
-    public databaseService: DatabaseService,
-    public platform: Platform,
-    public authservice: AuthserviceProvider,
-    public navctrl: NavController
-  ) {}
 
   ionViewDidEnter() {
     this.authservice.readMode = 'CHAPTER';

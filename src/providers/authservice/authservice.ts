@@ -1,10 +1,13 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { AlertController } from '@ionic/angular';
+import { Injectable, inject } from '@angular/core';
+import { AlertController } from '@ionic/angular/standalone';
 import { timeout } from 'rxjs/operators';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class AuthserviceProvider {
+  private http = inject(HttpClient);
+  alertController = inject(AlertController);
+
   API_URL = 'https://api.viviliam.com/api/';
   //API_URL="http://apitest.viviliam.com/api/";
   //API_URL="https://gracematrimony.com/api/";
@@ -14,7 +17,7 @@ export class AuthserviceProvider {
   allData: any;
   api_status: any;
 
-  public _DB_VERSION: any = '40900'; // Changed to string to match what's stored in the DB
+  public _DB_VERSION: any = '40901'; // Changed to string to match what's stored in the DB
   public _IS_UPDATE_BIBLE: any = 0;
   public bibleImportInProgress: boolean = false;
   public defaultBibleId: any = 3;
@@ -44,13 +47,13 @@ export class AuthserviceProvider {
   public fontFamilyEnglish: any = 'Besley';
 
   public selectedTheme: any = '';
-  public paragraphMode: any = false;
+  public paragraphMode: any = '0';
   public fullscreenMode: any = true;
-  public versenumberShow: any = true;
+  public versenumberShow: any = '1';
   public BSINumberShow: any = false;
   public BSIRedLettersShow: any = false;
   public TextHighlightShow: any = false;
-  public CompareShowLabel: any = true;
+  public CompareShowLabel: any = '1';
   public verseNumberSize: any = 'versenosmall';
   public lineSpacing: any = 'linespacing_1';
   public lineSpacingText = '1x';
@@ -124,10 +127,7 @@ export class AuthserviceProvider {
   public audio_available_bibles: any = '2,3,5';
   selectedVerseTextForCopy: string;
   selectedVersesArray: any[];
-  constructor(
-    private http: HttpClient,
-    public alertController: AlertController
-  ) {
+  constructor() {
     console.log('Authservice constructor entered');
   }
 

@@ -1,6 +1,6 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { Platform } from '@ionic/angular';
+import { Platform } from '@ionic/angular/standalone';
 import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
 
 export interface DarkModeState {
@@ -14,6 +14,8 @@ export interface DarkModeState {
   providedIn: 'root',
 })
 export class DarkModeService {
+  private platform = inject(Platform);
+
   private readonly STORAGE_KEYS = {
     global: 'globalDarkMode',
     read: 'readDarkMode',
@@ -30,7 +32,7 @@ export class DarkModeService {
 
   public darkModeState$ = this.darkModeState.asObservable();
 
-  constructor(private platform: Platform) {
+  constructor() {
     this.initializeDarkMode();
   }
 

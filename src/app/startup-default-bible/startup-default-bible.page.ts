@@ -1,8 +1,13 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { AuthserviceProvider } from '../../providers/authservice/authservice';
 import { ViewEncapsulation } from '@angular/core';
-import { NavController } from '@ionic/angular';
-import { MenuController } from '@ionic/angular';
+import { NavController } from '@ionic/angular/standalone';
+import { MenuController } from '@ionic/angular/standalone';
+import { addIcons } from "ionicons";
+import { arrowBackOutline } from "ionicons/icons";
+import { IonHeader, IonToolbar, IonTitle, IonButtons, IonIcon, IonContent } from "@ionic/angular/standalone";
 
 @Component({
   selector: 'app-startup-default-bible',
@@ -10,9 +15,14 @@ import { MenuController } from '@ionic/angular';
   styleUrls: ['./startup-default-bible.page.scss'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  standalone: true,
+  imports: [CommonModule, FormsModule, IonHeader, IonToolbar, IonTitle, IonButtons, IonIcon, IonContent],
 })
 export class StartupDefaultBiblePage {
+  private menuCtrl = inject(MenuController);
+  private authserivce = inject(AuthserviceProvider);
+  private navctrl = inject(NavController);
+
   bibleData = [];
   public default_language: any;
   public Bibles_In_Language: Array<{
@@ -25,12 +35,6 @@ export class StartupDefaultBiblePage {
   public Sample_Verse: Array<{ id: number; verse: string }> = [];
   public sampleVerse: any = '';
   public selected_versiontext: any = '';
-
-  constructor(
-    private menuCtrl: MenuController,
-    private authserivce: AuthserviceProvider,
-    private navctrl: NavController
-  ) {}
 
   ionViewDidEnter() {
     this.default_language = this.authserivce.default_language;
@@ -99,5 +103,9 @@ export class StartupDefaultBiblePage {
   }
   navigateto_defaultbible() {
     this.navctrl.navigateRoot('/getstarted');
+  }
+
+  constructor() {
+    addIcons({ arrowBackOutline });
   }
 }

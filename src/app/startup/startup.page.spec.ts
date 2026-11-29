@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { PageTestingModule } from '../../testing/page-testing.module';
-import { NavController } from '@ionic/angular';
+import { providePageTesting } from '../../testing/page-testing.providers';
+import { NavController } from '@ionic/angular/standalone';
 
 import { StartupPage } from './startup.page';
 
@@ -10,9 +10,8 @@ describe('StartupPage', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ StartupPage ],
-      imports: [PageTestingModule],
-      providers: [{
+      imports: [StartupPage],
+      providers: [providePageTesting(), {
         provide: NavController,
         useFactory: () => {
           const nav = jasmine.createSpyObj<NavController>('NavController', ['navigateRoot']);

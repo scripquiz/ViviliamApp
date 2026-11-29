@@ -1,5 +1,7 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { Platform, NavController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Platform, NavController } from '@ionic/angular/standalone';
 import { Clipboard } from '@capacitor/clipboard';
 import { ShareService } from '../providers/share.service';
 import { App } from '@capacitor/app';
@@ -16,15 +18,26 @@ import {
 } from 'src/app/services/database.service';
 //import { InAppBrowser } from '@awesome-cordova-plugins/in-app-browser/ngx';
 import { Browser } from '@capacitor/browser';
+import { IonHeader, IonToolbar, IonTitle, IonContent, IonItem, IonTextarea, IonButton, IonLabel, IonInput, IonSelect, IonSelectOption, IonList, IonNote, IonModal, IonDatetime } from "@ionic/angular/standalone";
 
 @Component({
   selector: 'app-tab1',
   templateUrl: 'tab1.page.html',
   styleUrls: ['tab1.page.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  standalone: true,
+  imports: [CommonModule, FormsModule, IonHeader, IonToolbar, IonTitle, IonContent, IonItem, IonTextarea, IonButton, IonLabel, IonInput, IonSelect, IonSelectOption, IonList, IonNote, IonModal, IonDatetime],
 })
 export class Tab1Page {
+  private navctrl = inject(NavController);
+  private databaseService = inject(DatabaseService);
+  private plt = inject(Platform);
+  private authservice = inject(AuthserviceProvider);
+  private wakeLockService = inject(WakeLockService);
+  private network = inject(NetworkService);
+  private screenOrientation = inject(ScreenOrientationService);
+  private shareService = inject(ShareService);
+
   dateExample = new Date().toISOString();
   private database: any;
   CopyInputText: string = 'Hello World!';
@@ -35,17 +48,7 @@ export class Tab1Page {
     'create table if not exists bibles ( id integer PRIMARY KEY, title TEXT, description TEXT,language TEXT, defaultbible TEXT, color TEXT, isshow integer, seq integer)';
   public fromid: any = '2';
   public toid: any = '3';
-  constructor(
-    private navctrl: NavController,
-    private databaseService: DatabaseService,
-    private plt: Platform,
-    private authservice: AuthserviceProvider,
-    private wakeLockService: WakeLockService,
-    private network: NetworkService,
-    // Replace Cordova ScreenOrientation with our service
-    private screenOrientation: ScreenOrientationService,
-    private shareService: ShareService
-  ) {
+  constructor() {
     // Note: Removed toast from constructor parameters since Capacitor plugins don't need DI
 
     this.plt.ready().then(() => {

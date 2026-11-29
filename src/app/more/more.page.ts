@@ -1,27 +1,42 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { MenuController, NavController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { MenuController, NavController } from '@ionic/angular/standalone';
 import { AuthserviceProvider } from '../../providers/authservice/authservice';
 import {
   DatabaseService,
   DatabaseConnection,
 } from 'src/app/services/database.service';
-import { Platform } from '@ionic/angular';
-import { IonicSafeString } from '@ionic/angular';
+import { Platform } from '@ionic/angular/standalone';
+import { IonicSafeString } from '@ionic/angular/standalone';
 import { ShareService } from '../providers/share.service';
 import { IonLoaderService } from '../ion-loader.service';
-import { AlertController } from '@ionic/angular';
+import { AlertController } from '@ionic/angular/standalone';
 //import { InAppBrowser, InAppBrowserObject } from '@ionic-native/in-app-browser/ngx';
 import { Browser } from '@capacitor/browser';
 import { App } from '@capacitor/app';
+import { addIcons } from "ionicons";
+import { informationCircleOutline, shieldOutline, bugOutline, mailOutline, settingsOutline, starHalfOutline, shareSocialOutline, logoYoutube, chatbubbleOutline, listOutline, sparklesOutline } from "ionicons/icons";
+import { IonHeader, IonToolbar, IonTitle, IonContent, IonIcon } from "@ionic/angular/standalone";
 
 @Component({
   selector: 'app-more',
   templateUrl: './more.page.html',
   styleUrls: ['./more.page.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  standalone: true,
+  imports: [CommonModule, FormsModule, IonHeader, IonToolbar, IonTitle, IonContent, IonIcon],
 })
 export class MorePage {
+  alertController = inject(AlertController);
+  ionLoaderService = inject(IonLoaderService);
+  shareService = inject(ShareService);
+  platform = inject(Platform);
+  databaseService = inject(DatabaseService);
+  navctrl = inject(NavController);
+  menuCtrl = inject(MenuController);
+  authservice = inject(AuthserviceProvider);
+
   public database: DatabaseConnection;
   public backupDate: string;
   public totalBackupRecords: any = 100;
@@ -33,16 +48,7 @@ export class MorePage {
   public restore_index = 0;
   public restoreData: any;
   public appversionText: any = '';
-  constructor(
-    public alertController: AlertController,
-    public ionLoaderService: IonLoaderService,
-    public shareService: ShareService,
-    public platform: Platform,
-    public databaseService: DatabaseService,
-    public navctrl: NavController,
-    public menuCtrl: MenuController,
-    public authservice: AuthserviceProvider
-  ) {
+  constructor() {
     this.authservice.currentPage = 'MORE';
     this.platform.ready().then(() => {
       this.databaseService
@@ -63,6 +69,7 @@ export class MorePage {
           });
         });
     });
+    addIcons({ informationCircleOutline, shieldOutline, bugOutline, mailOutline, settingsOutline, starHalfOutline, shareSocialOutline, logoYoutube, chatbubbleOutline, listOutline, sparklesOutline });
   }
   async getAppVersion() {
     try {
@@ -71,7 +78,7 @@ export class MorePage {
       console.log('Version loaded:', this.appversionText);
     } catch (error) {
       // Fallback version in case the plugin fails
-      this.appversionText = '4.9.0';
+      this.appversionText = '4.9.1';
       console.error('Error getting version:', error);
     }
   }
@@ -115,8 +122,8 @@ export class MorePage {
               'You are about to replace the backup data with your current data. All Bookmarks, Highlights and Notes in backup will be replaced with your current data. This operation cannot be reversed.',
             message: new IonicSafeString(
               'Last backup: <b>' +
-              objAllData[0]['backupdate'] +
-              '</b><br>Do you wish to continue?'
+                objAllData[0]['backupdate'] +
+                '</b><br>Do you wish to continue?'
             ),
             cssClass: 'custom-confirm',
             buttons: [
@@ -130,7 +137,7 @@ export class MorePage {
               {
                 text: 'No',
                 cssClass: 'cc',
-                handler: () => { },
+                handler: () => {},
               },
             ],
           })
@@ -222,7 +229,7 @@ export class MorePage {
       objthis.backuData.rows.item(objthis.backupProgressIndex)['vnumber'] +
       '&texthighlight=' +
       objthis.backuData.rows.item(objthis.backupProgressIndex)[
-      'texthighlight'
+        'texthighlight'
       ] +
       '&notes=' +
       objthis.backuData.rows.item(objthis.backupProgressIndex)['notes'] +
@@ -293,8 +300,8 @@ export class MorePage {
               'You are about to restore the data from backup file. All current Bookmarks, Highlights and Notes will be replaced by your last backup. This operation cannot be reversed.',
             message: new IonicSafeString(
               'Last backup: <b>' +
-              objAllData[0]['backupdate'] +
-              '</b><br>Do you wish to continue?'
+                objAllData[0]['backupdate'] +
+                '</b><br>Do you wish to continue?'
             ),
             cssClass: 'custom-confirm',
             buttons: [
@@ -308,7 +315,7 @@ export class MorePage {
               {
                 text: 'No',
                 cssClass: 'cc',
-                handler: () => { },
+                handler: () => {},
               },
             ],
           })

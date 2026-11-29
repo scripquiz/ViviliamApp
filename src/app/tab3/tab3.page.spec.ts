@@ -1,7 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { IonicModule } from '@ionic/angular';
-
-import { ExploreContainerComponentModule } from '../explore-container/explore-container.module';
+import { providePageTesting } from '../../testing/page-testing.providers';
 
 import { Tab3Page } from './tab3.page';
 
@@ -11,8 +9,8 @@ describe('Tab3Page', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [Tab3Page],
-      imports: [IonicModule.forRoot(), ExploreContainerComponentModule]
+      imports: [Tab3Page],
+      providers: [providePageTesting()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Tab3Page);

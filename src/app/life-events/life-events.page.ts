@@ -1,7 +1,11 @@
+import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { NavController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { NavController } from '@ionic/angular/standalone';
 import { firstValueFrom } from 'rxjs';
+import { addIcons } from "ionicons";
+import { arrowBackOutline, chevronForwardOutline } from "ionicons/icons";
+import { IonHeader, IonToolbar, IonTitle, IonButtons, IonIcon, IonContent, IonSegment, IonSegmentButton, IonLabel } from "@ionic/angular/standalone";
 
 interface LifeEventReference {
   book: string;
@@ -28,15 +32,17 @@ interface LifeEventItem {
   templateUrl: './life-events.page.html',
   styleUrls: ['./life-events.page.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  standalone: true,
+  imports: [FormsModule, IonHeader, IonToolbar, IonTitle, IonButtons, IonIcon, IonContent, IonSegment, IonSegmentButton, IonLabel],
 })
 export class LifeEventsPage {
+  private navctrl = inject(NavController);
+  private http = inject(HttpClient);
+
   private readonly STORAGE_LANGUAGE_KEY = 'life_events_language';
 
   public selectedLanguage: 'ta' | 'en' = 'ta';
   public events: LifeEventItem[] = [];
-
-  constructor(private navctrl: NavController, private http: HttpClient) {}
 
   async ionViewWillEnter() {
     const saved = localStorage.getItem(this.STORAGE_LANGUAGE_KEY);
@@ -76,5 +82,9 @@ export class LifeEventsPage {
       ...item,
       id: index,
     }));
+  }
+
+  constructor() {
+    addIcons({ arrowBackOutline, chevronForwardOutline });
   }
 }

@@ -1,9 +1,11 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+
+import { FormsModule } from '@angular/forms';
 import {
   DatabaseService,
   DatabaseConnection,
 } from 'src/app/services/database.service';
-import { Platform, NavController } from '@ionic/angular';
+import { Platform, NavController } from '@ionic/angular/standalone';
 import { DatabaseImportService } from 'src/app/services/database-import.service';
 import { HttpClient } from '@angular/common/http';
 import { timeout } from 'rxjs/operators';
@@ -12,15 +14,26 @@ import { AppComponent } from '../../app/app.component';
 // Replace Cordova ScreenOrientation with our Capacitor service
 // import { ScreenOrientation } from '@awesome-cordova-plugins/screen-orientation/ngx';
 import { ScreenOrientationService } from '../services/screen-orientation.service';
+import { IonContent } from "@ionic/angular/standalone";
 
 @Component({
   selector: 'app-getstarted',
   templateUrl: './getstarted.page.html',
   styleUrls: ['./getstarted.page.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
+  standalone: true,
+  imports: [FormsModule, IonContent],
 })
 export class GetstartedPage {
+  screenorientation = inject(ScreenOrientationService);
+  appComponent = inject(AppComponent);
+  authservice = inject(AuthserviceProvider);
+  http = inject(HttpClient);
+  sqlporter = inject(DatabaseImportService);
+  databaseService = inject(DatabaseService);
+  platform = inject(Platform);
+  navctrl = inject(NavController);
+
   public orientation: any;
   public fileSeq: any = 1;
   public totalImports: any = 13;
@@ -49,17 +62,9 @@ export class GetstartedPage {
   public readyMesasge: any = 'Getting ready... Please wait...';
   private isImportInProgress = false;
 
-  constructor(
-    // Update to use ScreenOrientationService instead of ScreenOrientation
-    public screenorientation: ScreenOrientationService,
-    public appComponent: AppComponent,
-    public authservice: AuthserviceProvider,
-    public http: HttpClient,
-    public sqlporter: DatabaseImportService,
-    public databaseService: DatabaseService,
-    public platform: Platform,
-    public navctrl: NavController
-  ) {
+  constructor() {
+    const authservice = this.authservice;
+
     console.log('Constructor fired');
     if (authservice._IS_UPDATE_BIBLE == 0) {
       this.authservice.selectedTheme = '1';

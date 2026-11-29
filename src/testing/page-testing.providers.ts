@@ -1,12 +1,9 @@
-import { CommonModule } from '@angular/common';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { NgModule } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { provideRouter, RouterModule } from '@angular/router';
-import { IonicModule } from '@ionic/angular';
+import { EnvironmentProviders, Provider } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { provideIonicAngular } from '@ionic/angular/standalone';
 import { of } from 'rxjs';
-import { AuthserviceProvider } from '../providers/authservice/authservice';
 import {
   DatabaseConnection,
   DatabaseRows,
@@ -57,50 +54,49 @@ function createDarkModeService(): jasmine.SpyObj<DarkModeService> {
   return service;
 }
 
-// Scope external-service substitutes to component tests, not service unit tests.
-@NgModule({
-  imports: [CommonModule, FormsModule, RouterModule, IonicModule.forRoot()],
-  exports: [CommonModule, FormsModule, RouterModule, IonicModule],
-  providers: [
-    AuthserviceProvider,
+function createNetworkService(): jasmine.SpyObj<NetworkService> {
+  const service = jasmine.createSpyObj<NetworkService>(
+    'NetworkService',
+    ['verifyConnectivity'],
+    {
+      connected$: of(true),
+      disconnected$: of(false),
+      actualConnectivity$: of(true),
+      connectionType$: of('wifi'),
+      isConnected: true,
+      connectionType: 'wifi',
+    }
+  );
+  service.verifyConnectivity.and.resolveTo(true);
+  return service;
+}
+
+function createScreenOrientationService(): jasmine.SpyObj<ScreenOrientationService> {
+  const service = jasmine.createSpyObj<ScreenOrientationService>(
+    'ScreenOrientationService',
+    ['onChange', 'lock', 'unlock'],
+    { type: 'portrait-primary' }
+  );
+  service.onChange.and.returnValue(of('portrait-primary'));
+  service.lock.and.resolveTo();
+  service.unlock.and.resolveTo();
+  return service;
+}
+
+/**
+ * Shared providers for page/component specs: Ionic, router, HTTP testing and
+ * spies for native-backed services. Scope these to component tests, not
+ * service unit tests.
+ */
+export function providePageTesting(): (Provider | EnvironmentProviders)[] {
+  return [
+    provideIonicAngular(),
     provideHttpClient(withXhr()),
     provideHttpClientTesting(),
     provideRouter([]),
     { provide: DatabaseService, useFactory: createDatabaseService },
     { provide: DarkModeService, useFactory: createDarkModeService },
-    {
-      provide: NetworkService,
-      useFactory: () => {
-        const service = jasmine.createSpyObj<NetworkService>(
-          'NetworkService',
-          ['verifyConnectivity'],
-          {
-            connected$: of(true),
-            disconnected$: of(false),
-            actualConnectivity$: of(true),
-            connectionType$: of('wifi'),
-            isConnected: true,
-            connectionType: 'wifi',
-          }
-        );
-        service.verifyConnectivity.and.resolveTo(true);
-        return service;
-      },
-    },
-    {
-      provide: ScreenOrientationService,
-      useFactory: () => {
-        const service = jasmine.createSpyObj<ScreenOrientationService>(
-          'ScreenOrientationService',
-          ['onChange', 'lock', 'unlock'],
-          { type: 'portrait-primary' }
-        );
-        service.onChange.and.returnValue(of('portrait-primary'));
-        service.lock.and.resolveTo();
-        service.unlock.and.resolveTo();
-        return service;
-      },
-    },
-  ],
-})
-export class PageTestingModule {}
+    { provide: NetworkService, useFactory: createNetworkService },
+    { provide: ScreenOrientationService, useFactory: createScreenOrientationService },
+  ];
+}
