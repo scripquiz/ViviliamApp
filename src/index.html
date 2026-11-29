@@ -32,10 +32,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <style>
-    .Default {
-      font-family: arial;
-    }
-
+    .Default,
     .EnglishDefault {
       font-family: Arial;
     }
@@ -282,17 +279,8 @@
       color: #e0e0e0 !important;
     }
 
-    .nav_bottom_portrait {
-
-      height: 50px;
-      position: fixed;
-      top: calc(100vh - 125px);
-      z-index: 999;
-      background: transparent !important;
-    }
-
+    .nav_bottom_portrait,
     .nav_bottom_landscape {
-
       height: 50px;
       position: fixed;
       top: calc(100vh - 125px);
@@ -300,24 +288,33 @@
       background: transparent !important;
     }
 
-    .page_nav_arrow-left-compare_portrait {
-      width: 100px;
-      height: 40px;
+    /* Shared sizing for nav-arrow and audio button background images */
+    .page_nav_arrow-left-compare_portrait,
+    .page_nav_arrow-left-compare_landscape,
+    .page_nav_arrow-right-compare_portrait,
+    .page_nav_arrow-right-compare_landscape,
+    .page_nav_arrow-left_,
+    .verse_audio_,
+    .verse_audio_skip_left,
+    .verse_audio_skip_right,
+    .page_nav_arrow-right_,
+    .page_nav_arrow-left_portrait,
+    .page_nav_arrow-left_landscape,
+    .page_nav_arrow-right_portrait,
+    .verse_audio_portrait,
+    .verse_audio_landscape,
+    .page_nav_arrow-right_landscape,
+    .verse_audio,
+    .verse_audio-playing {
       background-repeat: no-repeat;
       background-size: contain;
       background-position: center;
-      display: inline-block;
-      position: relative;
-      top: 3px;
-      text-align: center;
     }
 
+    .page_nav_arrow-left-compare_portrait,
     .page_nav_arrow-left-compare_landscape {
       width: 100px;
       height: 40px;
-      background-repeat: no-repeat;
-      background-size: contain;
-      background-position: center;
       display: inline-block;
       position: relative;
       top: 3px;
@@ -327,9 +324,6 @@
     .page_nav_arrow-right-compare_portrait {
       width: 100px;
       height: 40px;
-      background-repeat: no-repeat;
-      background-size: contain;
-      background-position: center;
       position: relative;
       top: 3px;
       float: right;
@@ -340,10 +334,6 @@
     .page_nav_arrow-right-compare_landscape {
       width: 100px;
       height: 40px;
-
-      background-repeat: no-repeat;
-      background-size: contain;
-      background-position: center;
       position: relative;
       top: 3px;
       float: right;
@@ -352,9 +342,6 @@
     }
 
     .page_nav_arrow-left_ {
-      background-repeat: no-repeat;
-      background-size: contain;
-      background-position: center;
       display: inline-block;
       position: fixed;
       top: calc(100vh - 105px);
@@ -365,9 +352,6 @@
 
     .verse_audio_ {
       height: 50px;
-      background-repeat: no-repeat;
-      background-size: contain;
-      background-position: center;
       display: inline-block !important;
       text-align: center;
       position: fixed !important;
@@ -375,18 +359,13 @@
       transform: translateX(-50%) !important;
       top: calc(100vh - 103px) !important;
       z-index: 999 !important;
-
     }
 
     .verse_audio_skip_left {
       height: 45px;
-      background-repeat: no-repeat;
-      background-size: contain;
-      background-position: center;
       display: inline-block;
       text-align: center;
       position: fixed;
-
       left: calc(25% - -3px);
       top: calc(100vh - 113px);
       z-index: 999;
@@ -394,9 +373,6 @@
 
     .verse_audio_skip_right {
       height: 45px;
-      background-repeat: no-repeat;
-      background-size: contain;
-      background-position: center;
       display: inline-block;
       text-align: center;
       position: fixed;
@@ -406,9 +382,6 @@
     }
 
     .page_nav_arrow-right_ {
-      background-repeat: no-repeat;
-      background-size: contain;
-      background-position: center;
       display: inline-block;
       position: fixed;
       text-align: center;
@@ -417,26 +390,10 @@
       z-index: 999;
     }
 
-    .page_nav_arrow-left_portrait {
-      width: 100px;
-      height: 40px;
-
-      background-repeat: no-repeat;
-      background-size: contain;
-      background-position: center;
-      display: inline-block;
-      position: relative;
-      top: -5px;
-      text-align: center;
-    }
-
+    .page_nav_arrow-left_portrait,
     .page_nav_arrow-left_landscape {
       width: 100px;
       height: 40px;
-
-      background-repeat: no-repeat;
-      background-size: contain;
-      background-position: center;
       display: inline-block;
       position: relative;
       top: -5px;
@@ -446,9 +403,6 @@
     .page_nav_arrow-right_portrait {
       width: 100px;
       height: 40px;
-      background-repeat: no-repeat;
-      background-size: contain;
-      background-position: center;
       display: inline-block;
       position: relative;
       top: -5px;
@@ -458,9 +412,6 @@
 
     .verse_audio_portrait {
       height: 50px;
-      background-repeat: no-repeat;
-      background-size: contain;
-      background-position: center;
       display: inline-block;
       text-align: center;
       position: relative;
@@ -468,11 +419,7 @@
     }
 
     .verse_audio_landscape {
-
       height: 50px;
-      background-repeat: no-repeat;
-      background-size: contain;
-      background-position: center;
       display: inline-block;
       text-align: center;
       position: relative;
@@ -482,9 +429,6 @@
     .page_nav_arrow-right_landscape {
       width: 100px;
       height: 40px;
-      background-repeat: no-repeat;
-      background-size: contain;
-      background-position: center;
       display: inline-block;
       top: -5px;
       text-align: center;
@@ -502,23 +446,10 @@
       background-color: #fff;
     }
 
-    .verse_audio {
-      width: calc(100% - 200px);
-      height: 50px;
-      background-repeat: no-repeat;
-      background-size: contain;
-      background-position: center;
-      display: inline-block;
-      text-align: center;
-    }
-
+    .verse_audio,
     .verse_audio-playing {
       width: calc(100% - 200px);
       height: 50px;
-
-      background-repeat: no-repeat;
-      background-size: contain;
-      background-position: center;
       display: inline-block;
       text-align: center;
     }
@@ -564,17 +495,7 @@
 
     }
 
-    .versno {
-      font-size: 10px !important;
-      color: #757575;
-      position: relative;
-      top: -3px;
-      padding-right: 2px !important;
-      font-family: Arial, Helvetica, sans-serif !important;
-      line-height: 1em;
-      margin-right: 2px;
-    }
-
+    .versno,
     .versnocompare {
       font-size: 10px !important;
       color: #757575;
@@ -707,10 +628,6 @@
       margin: 50px;
     }
 
-    a {
-      text-decoration: none;
-    }
-
     .expandable {
       background: #fff;
       overflow: hidden;
@@ -786,8 +703,8 @@
       border-radius: 5px;
     }
 
-    .btn-events {
-
+    .btn-events,
+    .btn-alerts {
       background-color: #f1fbff;
       border: 1px solid #1777fb !important;
       color: #1777fb;
@@ -795,29 +712,18 @@
       font-size: 18px;
       vertical-align: middle;
       float: left;
-      width: 100px;
       margin: 10px;
       padding-top: 10px;
       padding-bottom: 10px;
       border-radius: 5px;
     }
 
+    .btn-events {
+      width: 100px;
+    }
+
     .btn-alerts {
-
-      background-color: #f1fbff;
-      border: 1px solid #1777fb !important;
-      color: #1777fb;
-      text-align: center;
-      font-size: 18px;
-      vertical-align: middle;
-      float: left;
       width: calc(100% - 20px);
-      margin: 10px;
-      padding-top: 10px;
-      padding-bottom: 10px;
-      border-radius: 5px;
-
-
     }
 
     .showBracketContents {
@@ -1030,8 +936,8 @@
 
     }
 
-    .english-preview {
-      font-size: 18px;
+    .english-preview,
+    .tamil-preview {
       padding: 5px;
       margin-top: 12px;
       line-height: 1.5em;
@@ -1042,16 +948,12 @@
       padding-right: 20px;
     }
 
+    .english-preview {
+      font-size: 18px;
+    }
+
     .tamil-preview {
       font-size: 16px;
-      padding: 5px;
-      margin-top: 12px;
-      line-height: 1.5em;
-      text-align: left;
-      padding-top: 0px;
-      padding-bottom: 5px;
-      padding-left: 20px;
-      padding-right: 20px;
     }
 
     .padding10 {
@@ -2207,9 +2109,9 @@
     }
 
     /* Read page navigation - Chapter and Verse modes */
-    .left-nav-chapter {
+    .left-nav-chapter,
+    .right-nav-chapter {
       position: fixed !important;
-      left: 15px !important;
       top: calc(100vh - 105px) !important;
       z-index: 999 !important;
       display: flex !important;
@@ -2217,36 +2119,31 @@
       justify-content: center !important;
     }
 
+    .left-nav-chapter {
+      left: 15px !important;
+    }
+
     .right-nav-chapter {
-      position: fixed !important;
       right: 15px !important;
-      top: calc(100vh - 105px) !important;
+    }
+
+    .left-nav-verse-portrait,
+    .right-nav-verse-portrait {
+      position: fixed !important;
+      top: calc(100vh - 103px) !important;
       z-index: 999 !important;
+      width: 27px !important;
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
     }
 
     .left-nav-verse-portrait {
-      position: fixed !important;
       left: calc(50% - 105px) !important;
-      top: calc(100vh - 103px) !important;
-      z-index: 999 !important;
-      width: 27px !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
     }
 
     .right-nav-verse-portrait {
-      position: fixed !important;
       left: calc(50% + 78px) !important;
-      top: calc(100vh - 103px) !important;
-      z-index: 999 !important;
-      width: 27px !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
     }
   </style>
 </head>
