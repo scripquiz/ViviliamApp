@@ -247,7 +247,6 @@
       padding-right: 2px;
       padding-bottom: 0px;
       border: 1px solid rgba(0, 0, 0, .2);
-      display: inline-block;
       width: 43px;
       text-align: center;
       color: #b7b7b7;
@@ -264,13 +263,11 @@
       border-top-right-radius: 25px !important;
       border-bottom-right-radius: 25px !important;
       margin-left: 2px;
-      /* padding-top: 9px; */
       background-color: #e4e4e4;
       color: #222428;
       display: inline-block;
       width: 50px;
       height: 36px;
-      position: relative;
       text-align: center;
       font-weight: 600;
       position: absolute;
@@ -283,16 +280,6 @@
     body.dark-theme .versionSelector-read {
       background-color: #2d2d2d !important;
       color: #e0e0e0 !important;
-    }
-
-    .nav_bottom {
-
-      height: 50px;
-      position: fixed;
-      top: calc(100vh - 125px);
-      z-index: 999;
-      border: 1px solid red;
-      width: 100%;
     }
 
     .nav_bottom_portrait {
@@ -499,7 +486,6 @@
       background-size: contain;
       background-position: center;
       display: inline-block;
-      position: relative;
       top: -5px;
       text-align: center;
       position: relative;
@@ -602,7 +588,7 @@
 
     .versenosmall {
       font-size: 10px !important;
-      color: 757575 !important;
+      color: #757575 !important;
       position: relative;
       top: -3px;
       padding-right: 2px !important;
@@ -629,8 +615,6 @@
 
     .landscape {
 
-      /*margin-left:20%;
-    margin-right:25%;*/
       margin-left: 25px;
       margin-right: 25px;
     }
@@ -782,7 +766,7 @@
       position: relative;
       margin-right: auto;
       margin-left: 20px;
-      border-radius: 5x;
+      border-radius: 5px;
     }
 
     .more-link-instructions button {
@@ -799,7 +783,7 @@
       left: calc(50% - 50px);
       position: relative;
 
-      border-radius: 5x;
+      border-radius: 5px;
     }
 
     .btn-events {
@@ -811,7 +795,6 @@
       font-size: 18px;
       vertical-align: middle;
       float: left;
-      /*width: calc(100% - 20px);*/
       width: 100px;
       margin: 10px;
       padding-top: 10px;
@@ -911,7 +894,6 @@
       border-radius: 5px;
       padding-top: 7px;
       margin-left: 10px;
-      margin-left: 10px;
       background-color: #fff;
     }
 
@@ -921,7 +903,6 @@
       border-radius: 5px;
 
       font-size: 20px;
-      margin-left: auto;
       margin-left: auto;
       background-color: #fff;
     }
@@ -1217,7 +1198,6 @@
       padding-top: 10px;
       margin-top: 10px;
       padding-bottom: 10px;
-      ;
       font-size: 18px;
       padding-left: 15px;
     }
@@ -1243,7 +1223,6 @@
       z-index: 999;
       border-top-left-radius: 25px;
       border-top-right-radius: 25px;
-      transition: all 0.3s ease-in-out;
       bottom: -1000px;
       transition: all .5s ease-in-out;
     }
@@ -1271,7 +1250,6 @@
       z-index: 999;
       border-top-left-radius: 25px;
       border-top-right-radius: 25px;
-      transition: all 0.3s ease-in-out;
       bottom: -1000px;
       transition: all 1s ease-in-out;
       left: 0px;
@@ -1339,10 +1317,8 @@
       border-radius: 22px;
       margin-left: auto;
       margin-right: auto;
-      ;
       margin-top: 5px;
       margin-bottom: 5px;
-      ;
     }
 
     .drawermenu {
@@ -1367,7 +1343,6 @@
       transition: all .5s ease-in-out;
       border-radius: 3px;
       padding-bottom: 5px;
-      /* border: 1px solid #666666; */
 
       color: #000;
     }
@@ -1459,7 +1434,6 @@
       z-index: 999;
       border-top-left-radius: 25px;
       border-top-right-radius: 25px;
-      transition: all 0.3s ease-in-out;
       bottom: -1000px;
       transition: all .5s ease-in-out;
     }
@@ -1487,7 +1461,6 @@
       z-index: 999;
       border-top-left-radius: 25px;
       border-top-right-radius: 25px;
-      transition: all 0.3s ease-in-out;
       bottom: -1000px;
       transition: all .5s ease-in-out;
     }
@@ -1554,7 +1527,7 @@
       border-radius: 50%;
       display: inline-block;
       width: 18px;
-      height: 18x;
+      height: 18px;
       border: 1px solid rgba(0, 0, 0, .4);
       top: 2px;
       position: relative;
@@ -1629,9 +1602,6 @@
 
     .btn-go_readmarklist {
 
-      color: #fff;
-      height: 30px;
-      position: relative;
       margin-top: 0px;
       background-image: url(../../assets/images/go.png);
       background-repeat: no-repeat;
@@ -1699,9 +1669,6 @@
 
     .btn-go {
 
-      color: #fff;
-      height: 30px;
-      position: relative;
       margin-top: 3px;
       background-image: url(../../assets/images/go.png);
       background-repeat: no-repeat;
@@ -1748,8 +1715,6 @@
       color: #CC0000 !important;
     }
 
-    /* tab */
-    /* tab */
 
     /* user acount */
     .sign-in {
@@ -1806,20 +1771,6 @@
       margin-top: 25px;
       border-radius: 5px;
 
-    }
-
-    .slider-pager-page {
-      color: white;
-      fill: #f90;
-      stroke: red;
-      background-color: green;
-    }
-
-    .slider-pager-page.active {
-      fill: #f90;
-      stroke: red;
-      color: blue;
-      background-color: red;
     }
 
     .textbox-verification {
@@ -2080,8 +2031,6 @@
       bottom: 200px;
       border-radius: 5px;
       padding-bottom: 5px;
-      /* border: 1px solid #666666;
-    box-shadow: 3px 3px 3px rgba(0,0,0,.2); */
       background-color: #f9f9f9;
 
       padding: 10px;
@@ -2231,20 +2180,6 @@
       transition: all 0.3s ease-in-out;
     }
 
-    .elastic-gradiant {
-      position: fixed;
-      bottom: 0px;
-      left: 0px;
-      height: 150px;
-      width: 100%;
-      z-index: 999;
-      background: -moz-linear-gradient(top, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0) 100%);
-      background: -webkit-linear-gradient(top, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0) 100%);
-      background: linear-gradient(to bottom, rgb(255 255 255 / 0%) 0%, rgb(255 255 255 / 92%) 100%);
-      filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#ffffff', endColorstr='#00ffffff', GradientType=0);
-
-    }
-
     .home-card-title {
       font-size: 16px !important;
       color: #333333 !important;
@@ -2320,10 +2255,5 @@
   <script>if (matchMedia('(prefers-color-scheme: dark)').matches) document.body.classList.add('dark-theme');</script>
   <app-root></app-root>
 </body>
-<script>
-  function disableContextMenu() {
-    return false;
-  }
-</script>
 
 </html>
