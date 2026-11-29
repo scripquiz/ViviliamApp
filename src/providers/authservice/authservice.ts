@@ -9,8 +9,6 @@ export class AuthserviceProvider {
   alertController = inject(AlertController);
 
   API_URL = 'https://api.viviliam.com/api/';
-  //API_URL="http://apitest.viviliam.com/api/";
-  //API_URL="https://gracematrimony.com/api/";
 
   items: any;
   result: any;
