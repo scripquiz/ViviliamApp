@@ -1,6 +1,6 @@
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { EnvironmentProviders, Provider } from '@angular/core';
+import { EnvironmentProviders, Provider, signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideIonicAngular } from '@ionic/angular/standalone';
 import { of } from 'rxjs';
@@ -9,10 +9,7 @@ import {
   DatabaseRows,
   DatabaseService,
 } from '../app/services/database.service';
-import {
-  DarkModeService,
-  DarkModeState,
-} from '../app/services/dark-mode.service';
+import { ThemeService } from '../app/services/theme.service';
 import { NetworkService } from '../app/services/network.service';
 import { ScreenOrientationService } from '../app/services/screen-orientation.service';
 
@@ -29,28 +26,6 @@ function createDatabaseService(): jasmine.SpyObj<DatabaseService> {
     'create',
   ]);
   service.create.and.resolveTo(connection);
-  return service;
-}
-
-function createDarkModeService(): jasmine.SpyObj<DarkModeService> {
-  const state: DarkModeState = {
-    globalDarkMode: false,
-    readDarkMode: false,
-    compareDarkMode: false,
-    searchDarkMode: false,
-  };
-  const service = jasmine.createSpyObj<DarkModeService>(
-    'DarkModeService',
-    [
-      'applyPageDarkMode',
-      'updateStatusBar',
-      'getCurrentState',
-      'toggleGlobalDarkMode',
-    ],
-    { darkModeState$: of(state) }
-  );
-  service.getCurrentState.and.returnValue(state);
-  service.updateStatusBar.and.resolveTo();
   return service;
 }
 
@@ -95,7 +70,7 @@ export function providePageTesting(): (Provider | EnvironmentProviders)[] {
     provideHttpClientTesting(),
     provideRouter([]),
     { provide: DatabaseService, useFactory: createDatabaseService },
-    { provide: DarkModeService, useFactory: createDarkModeService },
+    { provide: ThemeService, useValue: { isDark: signal(false) } },
     { provide: NetworkService, useFactory: createNetworkService },
     { provide: ScreenOrientationService, useFactory: createScreenOrientationService },
   ];

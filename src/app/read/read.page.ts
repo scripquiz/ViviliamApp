@@ -45,8 +45,6 @@ import { WakeLockService } from '../services/wake-lock.service';
 import { NetworkService } from '../services/network.service';
 // Replace Cordova Toast with Capacitor Toast
 import { Toast } from '@capacitor/toast';
-import { DarkModeService } from '../services/dark-mode.service';
-import { Subscription } from 'rxjs';
 import { AudioFocusService } from '../services/audio-focus.service';
 
 @Component({
@@ -69,7 +67,6 @@ import { AudioFocusService } from '../services/audio-focus.service';
   ],
 })
 export class ReadPage implements OnInit, OnDestroy {
-  darkModeService = inject(DarkModeService);
   renderer = inject(Renderer2);
   network = inject(NetworkService);
   wakeLock = inject(WakeLockService);
@@ -108,7 +105,6 @@ export class ReadPage implements OnInit, OnDestroy {
   public showNextNav: any = 'showfull';
   public selectedVersion: any;
   //public verseList:any=[];
-  public isDarkMode: boolean = false;
   public selection: boolean = false;
   public selectedTheme: any = '';
   public isAudioAvailable: any = 0;
@@ -145,7 +141,6 @@ export class ReadPage implements OnInit, OnDestroy {
   public maximize_screen: any = 0;
   private suppressHeaderToggleUntil = 0;
   private progressInterval: any;
-  private darkModeSubscription: Subscription;
 
   constructor() {
     addIcons({ arrowBack, bookmark, create, ellipsisVertical });
@@ -323,29 +318,11 @@ export class ReadPage implements OnInit, OnDestroy {
   }
   ngOnInit() {
     console.log('On Init');
-
-    // Subscribe to dark mode state changes from service
-    this.darkModeSubscription = this.darkModeService.darkModeState$.subscribe(
-      (state) => {
-        this.isDarkMode = state.readDarkMode || state.globalDarkMode;
-        this.applyDarkMode();
-      }
-    );
   }
 
   ngOnDestroy() {
     this.audioFocusService.releaseFocus('read');
     this.audioFocusService.unregisterOwner('read');
-
-    if (this.darkModeSubscription) {
-      this.darkModeSubscription.unsubscribe();
-    }
-  }
-
-  applyDarkMode() {
-    this.darkModeService.applyPageDarkMode('read', 'app-read ion-content');
-    // Also update status bar when on this page
-    this.darkModeService.updateStatusBar('read');
   }
 
   openSettings() {

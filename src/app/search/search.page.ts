@@ -5,7 +5,7 @@ import {
   ChangeDetectionStrategy,
   inject,
 } from '@angular/core';
-import { Component, NgZone, OnDestroy } from '@angular/core';
+import { Component, NgZone } from '@angular/core';
 import {
   DatabaseService,
   DatabaseConnection,
@@ -30,8 +30,6 @@ import {
   settingsOutline,
 } from 'ionicons/icons';
 import { ScreenOrientationService } from '../services/screen-orientation.service';
-import { DarkModeService } from '../services/dark-mode.service';
-import { Subscription } from 'rxjs';
 
 import { AppComponent } from '../../app/app.component';
 import { Keyboard } from '@capacitor/keyboard';
@@ -53,7 +51,7 @@ import { Keyboard } from '@capacitor/keyboard';
     IonMenuToggle,
   ],
 })
-export class SearchPage implements OnDestroy {
+export class SearchPage {
   appComponent = inject(AppComponent);
   screenorientation = inject(ScreenOrientationService);
   menuCtrl = inject(MenuController);
@@ -62,7 +60,6 @@ export class SearchPage implements OnDestroy {
   databaseService = inject(DatabaseService);
   navctrl = inject(NavController);
   private ngZone = inject(NgZone);
-  private darkModeService = inject(DarkModeService);
 
   public currentpage: any = 1;
   public totalpages: any = 15;
@@ -80,8 +77,6 @@ export class SearchPage implements OnDestroy {
   public searchInprocess: any = false;
   public searchInput: any = '';
   public search_submited: any = 0;
-  public isDarkMode: boolean = false;
-  private darkModeSubscription: Subscription;
 
   constructor() {
     addIcons({
@@ -92,14 +87,6 @@ export class SearchPage implements OnDestroy {
       settingsOutline,
     });
     this.setSearchData();
-
-    // Subscribe to dark mode state changes
-    this.darkModeSubscription = this.darkModeService.darkModeState$.subscribe(
-      (state) => {
-        this.isDarkMode = state.searchDarkMode || state.globalDarkMode;
-        this.applyDarkMode();
-      }
-    );
   }
 
   ionViewWillEnter() {
@@ -108,7 +95,6 @@ export class SearchPage implements OnDestroy {
 
   ionViewDidEnter() {
     this.authservice.showsign = 0;
-    this.applyDarkMode();
     this.platform.ready().then(() => {
       // Critical fix for Tamil character input in Capacitor
       Keyboard.setAccessoryBarVisible({ isVisible: false });
@@ -145,18 +131,6 @@ export class SearchPage implements OnDestroy {
       // Remove keyboard listeners when leaving the page
       Keyboard.removeAllListeners();
     });
-  }
-
-  ngOnDestroy() {
-    if (this.darkModeSubscription) {
-      this.darkModeSubscription.unsubscribe();
-    }
-  }
-
-  applyDarkMode() {
-    this.darkModeService.applyPageDarkMode('search', 'app-search ion-content');
-    // Also update status bar when on this page
-    this.darkModeService.updateStatusBar('search');
   }
 
   setSearchData() {

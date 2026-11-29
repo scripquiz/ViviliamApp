@@ -5,7 +5,7 @@ import {
 } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { AuthserviceProvider } from 'src/providers/authservice/authservice';
 import {
   DatabaseService,
@@ -33,7 +33,6 @@ import { arrowBackOutline, move } from 'ionicons/icons';
 // Replace Cordova ScreenOrientation with our Capacitor service
 // import { ScreenOrientation } from '@awesome-cordova-plugins/screen-orientation/ngx';
 import { ScreenOrientationService } from '../services/screen-orientation.service';
-import { DarkModeService } from '../services/dark-mode.service';
 
 import { AppComponent } from '../../app/app.component';
 @Component({
@@ -60,7 +59,7 @@ import { AppComponent } from '../../app/app.component';
     IonToolbar,
   ],
 })
-export class SettingsPage implements OnInit {
+export class SettingsPage {
   appComponent = inject(AppComponent);
   menuCtrl = inject(MenuController);
   screenorientation = inject(ScreenOrientationService);
@@ -68,7 +67,6 @@ export class SettingsPage implements OnInit {
   platform = inject(Platform);
   databaseService = inject(DatabaseService);
   navctrl = inject(NavController);
-  private darkModeService = inject(DarkModeService);
 
   public bibleList: any = [];
   public fontListTamil: any = [];
@@ -115,9 +113,6 @@ export class SettingsPage implements OnInit {
   public englishTabSelected: any = '';
   public defaultBible: any = '';
   public defaultLanguage: any = '';
-
-  // Dark mode properties
-  public isGlobalDarkMode: boolean = false;
 
   constructor() {
     addIcons({ arrowBackOutline, move });
@@ -262,26 +257,7 @@ export class SettingsPage implements OnInit {
       this.read_speed = this.authservice.readSpeed;
       this.selectedLanguage_DailyBibleQuiz = this.authservice.dailyQuiz;
       this.selectedLanguage_DailyBibleQuote = this.authservice.dailyQuote;
-
-      // Load dark mode states
-      this.loadDarkModeStates();
     });
-  }
-
-  ngOnInit() {
-    // Subscribe to dark mode changes
-    this.darkModeService.darkModeState$.subscribe((state) => {
-      this.isGlobalDarkMode = state.globalDarkMode;
-    });
-  }
-
-  loadDarkModeStates() {
-    const state = this.darkModeService.getCurrentState();
-    this.isGlobalDarkMode = state.globalDarkMode;
-  }
-
-  toggleGlobalDarkMode(event: any) {
-    this.darkModeService.toggleGlobalDarkMode(event.detail.checked);
   }
 
   setDefaults() {

@@ -11,9 +11,8 @@ const config: CapacitorConfig = {
     SplashScreen: {
       launchShowDuration: 3000,
       launchAutoHide: true,
-      // Match the white background of the splash artwork so letterboxing
-      // and the Android 12+ system splash blend seamlessly
-      backgroundColor: '#ffffff',
+      // No backgroundColor: native res/values(-night) colours provide the
+      // light/dark splash background so it follows the system theme
       androidSplashResourceName: 'splash_icon',
       // Use FIT_CENTER for Android 11 and below to prevent stretching
       androidScaleType: 'FIT_CENTER',

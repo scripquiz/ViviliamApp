@@ -97,41 +97,41 @@ export class ThemeService {
 
 ### Step 2: Remove the old setting and its plumbing
 
-- [ ] `settings.page.html`: remove the Dark Mode accordion and toggle. For option B, replace it with a 3-option selector.
-- [ ] `settings.page.ts`: remove the dark mode fields, `loadDarkModeStates()` and the toggle handler.
-- [ ] `app.component.ts`: remove `toggleReadDarkMode()` and `toggleCompareDarkMode()` and their menu items in the template, and replace the `updateStatusBar` calls.
-- [ ] `read.page.ts`, `compare.page.ts`, `search.page.ts`: remove the `darkModeState$` subscriptions and the `applyPageDarkMode` / `updateStatusBar` calls.
-- [ ] `compare.page.scss` (~line 368): change the `ion-content.dark-mode` selector to `body.dark-theme`. Check the read and search SCSS for `.dark-mode` selectors too.
-- [ ] Delete `dark-mode.service.ts` once nothing references it.
-- [ ] `src/testing/page-testing.providers.ts`: replace `createDarkModeService()` with a `ThemeService` mock.
+- [x] `settings.page.html`: remove the Dark Mode accordion and toggle. For option B, replace it with a 3-option selector.
+- [x] `settings.page.ts`: remove the dark mode fields, `loadDarkModeStates()` and the toggle handler.
+- [x] `app.component.ts`: remove `toggleReadDarkMode()` and `toggleCompareDarkMode()` and their menu items in the template, and replace the `updateStatusBar` calls.
+- [x] `read.page.ts`, `compare.page.ts`, `search.page.ts`: remove the `darkModeState$` subscriptions and the `applyPageDarkMode` / `updateStatusBar` calls.
+- [x] `compare.page.scss` (~line 368): change the `ion-content.dark-mode` selector to `body.dark-theme`. Check the read and search SCSS for `.dark-mode` selectors too.
+- [x] Delete `dark-mode.service.ts` once nothing references it.
+- [x] `src/testing/page-testing.providers.ts`: replace `createDarkModeService()` with a `ThemeService` mock.
 
 ### Step 3: CSS
 
-- [ ] `src/theme/variables.scss`: delete the whole `@media (prefers-color-scheme: dark)` block (~214 to the end of the file).
-- [ ] `src/index.html`: add a tiny inline script at the top of `<body>` so the first paint isn't light:
+- [x] `src/theme/variables.scss`: delete the whole `@media (prefers-color-scheme: dark)` block (~214 to the end of the file).
+- [x] `src/index.html`: add a tiny inline script at the top of `<body>` so the first paint isn't light:
   ```html
   <script>if (matchMedia('(prefers-color-scheme: dark)').matches) document.body.classList.add('dark-theme');</script>
   ```
   For option B, this script must also read the stored override.
-- [ ] Keep `<meta name="color-scheme" content="light dark">`.
+- [x] Keep `<meta name="color-scheme" content="light dark">`.
 - [ ] Later (optional): move the hard-coded light colours in `index.html` and `global.scss` into CSS variables, which removes the `!important` dark overrides.
 
 ### Step 4: Android native
 
-- [ ] `res/values/styles.xml`: change the `AppTheme` parent from `Theme.AppCompat.Light.DarkActionBar` to `Theme.AppCompat.DayNight.DarkActionBar`.
-- [ ] Add `res/values-night/colors.xml` (and `styles.xml` if needed) with a dark window and splash background, e.g. `#1a1a1a`.
-- [ ] Android 12+ splash: set `windowSplashScreenBackground` in `values-v31` and add a night variant (`values-night-v31`).
-- [ ] `capacitor.config.ts`: the SplashScreen `backgroundColor: '#ffffff'` is a single static value. Remove it or make sure the native night resources take over.
-- [ ] Rename `res/valuesv-34` to `res/values-v34`, then check that its contents still make sense.
-- [ ] No WebView forced darkening is needed. With targetSdk 33 or higher, the WebView doesn't darken pages unless the app enables it, so the CSS theme won't be darkened twice.
-- [ ] Don't touch `android/app/src/main/assets/public/` (it's generated).
+- [x] `res/values/styles.xml`: change the `AppTheme` parent from `Theme.AppCompat.Light.DarkActionBar` to `Theme.AppCompat.DayNight.DarkActionBar`.
+- [x] Add `res/values-night/colors.xml` (and `styles.xml` if needed) with a dark window and splash background, e.g. `#1a1a1a`.
+- [x] Android 12+ splash: set `windowSplashScreenBackground` in `values-v31` and add a night variant (`values-night-v31`).
+- [x] `capacitor.config.ts`: the SplashScreen `backgroundColor: '#ffffff'` is a single static value. Remove it or make sure the native night resources take over.
+- [x] Rename `res/valuesv-34` to `res/values-v34`, then check that its contents still make sense.
+- [x] No WebView forced darkening is needed. With targetSdk 33 or higher, the WebView doesn't darken pages unless the app enables it, so the CSS theme won't be darkened twice.
+- [x] Don't touch `android/app/src/main/assets/public/` (it's generated).
 
 ---
 
 ## 5. Verification
 
-- [ ] `npm run lint` and `npm test`
-- [ ] `ionic build` and `npx cap sync android`, then `ionic cap run android`
+- [x] `npm run lint` and `npm test`
+- [x] `ionic build` and `npx cap sync android`, then `ionic cap run android`
 - [ ] Switching the phone between dark and light while the app is open: the app follows immediately.
 - [ ] Switching while the app is in the background, then resuming: the app follows.
 - [ ] Cold start in dark mode: no white splash and no white flash.

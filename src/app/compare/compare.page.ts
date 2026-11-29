@@ -4,7 +4,7 @@ import {
   ChangeDetectionStrategy,
   inject,
 } from '@angular/core';
-import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import {
   DatabaseService,
   DatabaseConnection,
@@ -29,8 +29,6 @@ import { MenuController } from '@ionic/angular/standalone';
 import { ScreenOrientationService } from '../services/screen-orientation.service';
 // Import Capacitor Toast
 import { Toast } from '@capacitor/toast';
-import { DarkModeService } from '../services/dark-mode.service';
-import { Subscription } from 'rxjs';
 
 import { AppComponent } from '../../app/app.component';
 @Component({
@@ -50,8 +48,7 @@ import { AppComponent } from '../../app/app.component';
     IonToolbar,
   ],
 })
-export class ComparePage implements OnInit, OnDestroy {
-  darkModeService = inject(DarkModeService);
+export class ComparePage implements OnInit {
   renderer = inject(Renderer2);
   appComponent = inject(AppComponent);
   screenorientation = inject(ScreenOrientationService);
@@ -87,10 +84,8 @@ export class ComparePage implements OnInit, OnDestroy {
   public defaultBibleId: any = '';
   public resumeListener: any;
   public pauseListener: any;
-  public isDarkMode: boolean = false;
   public isAutoScroll: boolean = false;
   private suppressHeaderToggleUntil = 0;
-  private darkModeSubscription: Subscription;
 
   constructor() {
     addIcons({ ellipsisVertical });
@@ -145,29 +140,6 @@ export class ComparePage implements OnInit, OnDestroy {
   }
   ngOnInit() {
     console.log('On Init');
-
-    // Subscribe to dark mode state changes from service
-    this.darkModeSubscription = this.darkModeService.darkModeState$.subscribe(
-      (state) => {
-        this.isDarkMode = state.compareDarkMode || state.globalDarkMode;
-        this.applyDarkMode();
-      }
-    );
-  }
-
-  ngOnDestroy() {
-    if (this.darkModeSubscription) {
-      this.darkModeSubscription.unsubscribe();
-    }
-  }
-
-  applyDarkMode() {
-    this.darkModeService.applyPageDarkMode(
-      'compare',
-      'app-compare ion-content'
-    );
-    // Also update status bar when on this page
-    this.darkModeService.updateStatusBar('compare');
   }
 
   openSettings() {

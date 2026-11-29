@@ -66,10 +66,8 @@ import { SplashScreen } from '@capacitor/splash-screen';
 import { App } from '@capacitor/app';
 // Replace Cordova Clipboard with Capacitor Clipboard
 import { Clipboard } from '@capacitor/clipboard';
-// Import DarkModeService
-import { DarkModeService } from './services/dark-mode.service';
+import { ThemeService } from './services/theme.service';
 import { AudioFocusService } from './services/audio-focus.service';
-import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-root',
@@ -94,7 +92,8 @@ import { Subscription } from 'rxjs';
   ],
 })
 export class AppComponent implements OnDestroy {
-  darkModeService = inject(DarkModeService);
+  // Injected at startup so the theme follows the system from the first frame.
+  private themeService = inject(ThemeService);
   network = inject(NetworkService);
   wakeLockService = inject(WakeLockService);
   ionLoaderService = inject(IonLoaderService);
@@ -110,18 +109,8 @@ export class AppComponent implements OnDestroy {
   @ViewChild('mySelect') selectRef: IonSelect;
   @ViewChild('audio') audio;
   public fromid: any = '2';
-  public isGlobalDarkMode: boolean = false;
-  public isReadDarkMode: boolean = false;
-  public isCompareDarkMode: boolean = false;
   public toid: any = '3';
   public database: DatabaseConnection;
-
-  // Dark mode subscription
-  private darkModeSubscription: Subscription;
-
-  // Status bar management properties
-  private statusBarUpdateTimeout: any;
-  private statusBarInitialized: boolean = false;
 
   private lastReadingPositionRetryCount = 0;
   private readonly lastReadingPositionRetryLimit = 10;
@@ -388,18 +377,6 @@ export class AppComponent implements OnDestroy {
         fadeOutDuration: 500,
       });
 
-      // Subscribe to dark mode state changes
-      this.darkModeSubscription = this.darkModeService.darkModeState$.subscribe(
-        (state) => {
-          this.isGlobalDarkMode = state.globalDarkMode;
-          this.isReadDarkMode = state.readDarkMode;
-          this.isCompareDarkMode = state.compareDarkMode;
-        }
-      );
-
-      // Update status bar based on initial dark mode state
-      await this.darkModeService.updateStatusBar();
-
       // Load last reading position
       this.loadLastReadingPosition();
     } catch (error) {
@@ -420,20 +397,11 @@ export class AppComponent implements OnDestroy {
       // If app is going to background, save current reading state
       if (!state.isActive) {
         this.saveCurrentReadingState();
-      } else {
-        // App is resuming from background - reapply status bar settings
-        this.darkModeService.updateStatusBar(this.authservice.currentPage);
       }
     });
+    // ThemeService re-applies the theme and system bars on resume.
+  }
 
-    // Listen for app resume events to reapply status bar settings
-    App.addListener('resume', () => {
-      console.log('App resumed - reapplying status bar settings');
-      this.darkModeService.updateStatusBar(this.authservice.currentPage);
-    });
-  } // Helper method to set status bar style based on dark mode preference
-
-  // Debounced status bar update to prevent rapid-fire calls
   checkNetworkAndConnectivity(): Promise<boolean> {
     return new Promise((resolve) => {
       // First use our improved NetworkService
@@ -1291,22 +1259,6 @@ export class AppComponent implements OnDestroy {
     this.navctrl.navigateRoot('/readmarklist/' + counter);
   }
 
-  toggleGlobalDarkMode() {
-    this.darkModeService.toggleGlobalDarkMode();
-    this.read_popovermenu = 'read-popovermenu-hide';
-    this.compare_popovermenu = 'compare-popovermenu-hide';
-  }
-
-  toggleReadDarkMode() {
-    this.darkModeService.toggleReadDarkMode();
-    this.read_popovermenu = 'read-popovermenu-hide';
-  }
-
-  toggleCompareDarkMode() {
-    this.darkModeService.toggleCompareDarkMode();
-    this.compare_popovermenu = 'compare-popovermenu-hide';
-  }
-
   setSelectedShowVerseMode(selectedValue: any) {
     var qry =
       "update config set value = '" +
@@ -1963,11 +1915,6 @@ export class AppComponent implements OnDestroy {
 
     this.audioFocusService.releaseFocus('app');
     this.audioFocusService.unregisterOwner('app');
-
-    // Clear status bar update timeout
-    if (this.statusBarUpdateTimeout) {
-      clearTimeout(this.statusBarUpdateTimeout);
-    }
 
     if (this.networkConnectSubscription) {
       this.networkConnectSubscription.unsubscribe();

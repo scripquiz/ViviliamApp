@@ -555,11 +555,11 @@ app-read [id^='versenumber'] {
 }
 
 /* Dark mode rule for center button alignment - global scope */
-app-read ion-content.dark-mode .verse_audio_ {
+body.dark-theme app-read ion-content .verse_audio_ {
   height: 35px !important;
 }
 
-app-read ion-content.dark-mode .enabled.loadfullchapter {
+body.dark-theme app-read ion-content .enabled.loadfullchapter {
   height: 28px !important;
   display: flex !important;
   align-items: center !important;
@@ -567,7 +567,7 @@ app-read ion-content.dark-mode .enabled.loadfullchapter {
 }
 
 /* Dark Mode Styles for Read Page */
-ion-content.dark-mode {
+body.dark-theme app-read ion-content {
   --background: #1a1a1a;
   --color: #e0e0e0;
 

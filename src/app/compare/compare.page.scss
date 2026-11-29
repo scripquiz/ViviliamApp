@@ -366,7 +366,7 @@ app-compare [id^='item'] {
 }
 
 /* Dark Mode Styles for Compare Page */
-ion-content.dark-mode {
+body.dark-theme app-compare ion-content {
     --background: #1a1a1a;
     --color: #e0e0e0;
 
