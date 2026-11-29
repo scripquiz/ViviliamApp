@@ -136,7 +136,6 @@ export class BookselectorPage {
             .substring(0, data.item.toString().indexOf('<') - 1) +
           data.item.toString().substring(data.item.toString().indexOf('>'));
         searchClean = searchClean.split('</span>').join('').split('>').join('');
-        //return (data.item.toUpperCase().indexOf(searchTerm.toUpperCase()) > -1);
         return searchClean.toUpperCase().indexOf(searchTerm.toUpperCase()) > -1;
       }
       return false; // Add this line to ensure all code paths return a value
@@ -175,32 +174,24 @@ export class BookselectorPage {
       this.showchapterverseinfobar = 'hide';
       this.selectedBookNumber = selectedItem;
       this.selectedsegmentemode = 'chapters';
-      //this.authservice.defaultBookNumber = selectedItem;
       this.selectedBookText = selectedText;
-      //if(this.selectedChapterNumber == "")
-      //{
       this.authservice.defaultChapterNumber = 1;
       this.selectedChapterNumber = 1;
-      //}
       this.authservice.defaultVersNumber = 1;
       this.selectedVersText = 1;
       this.bindChapters(selectedItem);
     } else if (this.selectedsegmentemode == 'chapters') {
       this.selectedChapterNumber = selectedItem;
       this.selectedsegmentemode = 'vers';
-      //this.authservice.defaultChapterNumber = selectedItem;
       this.selectedChapterText = selectedText;
       this.authservice.defaultVersNumber = 1;
       this.selectedVersText = 1;
       this.bindVers(selectedItem);
     } else if (this.selectedsegmentemode == 'vers') {
-      //this.authservice.defaultBookNumber = this.selectedBookNumber;
-      //this.authservice.defaultChapterNumber = this.selectedChapterNumber;
       this.authservice.defaultVersNumber = selectedText;
       this.selectedVersText = selectedText;
       this.authservice.readMode = 'VERSE';
       this.authservice.totalVerseInchapter = this.chapters.length;
-      //this.navctrl.navigateRoot("/tabslink/read");
       this.navBack();
     }
   }
@@ -211,14 +202,6 @@ export class BookselectorPage {
       if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' });
       if (b) b.scrollIntoView(false);
     }, 100);
-
-    // setTimeout(() => {
-    //   //this.elementRef.nativeElement.scrollTop = this.authservice.lastread_versescroll;
-    //   //this.scroller.scrollToPosition([0,parseFloat(this.authservice.lastread_versescroll)]);
-    //   let b = document.getElementById('book' + this.selectedBookNumber);
-    //   this.content.scrollToPoint(0,b.offsetHeight * 24 , 100);
-
-    // }, 100);
   }
   navBack() {
     this.authservice.timerState = 'YES';
@@ -302,16 +285,6 @@ export class BookselectorPage {
           resultData = -1;
         }
       );
-
-    /*this.vers.push({"item":"1", "number":"1"});
-    this.vers.push({"item":"2", "number":"2"});
-    this.vers.push({"item":"3", "number":"3"});
-    this.vers.push({"item":"4", "number":"4"});
-    this.vers.push({"item":"5", "number":"5"});
-    this.vers.push({"item":"6", "number":"6"});
-    this.vers.push({"item":"7", "number":"7"});
-    this.vers.push({"item":"8", "number":"8"});
-    this.vers.push({"item":"9", "number":"9"});*/
   }
   loadBooks() {
     this.bookShow = 'show';
@@ -335,7 +308,6 @@ export class BookselectorPage {
         for (var i = 0; i < data.rows.length; i++) {
           if (data.rows.item(i).booknumber == this.selectedBookNumber)
             this.selectedBookText = data.rows.item(i).bookname;
-          //this.books.push({"item":data.rows.item(i).bookname + " <span class='filterenglish' style='display:none'>" + data.rows.item(i).fullname_english +"</span>", "number":data.rows.item(i).booknumber, "chaptercount":data.rows.item(i).chaptercount});
           this.books.push({
             item:
               data.rows.item(i).bookname +
@@ -352,12 +324,6 @@ export class BookselectorPage {
         resultData = -1;
       }
     );
-
-    /*this.books.push({"number":"1", "item":"a"});
-    this.books.push({"number":"2", "item":"b"});
-    this.books.push({"number":"3", "item":"c"});
-    this.books.push({"number":"4", "item":"d"});
-    this.books.push({"number":"5", "item":"e"});*/
 
     this.scrollTo();
   }

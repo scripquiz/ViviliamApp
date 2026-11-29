@@ -329,14 +329,6 @@ export class AppComponent implements OnDestroy {
             this.checkNetworkAndConnectivity().then((hasRealConnection) => {
               if (hasRealConnection) {
                 this.networkState = 1;
-                // if (this.isAudioPlaying == 1) {
-                //   // Updated to use Capacitor Toast
-                //   Toast.show({
-                //     text: 'Network connected!',
-                //     duration: 'short',
-                //     position: 'center'
-                //   });
-                // }
               }
             });
           } else {
@@ -344,14 +336,6 @@ export class AppComponent implements OnDestroy {
             console.log('Network disconnected - updating app state');
             this.networkState = 0;
 
-            // if (this.isAudioPlaying == 1) {
-            //   // Updated to use Capacitor Toast
-            //   Toast.show({
-            //     text: 'Network disconnected! Audio may be interrupted',
-            //     duration: 'short',
-            //     position: 'center'
-            //   });
-            // }
           }
         }
       );
@@ -578,7 +562,6 @@ export class AppComponent implements OnDestroy {
       this.authservice.searchOption;
   }
   setFromBookId(selectedValue: any) {
-    //alert ("from starts " + selectedValue.currentTarget.value + "-" + this.selectedToBook);
     debugger;
     this.booksFromRefreshed = false;
     if (
@@ -595,14 +578,12 @@ export class AppComponent implements OnDestroy {
       this.selectedFromBook = selectedValue.currentTarget.value;
       console.log('search from  ' + this.authservice.SearchFromBook);
     }
-    //alert ("from " + this.selectedFromBook + "-" + this.selectedToBook);
     setTimeout(() => {
       this.booksFromRefreshed = true;
     }, 300);
   }
   setToBookId(selectedValue: any) {
     debugger;
-    //alert ("to starts " + selectedValue.currentTarget.value + "-" + this.selectedToBook);
     this.booksToRefreshed = false;
     if (
       parseInt(selectedValue.currentTarget.value) <
@@ -618,7 +599,6 @@ export class AppComponent implements OnDestroy {
       this.prevSelectedToBook = selectedValue.currentTarget.value;
       console.log('search to  ' + this.authservice.SearchToBook);
     }
-    //alert ("to " + this.selectedFromBook + "-" + this.selectedToBook);
     setTimeout(() => {
       this.booksToRefreshed = true;
     }, 300);
@@ -691,15 +671,6 @@ export class AppComponent implements OnDestroy {
     this.selectedBibleId = this.authservice.defaultBibleId;
     this.selectedLanguage = this.authservice.defaultBibleLanguage;
     this.authservice.searchLanguage = this.authservice.defaultBibleLanguage;
-    //this.selectedLanguage="T";
-    //this.authservice.searchLanguage = "Tamil";
-    //this.authservice.searchBible = 3;
-
-    // this.categoryList.push({id:1,"title":"முழு வேதாகமம்"});
-    // this.categoryList.push({id:4,"title":"பழைய ஏற்பாடு"});
-    // this.categoryList.push({id:3,"title":"புதிய ஏற்பாடு"});
-    //     this.categoryList.push({id:2,"title":"புத்தகங்கள்"});
-    // this.selectedCategory = 1;
     this.setLanguageDDL(this.selectedBibleId);
     var qry;
     qry =
@@ -1007,12 +978,6 @@ export class AppComponent implements OnDestroy {
     }
     this.authservice.dataLoaded = 0;
 
-    // for(var i=0; i<this.authservice.verseList.length; i++)
-    // {
-
-    //   this.authservice.verseList[i].isSelected = 0;
-
-    // }
   }
   setBookMark() {
     if (this.drawermenu_options_enabledstate != 'disabled-drawermenu') {
@@ -1245,10 +1210,8 @@ export class AppComponent implements OnDestroy {
     this.authservice.pageName = objPage;
     this.read_popovermenu = 'read-popovermenu-hide';
     this.hidedrawermenu();
-    //this.navctrl.navigateRoot("/readmarklist");
     var counter;
     counter = Math.floor(Math.random() * 100);
-    //this.router.navigateByUrl("/readmarklist/" + counter);
     this.navctrl.navigateRoot('/readmarklist/' + counter);
   }
 
@@ -1590,7 +1553,6 @@ export class AppComponent implements OnDestroy {
     this.interval = setInterval(() => {
       this.audioMaxLength = this.audio.nativeElement.duration;
       this.audioDuration = this.convertHMS(this.audioMaxLength);
-      //console.log("audio max length 3" + this.audioMaxLength + "-" + this.audioCurrentTimeSeconds);
 
       if (this.audioState == 'PLAYING') {
         // Reset wake lock activity timer every 30 seconds during playback
@@ -1677,39 +1639,6 @@ export class AppComponent implements OnDestroy {
     }
   }
 
-  // onChangeAudioPosition(obj: any)
-  // {
-  //   setTimeout(() => {
-  //     this.audio.nativeElement.load(); // Loads the new source if dynamically changed
-  //   }, 100);
-
-  //    setTimeout(() => {
-
-  //     this.audio.nativeElement.currentTime =   obj.target.value;
-  //     this.audioCurrentTimeSeconds =  obj.target.value;
-  //     this.audioMaxLength = this.audio.nativeElement.duration;
-  //     this.audioDuration = this.convertHMS(this.audioMaxLength);
-
-  //    },100);
-  //   //this.audioCurrentTimeSeconds =  obj.target.value;
-  //   // Listen for the loadedmetadata event to ensure seeking is available
-  //   // this.audio.nativeElement.addEventListener('loadedmetadata', () => {
-  //   //   // Set current time after metadata is loaded and the audio can be seeked
-  //   //   this.audio.nativeElement.currentTime =  obj.target.value;  // Replace with the time you want to start from
-  //   //   this.audio.nativeElement.play();  // Start playback if required
-  //   // }, { once: true });  // Use { once: true } to remove the event listener after it fires
-  //   // this.audioCurrentTimeSeconds =  obj.target.value;
-  //   // setTimeout(() => {
-  //   // this.audio.nativeElement.pause();
-  //   // this.audio.nativeElement.currentTime =   obj.target.value;
-  //   // this.audio.nativeElement.play();
-  //   // },100);
-  //   if(this.audioState == "PLAYING")
-  //   {
-  //     this.audio.nativeElement.play();
-  //     this.ContinuePayAudio();
-  //   }
-  // }
   convertHMS(sec) {
     if (isNaN(sec)) {
       return '';
@@ -1742,9 +1671,7 @@ export class AppComponent implements OnDestroy {
     this.timer_counter_check = 0;
     this.timer_selected = 'Off';
     this.timer_selected_option = 0;
-    //this.readaloud_selected = "Voice Only";
     this.prevPlayedSeconds = 0;
-    // this.timer_audio_played = 0;
     this.repeat_played_count = 0;
     this.repeat_state = 0;
   }

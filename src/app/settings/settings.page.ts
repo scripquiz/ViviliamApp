@@ -461,7 +461,6 @@ export class SettingsPage {
     this.saveToggle(31, 'fullscreenMode', this.fullscreenModeToggle);
 
     this.authservice.fullscreenMode = this.fullscreenModeToggle ? '1' : '0';
-    //this.authservice.dataLoaded=0;
   }
 
   setFonts() {
@@ -599,7 +598,6 @@ export class SettingsPage {
         []
       )
       .then((data) => {
-        //this.database.executeSql("SELECT * FROM comparebibles order by seq asc", []).then((data) => {
         console.log('Compare Books list count ' + data.rows.length);
         this.authservice.comparebibleList = [];
         this.comparebibleList = [];
@@ -644,7 +642,6 @@ export class SettingsPage {
     console.log(`Moving item from ${event.detail.from} to ${event.detail.to}`);
     let draggedItem = this.comparebibleList.splice(event.detail.from, 1)[0];
     this.comparebibleList.splice(event.detail.to, 0, draggedItem);
-    //this.listItems = reorderArray(this.listItems, event.detail.from, event.detail.to);
     event.detail.complete();
     this.cIDX = 0;
     this.authservice.dataLoadedCompare = 0;

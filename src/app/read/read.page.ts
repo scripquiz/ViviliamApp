@@ -103,7 +103,6 @@ export class ReadPage implements OnInit, OnDestroy {
   public showPrevNav: any = 'showfull';
   public showNextNav: any = 'showfull';
   public selectedVersion: any;
-  //public verseList:any=[];
   public selection: boolean = false;
   public selectedTheme: any = '';
   public isAudioAvailable: any = 0;
@@ -148,19 +147,16 @@ export class ReadPage implements OnInit, OnDestroy {
     // Note: Removed toast from constructor parameters since Capacitor plugins don't need DI
 
     console.log('Constructor calleing :' + authservice.timerState);
-    //this.startTimer();
     this.selectedTheme = this.authservice.selectedTheme;
     this.textSizeCSS = 'zoom' + this.authservice.textSize;
     this.audioFocusService.registerOwner('read', () => {
       this.stopReadAudioPlayback();
     });
-    //this.loadData();
     this.platform.ready().then(() => {
       // watch network for a disconnection
       this.network.disconnected$.subscribe(() => {
         console.log('network was disconnected :-(');
         this.appComponent.networkState = 0;
-        //this.appComponent.PauseAudio();
         this.online = false;
         if (this.isAudioPlaying == 1) {
           // Updated to use Capacitor Toast
@@ -177,14 +173,6 @@ export class ReadPage implements OnInit, OnDestroy {
         console.log('network connected!');
         this.appComponent.networkState = 1;
         this.online = true;
-        // if (this.isAudioPlaying == 1) {
-        //   // Updated to use Capacitor Toast
-        //   Toast.show({
-        //     text: 'Network connected!',
-        //     duration: 'short',
-        //     position: 'center'
-        //   });
-        // }
       });
 
       if (
@@ -1070,7 +1058,6 @@ export class ReadPage implements OnInit, OnDestroy {
           this.selectedVersion = this.authservice.defaultBibleVersionText;
           this.authservice.selectedVersion =
             this.authservice.defaultBibleVersionText;
-          //this.setDefaultBibleInfo();
           // CRITICAL FIX: Wait for totalChapters and totalBooks to be set before loading verses
           await this.setTotalChapters();
           await this.setTotalBooks();
@@ -1502,7 +1489,6 @@ export class ReadPage implements OnInit, OnDestroy {
         this.prevflag = 'enabled';
       } else {
         this.gotoPrevVers();
-        //this.authservice.showAlert("", "", "Begining of chapter");
         this.prevflag = 'disabled';
       }
     }
@@ -1571,10 +1557,6 @@ export class ReadPage implements OnInit, OnDestroy {
           }
         }
         if (this.authservice.selection) {
-          // if(this.authservice.readMode!='VERSE')
-          // this.showBottomNav="opacityhide";
-          // else
-          // this.showBottomNav="opacityshow";
 
           this.appComponent.drawer = 'drawershow';
           this.appComponent.read_popovermenu = 'read-popovermenu-hide';
@@ -1606,8 +1588,6 @@ export class ReadPage implements OnInit, OnDestroy {
     console.log('Scroll set ' + this.authservice.defaultVersNumber);
     if (this.authservice.scrollmode == 'POSITION') {
       setTimeout(() => {
-        //this.elementRef.nativeElement.scrollTop = this.authservice.lastread_versescroll;
-        //this.scroller.scrollToPosition([0,parseFloat(this.authservice.lastread_versescroll)]);
         this.content.scrollToPoint(
           0,
           parseFloat(this.authservice.lastread_versescroll),
@@ -2311,7 +2291,6 @@ export class ReadPage implements OnInit, OnDestroy {
   }
   playAudio() {
     console.log('udio play in');
-    //this.isAudioDisplay=1;
     if (this.isAudioPlaying == 0) {
       this.audio.play();
       this.isAudioPlaying = 1;
@@ -2420,7 +2399,6 @@ export class ReadPage implements OnInit, OnDestroy {
       .executeSql('select * from vers where vid=' + vid, [])
       .then((data) => {
         if (data.rows.length > 0) {
-          //this.authservice.showAlert("","",this.authservice.pageName + " not recorded");
           this.selected_verse_notes_id = vid;
           this.selected_verse_notes = data.rows.item(0).notes;
           this.show_notes_pop = '1';
@@ -2467,7 +2445,6 @@ export class ReadPage implements OnInit, OnDestroy {
         console.log('MP3 Audio URL:', audioUrl);
 
         this.appComponent.audio.nativeElement.src = audioUrl;
-        //this.appComponent.selectedAudioSource = audioUrl;
         this.appComponent.audioState = 'PLAYING';
 
         this.appComponent.audio.nativeElement
@@ -2518,16 +2495,6 @@ export class ReadPage implements OnInit, OnDestroy {
     this.appComponent.closeAudio();
     this.appComponent.hideAudioPanel();
   }
-  // initiateAudioPlayer()
-  // {
-  //   setInterval(() => {
-  //       if(this.authservice.read_play_state==1)
-  //       {
-
-  //       }
-
-  //   }, 1000);
-  // }
   // Remove the old progressVoiceOver method and replace it with this:
   progressVoiceOver() {
     // This method is now just a wrapper that calls startProgressVoiceOver

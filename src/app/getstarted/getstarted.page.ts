@@ -259,9 +259,6 @@ export class GetstartedPage {
     this.isImportInProgress = true;
     this.authservice.bibleImportInProgress = true;
 
-    //this.loadBibile_4();
-    //this.BackgroundMode.enable();
-    //this.BackgroundMode.on("activate").subscribe(()=>{
     if (this.authservice._IS_UPDATE_BIBLE == 0) {
       this.database
         .executeSql('delete from vers', [])
@@ -310,7 +307,6 @@ export class GetstartedPage {
           this.authservice.bibleImportInProgress = false;
         });
     }
-    //});
   }
 
   importData() {
@@ -371,7 +367,6 @@ export class GetstartedPage {
                   );
                 })
                 .then((data) => {
-                  //this.readyMesasge = "Initialization completed!";
                   console.log('Version ' + this.fileSeq + ' Uploaded');
 
                   // Final progress update for this step
@@ -384,13 +379,9 @@ export class GetstartedPage {
                       this.importData();
                     }, 200);
                   } else {
-                    //this.loadBibile_3();
                     console.log('All versions uploaded');
-                    //this.insertVerseFilledTable();
 
                     this.restoreVerseOldData();
-                    //this.updateDefaultLanguage();
-                    //this.navctrl.navigateRoot("/tabslink/home");
                   }
                 })
                 .catch((e) => this.handleImportError(this.fileSeq, e));
@@ -473,7 +464,6 @@ export class GetstartedPage {
                   );
                 })
                 .then((data) => {
-                  //this.readyMesasge = "Initialization completed!";
                   console.log('Version ' + this.fileSeq + ' Uploaded');
 
                   // Final progress update for this step
@@ -535,7 +525,6 @@ export class GetstartedPage {
         []
       )
       .then((res) => {
-        //qry = 'update a set a.textHighlight=b.textHighlight, a.bookMark=b.bookMark, a.notes=b.notes, a.highlightOn=b.highlightOn, a.bookMarkOn=b.bookMarkOn, a.notesOn=b.notesOn from vers a, versTemp b where a.bibleid=b.bibleid and a.booknumber=b.booknumber and a.cnumber = b.cnumber and a.vnumber=b.vnumber';
         qry =
           'update vers set textHighlight=(select textHighlight from versTemp where vers.bibleid=versTemp.bibleid and vers.booknumber=versTemp.booknumber and vers.cnumber = versTemp.cnumber and vers.vnumber=versTemp.vnumber), ';
         qry +=

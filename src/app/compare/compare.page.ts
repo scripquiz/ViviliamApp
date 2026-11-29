@@ -91,10 +91,8 @@ export class ComparePage implements OnInit {
     const authservice = this.authservice;
 
     console.log('Constructor calleing :' + authservice.timerState);
-    //this.startTimer();
     this.selectedTheme = this.authservice.selectedTheme;
     this.textSizeCSS = 'zoom' + this.authservice.textSize;
-    //this.loadCompareData();
     this.platform.ready().then(() => {
       this.resumeListener = this.platform.resume.subscribe(() => {
         console.log('**** RESUME STARTED****');
@@ -206,37 +204,16 @@ export class ComparePage implements OnInit {
           this.currentChapter = this.authservice.defaultChapterNumber;
           this.currentBook = this.authservice.defaultBookNumber;
           this.selectedVersion = this.authservice.defaultBibleVersionText;
-          ///this.setTotalChapters();
-          //this.setTotalBooks();
           this.getVers();
         });
     });
   }
-  // startTimer()
-  // {
-  //   console.log("Timer state : " + this.authservice.defaultBibleId);
-  //   setTimeout(function(){
-  //       console.log("Timer state : " + this.authservice.defaultBibleId);
-  //       if(this.authservice.timerState == "YES")
-  //       {
-  //         this.authservice.timerState == "NO";
-  //         console.log("Vers data refreshed: ");
-  //         this.setTotalChapters();
-  //         this.setTotalBooks();
-  //         this.getVers();
-  //       }
-
-  //    }, 2000);
-  // }
 
   getVers() {
     var resultData;
-    //this.database.executeSql("SELECT * FROM vers where bibleid =? and booknumber=? and cnumber=? union SELECT * FROM vers where bibleid in(select id from comparebibles where id not in(?)) ", [this.authservice.defaultBibleId, this.authservice.defaultBookNumber,  this.authservice.defaultChapterNumber,this.authservice.defaultBibleId]).then((data) => {
     this.authservice.verseListCompare = [];
 
     var qry;
-    //this.database.executeSql("select * from bibles where defaultbible=1",[]).then((data) => {
-    //if (data.rows.length > 0)
     {
       var selectedDefaulBibleId;
       if (this.authservice.compareBibleId != 0) {
@@ -362,12 +339,9 @@ export class ComparePage implements OnInit {
       this.database.executeSql(qry, []).then(
         (data) => {
           if (data.rows.length == 0) {
-            //this.authservice.showAlert("","","End of chapter");
-            //this.authservice.defaultVersNumber--;
             this.gotoNextVers();
             return;
           }
-          //this.database.executeSql("select x.* from (select 0 ono, a.*, b.timespan,b.title  from vers a join bibles b on a.bibleid = b.id and a.bibleid=" + this.authservice.defaultBibleId + " and a.booknumber="+ this.authservice.defaultBookNumber +" and a.cnumber = " + this.authservice.defaultChapterNumber + " union select 1 ono,a.*, b.timespan,b.title from vers a join comparebibles b on a.bibleid = b.id  and b.id not in (select id from bibles where defaultbible = '1') and a.booknumber = "+ this.authservice.defaultBookNumber +" and a.cnumber = " + this.authservice.defaultChapterNumber+")x order by x.vnumber, x.ono, x.timespan desc",[]).then((data) => {
           this.selectedBook =
             data.rows.item(0).biblebookname + ' ' + data.rows.item(0).cnumber;
           this.authservice.defaultBookText = data.rows.item(0).fullbookname;
@@ -389,17 +363,6 @@ export class ComparePage implements OnInit {
 
             var splitted = versetext.split(' ');
             var versetextNew = '';
-
-            /*for(var splitIndex = 0; splitIndex<splitted.length; splitIndex++)
-          {
-            if (splitted[splitIndex].indexOf("கர்த்த")!=-1 && splitted[splitIndex].indexOf("கர்த்தத்")==-1)
-            {
-                  versetextNew += "<span class='boldtext'>" + splitted[splitIndex] + "</span> ";
-            }
-            else
-              versetextNew += splitted[splitIndex] + " ";
-          }*/
-            //versetext=versetextNew;
 
             if (this.authservice.BSIRedLettersShow == '1') {
               versetext = versetext.split('ṟ').join('<span class=showred>');
@@ -440,15 +403,6 @@ export class ComparePage implements OnInit {
 
             versetext = versetext.split('ṟ').join('');
             versetext = versetext.split('Ṟ').join('');
-
-            // var boldText = this.authservice.bold_words;
-            // for(var boldindex=0; boldindex<boldText.length; boldindex++)
-            // {
-            //     if(versetext.indexOf(boldText[boldindex]) !=-1)
-            //     {
-            //       versetext = versetext.split(boldText[boldindex]).join("<span class='boldtext'>" + boldText[boldindex] + "</span>" );
-            //     }
-            // }
 
             if (
               versetext.indexOf('#') == -1 &&
@@ -520,15 +474,6 @@ export class ComparePage implements OnInit {
       this.authservice.dataLoadedCompare = 1;
     }
   }
-  // scrollTo() {
-  //           //var yOffset = document.getElementsByClassName('vers').item(this.authservice.defaultVersNumber).getAttribute("offsetTop");
-  //   this.content.scrollToPoint(0,0,10);
-  //   if(this.authservice.defaultChapterNumber != 1)
-  //   {
-  //       var yOffset=document.getElementsByClassName('vers_' + this.authservice.defaultVersNumber).item(0).getBoundingClientRect().y;
-  //       this.content.scrollToPoint(0, yOffset, 4000);
-  //   }
-  // }
   scrollTo() {
     this.isAutoScroll = true;
     this.suppressHeaderToggleUntil = Date.now() + 1500;
@@ -537,7 +482,6 @@ export class ComparePage implements OnInit {
       let b = document.getElementById(
         'item' + this.authservice.defaultVersNumber + '_' + this.defaultBibleId
       );
-      //if (b) b.scrollIntoView();
       if (b) b.scrollIntoView({ behavior: 'auto', block: 'start' });
 
       this.renderer.setStyle(this.header['el'], 'top', '0px');
@@ -626,7 +570,6 @@ export class ComparePage implements OnInit {
       //   fixedPixelsBottom: 50,
       //  };
 
-      // this.nativePageTransitions.slide(options);
       this.getVers();
     } else {
       if (this.currentBook < this.totalBooks) {
@@ -646,7 +589,6 @@ export class ComparePage implements OnInit {
         //   fixedPixelsBottom: 50,
         //  };
 
-        // this.nativePageTransitions.slide(options);
         this.getVers();
       }
       // Replace alert with Capacitor Toast
@@ -677,7 +619,6 @@ export class ComparePage implements OnInit {
       //   fixedPixelsBottom: 50,
       //  };
 
-      // this.nativePageTransitions.slide(options);
       this.getVers();
     } else {
       if (this.currentBook > 1) {
@@ -698,9 +639,7 @@ export class ComparePage implements OnInit {
         //   fixedPixelsBottom: 50,
         //  };
 
-        // this.nativePageTransitions.slide(options);
         this.setTotalChaptersGotoLast();
-        //this.getVers();
       }
       // Replace alert with Capacitor Toast
       else this.showToast('Beginning of bible');
@@ -767,7 +706,6 @@ export class ComparePage implements OnInit {
       this.prevflag = 'enabled';
     } else {
       this.gotoPrevVers();
-      //this.authservice.showAlert("", "", "Begining of chapter");
       this.prevflag = 'disabled';
     }
   }

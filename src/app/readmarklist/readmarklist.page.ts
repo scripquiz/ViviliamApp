@@ -166,18 +166,11 @@ export class ReadmarklistPage {
       } else this.readMarkList[i].popclass = 'markpopup-hide';
     }
   }
-  // hideMArkPopup(){
-  //   for(var i=0; i<this.readMarkList.length; i++)
-  //   {
-  //       this.readMarkList[i].popclass="markpopup-hide";
-  //   }
-  // }
   ionViewDidLeave() {
     this.appComponent.compare_popovermenu = 'compare-popovermenu-hide';
   }
   ionViewDidEnter() {
     this.authservice.showsign = 0;
-    //this.readMarkList.push({"vid":"1","deleted":"0", "bibleid":"3","language":"TAMIL", "bible":"BSI", "bookname": "BOOK NAME", "booknumber":"1", "cnumber":"16", "vnumber": "1", "versData" :"TEST", "textHighlight": "!", "bookMark":"0", "notes":"TEST",  "popclass":"markpopup-hide","audioState":"STOPPED"});
 
     this.fileterRefreshed = false;
     this.sortByRefreshed = false;
@@ -205,21 +198,6 @@ export class ReadmarklistPage {
           console.log('DB created');
           this.database = db;
           this.bindData();
-          //         this.database.executeSql("SELECT * FROM bibles order by seq", []).then((data) => {
-          //   console.log("Books count " +  data.rows.length) ;
-          //   this.fileterRefreshed = false;
-          //   this.bibleList = [];
-          //   for(var i=0; i< data.rows.length;i++)
-          //   {
-          //       this.bibleList.push({"id":data.rows.item(i).id, "title":data.rows.item(i).title});
-          //   }
-
-          //   this.filerBy="2";
-          //   setTimeout(()=>{
-          //     this.fileterRefreshed = true;
-          //     this.bindData();
-          //   },500)
-          // });
         });
     });
   }
@@ -258,8 +236,6 @@ export class ReadmarklistPage {
     this.authservice.dataLoadedCompare = 0;
     var counter;
     counter = Math.floor(Math.random() * 100);
-    //this.router.navigateByUrl("/readmarklist/" + counter);
-    //this.navctrl.navigateRoot("/tabslink/read/"+counter);
     this.navctrl.navigateRoot('/tabslink/read');
   }
   gotoCompare(bibleid, booknmber, cnumber, vnumber, language) {
@@ -326,7 +302,6 @@ export class ReadmarklistPage {
     this.readMarkList = [];
     this.database.executeSql(qry, []).then((data) => {
       if (data.rows.length == 0) {
-        //this.authservice.showAlert("","",this.authservice.pageName + " not recorded");
         this.nodataState = 'show';
         this.filters = 'hide';
         return;
@@ -507,7 +482,6 @@ export class ReadmarklistPage {
         this.nodataState = 'show';
         this.filters = 'hide';
       }
-      //this.bindData();
     });
     this.authservice.dataLoaded = 0;
     this.authservice.dataLoadedCompare = 0;
@@ -568,7 +542,6 @@ export class ReadmarklistPage {
       this.currentpage--;
       this.bindData();
     }
-    //alert("Begining of page");
     else this.authservice.showAlert('', '', 'Beginning of page');
   }
   gotoNextPage() {
@@ -576,15 +549,12 @@ export class ReadmarklistPage {
       this.currentpage++;
       this.bindData();
     }
-    //alert("End of page");
     else this.authservice.showAlert('', '', 'End of page');
   }
   gotoPageNumber() {
     if (this.gotoPage.toString().indexOf('.') != -1)
-      //alert("Enter valid page number");
       this.authservice.showAlert('', '', 'Enter valid page number');
     else if (this.gotoPage == '')
-      //alert("Enter page number between 1 and " + this.totalpages);
       this.authservice.showAlert(
         '',
         '',
@@ -594,7 +564,6 @@ export class ReadmarklistPage {
       parseInt(this.gotoPage) < 0 ||
       parseInt(this.gotoPage) > this.totalpages
     ) {
-      //alert("Enter page number between 1 and " + this.totalpages);
       this.authservice.showAlert(
         '',
         '',
@@ -665,17 +634,14 @@ export class ReadmarklistPage {
       })
       .catch((e) => {
         this.network.getNetworkStatus().then((status) => {
-          //console.log("Connection status: ", status);
           // Try and find out the current online status of the device
           if (!status.connected) {
-            //console.log("The device is not online");
             this.authservice.showAlert(
               '',
               '',
               this.authservice.noNetWorkMessage
             );
           } else {
-            //console.log("The device is online!");
             this.authservice.showAlert(
               '',
               '',
@@ -770,7 +736,6 @@ export class ReadmarklistPage {
       this.nodataState = 'show';
       this.filters = 'hide';
       this.bindData();
-      // this.authservice.showAlert("", "", "Deleted Succwessfully!");
     });
     this.authservice.dataLoaded = 0;
     this.authservice.dataLoadedCompare = 0;

@@ -438,22 +438,6 @@ export class MorePage {
     }
   }
 
-  /*   async openChangelog() {
-    try {
-      await Browser.open({
-        url: 'https://app.viviliam.com/changelog',
-        presentationStyle: 'popover',
-      });
-    } catch (error) {
-      console.error('Error opening changelog:', error);
-      this.authservice.showAlert(
-        'Error',
-        '',
-        'Failed to open Changelog page. Please check your connection.'
-      );
-    }
-  } */
-
   async openYouTube() {
     try {
       await Browser.open({
