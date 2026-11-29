@@ -7,14 +7,6 @@ export const routes: Routes = [
         data: { preload: true }
     },
     {
-        path: 'tabs',
-        loadChildren: () => import('./tabs/tabs.routes').then(m => m.routes)
-    },
-    {
-        path: 'tab1',
-        loadComponent: () => import('./tab1/tab1.page').then(m => m.Tab1Page)
-    },
-    {
         path: 'startup',
         loadComponent: () => import('./startup/startup.page').then(m => m.StartupPage)
     },
@@ -74,26 +66,6 @@ export const routes: Routes = [
     {
         path: 'settings',
         loadComponent: () => import('./settings/settings.page').then(m => m.SettingsPage)
-    },
-    {
-        path: 'more-terms',
-        loadComponent: () => import('./more-terms/more-terms.page').then(m => m.MoreTermsPage)
-    },
-    {
-        path: 'more-about',
-        loadComponent: () => import('./more-about/more-about.page').then(m => m.MoreAboutPage)
-    },
-    {
-        path: 'more-contact',
-        loadComponent: () => import('./more-contact/more-contact.page').then(m => m.MoreContactPage)
-    },
-    {
-        path: 'more-reportbug',
-        loadComponent: () => import('./more-reportbug/more-reportbug.page').then(m => m.MoreReportbugPage)
-    },
-    {
-        path: 'more-volunteer',
-        loadComponent: () => import('./more-volunteer/more-volunteer.page').then(m => m.MoreVolunteerPage)
     },
     {
         path: 'more-private-policy',
