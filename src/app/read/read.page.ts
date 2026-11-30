@@ -1350,7 +1350,7 @@ export class ReadPage implements OnInit, OnDestroy {
         this.currentBook == this.totalBooks
       )
         this.showNextNav = 'showopacity';
-      else this.showNextNav = 'showofull';
+      else this.showNextNav = 'showfull';
 
       // Update last read
       this.appComponent.navInprogress = 0;

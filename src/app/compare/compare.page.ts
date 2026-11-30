@@ -457,7 +457,7 @@ export class ComparePage implements OnInit {
             this.currentBook == this.totalBooks
           )
             this.showNextNav = 'showopacity';
-          else this.showNextNav = 'showofull';
+          else this.showNextNav = 'showfull';
 
           this.scrollTo();
           if (this.isInitialized == 0) {
