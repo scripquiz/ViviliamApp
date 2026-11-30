@@ -4,7 +4,7 @@
 
 How to use: change `- [ ]` to `- [x]` when a task is done. Work through the phases in order. Each candidate was checked against `read.page.html` and the rest of the codebase.
 
-**Progress:** 43 / 68 done
+**Progress:** 49 / 68 done
 
 ---
 
@@ -49,7 +49,7 @@ How to use: change `- [ ]` to `- [x]` when a task is done. Work through the phas
 - [x] Leftover `' ' + ' '` string joins. None found in the current file.
 - [x] `ngOnInit`, which only logs
 - [x] Stale comments: `filepath: d:\vivcaptest11…`, "Remove the old progressVoiceOver…", "ADD THIS", "Fix 1–7" and "CRITICAL FIX"
-- [ ] Phase 1 check: `ionic build` and `npm run lint` pass, and on a device, reading and audio still work
+- [x] Phase 1 check: `ionic build` and `npm run lint` pass, and on a device, reading and audio still work
 
 ---
 
@@ -75,19 +75,19 @@ How to use: change `- [ ]` to `- [x]` when a task is done. Work through the phas
 - [x] Debounce the DB write in `handleScroll` (about 300–500 ms).
 - [x] Replace the `alert()` in `handleScroll` with a log.
 - [x] Make `show_notes_pop` a boolean. It's set to both `'0'`/`'1'` and `0`/`1` at the moment.
-- [ ] Phase 2 check: build and lint pass, and audio stays correct after several chapter changes and leaving and re-entering the page
+- [x] Phase 2 check: build and lint pass, and audio stays correct after several chapter changes and leaving and re-entering the page
 
 ---
 
 ## Phase 3: Fix navigation and remove duplication
 
 ### 3.1 Navigation logic errors (section 2.3 of the original report)
-- [ ] `gotoNextVers`: remove or fix the dead `currentBook > totalBooks` branch.
-- [ ] `getVers`: change `currentBook == totalChapters` to compare `currentChapter`.
-- [ ] Previous-book path: set the audio URL before `setTotalChaptersGotoLast` calls `getVers`, and set `scrollmode = 'NEW'`.
+- [x] `gotoNextVers`: remove or fix the dead `currentBook > totalBooks` branch. Removed; `getVers` sets the nav state.
+- [x] `getVers`: change `currentBook == totalChapters` to compare `currentChapter`. Also compares against the new `lastBookNumber` (`MAX(booknumber)`), because `totalBooks` is a count and is wrong for partial Bibles such as NT-only.
+- [x] Previous-book path: set the audio URL before `setTotalChaptersGotoLast` calls `getVers`, and set `scrollmode = 'NEW'`. `setTotalChaptersGotoLast` no longer calls `getVers`; the path calls `await this.getVers()` after the audio setup.
 
 ### 3.1b Remaining SQL fix (found during Phase 2)
-- [ ] `getVers` last-read update (`read.page.ts:1230`, the `var qry`/`qry2`/`qry3`… block for config ids 15–17 and up): use `?` parameters and one `executeSet` transaction, like `saveCurrentState`. Better still, reuse a shared helper so both places write the reading position the same way.
+- [x] Done with the shared `writeConfigValues()` helper, which `saveCurrentState` also uses. `getVers` last-read update (`read.page.ts:1230`, the `var qry`/`qry2`/`qry3`… block for config ids 15–17 and up): use `?` parameters and one `executeSet` transaction, like `saveCurrentState`. Better still, reuse a shared helper so both places write the reading position the same way.
 
 ### 3.2 Refactors
 - [ ] Extract `navigateToChapter(book, chapter, { gotoLast? })` to replace the 4 duplicate blocks in `gotoNextVers` (lines 1721–1957) and `gotoPrevVers` (lines 1960–2146). This saves about 300 lines.

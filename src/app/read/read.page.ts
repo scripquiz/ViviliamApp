@@ -87,6 +87,8 @@ export class ReadPage implements OnDestroy {
   public versData: any = '';
   public totalChapters: any;
   public totalBooks: any;
+  /** Highest book number in the current Bible (differs from totalBooks for partial Bibles, e.g. NT-only). */
+  private lastBookNumber: number | null = null;
   public currentBook: any = 1;
   public currentChapter: any = 1;
   public showPrevNav: any = 'showfull';
@@ -1240,8 +1242,8 @@ export class ReadPage implements OnDestroy {
       else this.showPrevNav = 'showfull';
 
       if (
-        this.currentBook == this.totalChapters &&
-        this.currentBook == this.totalBooks
+        this.currentChapter == this.totalChapters &&
+        this.currentBook == (this.lastBookNumber ?? this.totalBooks)
       )
         this.showNextNav = 'showopacity';
       else this.showNextNav = 'showfull';
@@ -1260,28 +1262,17 @@ export class ReadPage implements OnDestroy {
       this.authservice.lastread_versiontext =
         this.authservice.defaultBibleVersionText;
 
-      // Update database
-      var qry: any =
-        "update config set value='" +
-        this.authservice.lastread_bible +
-        "' where id = 15;";
-      var qry2 =
-        "update config set value='" +
-        this.authservice.lastread_book +
-        "' where id = 16;";
-      var qry3 =
-        "update config set value='" +
-        this.authservice.lastread_chapter +
-        "' where id = 17;";
-      var qry4 =
-        "update config set value='" +
-        this.authservice.lastread_versiontext +
-        "' where id = 18;";
-
-      await this.database.executeSql(qry, []);
-      await this.database.executeSql(qry2, []);
-      await this.database.executeSql(qry3, []);
-      await this.database.executeSql(qry4, []);
+      // Update database (one parameterised transaction)
+      try {
+        await this.writeConfigValues([
+          [15, this.authservice.lastread_bible],
+          [16, this.authservice.lastread_book],
+          [17, this.authservice.lastread_chapter],
+          [18, this.authservice.lastread_versiontext],
+        ]);
+      } catch (e) {
+        console.error('Error saving last-read position:', JSON.stringify(e));
+      }
 
       // Load timespan data immediately after verses are loaded
       if (this.is_audio_available == 1 && this.online) {
@@ -1580,7 +1571,6 @@ export class ReadPage implements OnDestroy {
         this.totalChapters,
         '- navigating to last chapter'
       );
-      this.getVers();
     } catch (e) {
       console.log('Error in setTotalChaptersGotoLast: ' + JSON.stringify(e));
     }
@@ -1593,7 +1583,13 @@ export class ReadPage implements OnDestroy {
       );
       this.totalBooks = data.rows.length;
       this.authservice.totalBooks = data.rows.length;
-      console.log('Total books updated:', this.totalBooks);
+
+      const last = await this.database.executeSql(
+        'SELECT MAX(booknumber) lastbook FROM vers where bibleid =?',
+        [this.authservice.defaultBibleId]
+      );
+      this.lastBookNumber = last.rows.item(0)?.lastbook ?? null;
+      console.log('Total books updated:', this.totalBooks, 'last book:', this.lastBookNumber);
     } catch (e) {
       console.log('Error in setTotalBooks: ' + JSON.stringify(e));
     }
@@ -1716,12 +1712,7 @@ export class ReadPage implements OnDestroy {
         this.showPrevNav = 'showfull';
         this.currentChapter++;
         this.authservice.defaultChapterNumber = this.currentChapter;
-        if (this.currentChapter >= this.totalChapters) {
-          if (this.currentBook > this.totalBooks) {
-            this.showNextNav = 'showopacity';
-            this.showPrevNav = 'showfull';
-          }
-        }
+        // getVers() sets showNextNav/showPrevNav for the end of the Bible
         this.authservice.defaultVersNumber = 1;
 
         this.authservice.scrollmode = 'NEW';
@@ -2000,9 +1991,8 @@ export class ReadPage implements OnDestroy {
           this.currentBook = prevBookNumber;
           this.authservice.defaultBookNumber = prevBookNumber;
 
-          // Wait for setTotalChaptersGotoLast to complete
-          // It updates totalChapters AND calls getVers() with correct last chapter
           this.authservice.defaultVersNumber = 1;
+          this.authservice.scrollmode = 'NEW';
 
           // Stop audio BEFORE loading verses
           const wasPlaying = this.appComponent.isAudioPlaying == 1;
@@ -2038,6 +2028,9 @@ export class ReadPage implements OnDestroy {
           this.appComponent.audioState = 'NOTSTARTED';
 
           this.appComponent.hidedrawermenu();
+
+          // Load the verses only now, so getVers sees the new chapter and audio URL
+          await this.getVers();
 
           // Restart audio if it was playing
           if (wasPlaying) {
@@ -2257,28 +2250,31 @@ export class ReadPage implements OnDestroy {
     // Save the current reading position to DatabaseService
     if (this.database) {
       // config id -> value to save
-      const values: [number, unknown][] = [
+      console.log('Saving reading state before app close/pause');
+
+      // One transaction: all six values are saved together or not at all.
+      this.writeConfigValues([
         [15, this.authservice.defaultBibleId],
         [16, this.authservice.defaultBookNumber],
         [17, this.authservice.defaultChapterNumber],
         [18, this.authservice.defaultBibleVersionText],
         [19, this.authservice.lastread_versescroll],
         [20, this.authservice.defaultVersNumber],
-      ];
-      const set = values.map(([id, value]) => ({
-        statement: 'update config set value = ? where id = ?',
-        values: [String(value), id],
-      }));
-
-      console.log('Saving reading state before app close/pause');
-
-      // One transaction: all six values are saved together or not at all.
-      this.database.connection
-        .executeSet(set, true)
+      ])
         .then(() => console.log('Reading state successfully saved'))
         .catch((e) =>
           console.error('Error saving reading state:', JSON.stringify(e))
         );
     }
+  }
+
+  /** Writes config rows (id -> value) in one parameterised transaction. */
+  private async writeConfigValues(values: [number, unknown][]): Promise<void> {
+    if (!this.database) return;
+    const set = values.map(([id, value]) => ({
+      statement: 'update config set value = ? where id = ?',
+      values: [String(value), id],
+    }));
+    await this.database.connection.executeSet(set, true);
   }
 }
