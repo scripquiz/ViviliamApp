@@ -43,6 +43,7 @@ import { NetworkService } from '../services/network.service';
 // Replace Cordova Toast with Capacitor Toast
 import { Toast } from '@capacitor/toast';
 import { AudioFocusService } from '../services/audio-focus.service';
+import { AudioPlayerService } from '../services/audio-player.service';
 import { LoggerService } from '../services/logger.service';
 
 @Component({
@@ -67,6 +68,7 @@ export class ReadPage implements OnDestroy {
   renderer = inject(Renderer2);
   network = inject(NetworkService);
   appComponent = inject(AppComponent);
+  audioPlayer = inject(AudioPlayerService);
   screenorientation = inject(ScreenOrientationService);
   menuCtrl = inject(MenuController);
   router = inject(Router);
@@ -158,7 +160,7 @@ export class ReadPage implements OnDestroy {
         this.logger.log('network was disconnected :-(');
         this.appComponent.networkState = 0;
         this.online = false;
-        if (this.appComponent.isAudioPlaying === 1) {
+        if (this.audioPlayer.isAudioPlaying() === 1) {
           // Updated to use Capacitor Toast
           Toast.show({
             text: 'Network disconnected!, Audio may be interrupted',
@@ -248,7 +250,7 @@ export class ReadPage implements OnDestroy {
   ionViewDidLeave() {
     // Pause (don't close) so the position is kept for when the user comes back.
     // Chapter changes still go through closeAudio() (book selector, next/prev).
-    if (this.appComponent.audioState === 'PLAYING') {
+    if (this.audioPlayer.audioState() === 'PLAYING') {
       this.appComponent.PauseAudio();
     }
     this.appComponent.hideAudioPanel();
@@ -391,20 +393,20 @@ export class ReadPage implements OnDestroy {
           // Same chapter still loaded and paused part-way (user left and came
           // back): keep the position instead of reloading from 0:00.
           const canResume =
-            this.appComponent.audioid === newAudioUrl &&
+            this.audioPlayer.audioid() === newAudioUrl &&
             audioEl.src === newAudioUrl &&
             audioEl.currentTime > 0 &&
-            this.appComponent.audioState !== 'NOTSTARTED';
+            this.audioPlayer.audioState() !== 'NOTSTARTED';
 
           if (canResume) {
-            this.appComponent.audioState = 'PAUSE';
+            this.audioPlayer.audioState.set('PAUSE');
             this.logger.log('Resuming audio at', audioEl.currentTime, 's:', newAudioUrl);
           } else {
-            this.appComponent.audioState = 'NOTSTARTED';
-            this.appComponent.audioid = newAudioUrl;
+            this.audioPlayer.audioState.set('NOTSTARTED');
+            this.audioPlayer.audioid.set(newAudioUrl);
 
             // Set the source and load metadata to get duration
-            audioEl.src = this.appComponent.audioid;
+            audioEl.src = this.audioPlayer.audioid();
 
             // Add event listener to capture duration when metadata loads
             this.metadataLoadHandler = () => {
@@ -412,16 +414,16 @@ export class ReadPage implements OnDestroy {
               const duration = this.appComponent.audio.nativeElement.duration;
               if (duration && !isNaN(duration) && isFinite(duration)) {
                 // Set the duration in your app component
-                this.appComponent.audioMaxLength = duration;
-                this.appComponent.audioMaxLengthDummy = duration;
-                this.appComponent.audioDuration = this.convertHMS(
+                this.audioPlayer.audioMaxLength.set(duration);
+                this.audioPlayer.audioMaxLengthDummy.set(duration);
+                this.audioPlayer.audioDuration.set(this.convertHMS(
                   Math.floor(duration)
-                );
+                ));
                 this.logger.log(
                   'Audio duration loaded on app start:',
                   duration,
                   'formatted:',
-                  this.appComponent.audioDuration
+                  this.audioPlayer.audioDuration()
                 );
 
                 // Also load the timespan data for audio synchronization
@@ -446,30 +448,30 @@ export class ReadPage implements OnDestroy {
           // Add audio ended event handler for reliable navigation
           this.audioEndedHandler = () => {
             this.logger.log('Audio ended event triggered - initiating navigation');
-            if (this.appComponent.isAudioPlaying === 1) {
+            if (this.audioPlayer.isAudioPlaying() === 1) {
               // Handle repeat logic first
-              if (this.appComponent.repeat_state !== 0) {
-                const repeatLimit = Number(this.appComponent.repeat_state) || 0;
-                if (this.appComponent.repeat_played_count < repeatLimit) {
+              if (this.audioPlayer.repeat_state() !== 0) {
+                const repeatLimit = Number(this.audioPlayer.repeat_state()) || 0;
+                if (this.audioPlayer.repeat_played_count() < repeatLimit) {
                   // Repeat the current chapter
                   this.logger.log(
                     'Repeating chapter:',
-                    this.appComponent.repeat_played_count + 1,
+                    this.audioPlayer.repeat_played_count() + 1,
                     'of',
                     repeatLimit
                   );
-                  this.appComponent.repeat_played_count++;
+                  this.audioPlayer.repeat_played_count.update((c) => c + 1);
                   this.appComponent.audio.nativeElement.currentTime = 0;
-                  this.appComponent.audioCurrentTimeSeconds = 0;
-                  this.appComponent.audioCurrentTime = '0:00';
+                  this.audioPlayer.audioCurrentTimeSeconds.set(0);
+                  this.audioPlayer.audioCurrentTime.set('0:00');
                   this.appComponent.audio.nativeElement.play();
                   return; // Don't navigate, just repeat
                 } else {
                   // Completed all repeats
                   this.logger.log('Repeat completed, stopping playback');
-                  this.appComponent.repeat_state = 0;
-                  this.appComponent.repeat_played_count = 0;
-                  this.appComponent.timer_selected = 'Off';
+                  this.audioPlayer.repeat_state.set(0);
+                  this.audioPlayer.repeat_played_count.set(0);
+                  this.audioPlayer.timer_selected.set('Off');
                   this.appComponent.PauseAudio();
                   this.appComponent.resetAudioState();
                   return; // Don't navigate
@@ -477,25 +479,24 @@ export class ReadPage implements OnDestroy {
               }
 
               // No repeat - proceed with normal chapter navigation
-              this.appComponent.audioState = 'NOTSTARTED';
+              this.audioPlayer.audioState.set('NOTSTARTED');
               this.appComponent.audio.nativeElement.currentTime = 0;
-              this.appComponent.audioid = '';
-              this.appComponent.audioCurrentTimeSeconds = 0;
-              this.appComponent.audioDuration = '';
-              this.appComponent.audioCurrentTime = '0:00';
+              this.audioPlayer.audioid.set('');
+              this.audioPlayer.audioCurrentTimeSeconds.set(0);
+              this.audioPlayer.audioDuration.set('');
+              this.audioPlayer.audioCurrentTime.set('0:00');
               this.voiceOverState = 0;
-              this.appComponent.chapterPlayed =
-                this.appComponent.chapterPlayed + 1;
+              this.audioPlayer.chapterPlayed.update((c) => c + 1);
 
               if (
-                this.appComponent.timer_selected !== 'Off' &&
-                Number(this.appComponent.timer_selected_option) > 0 &&
-                Number(this.appComponent.timer_counter_check) > 0 &&
-                this.appComponent.chapterPlayed >=
-                  this.appComponent.timer_counter_check
+                this.audioPlayer.timer_selected() !== 'Off' &&
+                Number(this.audioPlayer.timer_selected_option()) > 0 &&
+                Number(this.audioPlayer.timer_counter_check()) > 0 &&
+                this.audioPlayer.chapterPlayed() >=
+                  this.audioPlayer.timer_counter_check()
               ) {
-                const completedChapters = this.appComponent.timer_counter_check;
-                this.appComponent.navigateToNextVers = 0;
+                const completedChapters = this.audioPlayer.timer_counter_check();
+                this.audioPlayer.navigateToNextVers.set(0);
                 this.appComponent.PauseAudio();
                 this.appComponent.resetAudioState();
                 void Toast.show({
@@ -505,7 +506,7 @@ export class ReadPage implements OnDestroy {
                   position: 'bottom',
                 });
               } else {
-                this.appComponent.navigateToNextVers = 1;
+                this.audioPlayer.navigateToNextVers.set(1);
               }
             }
           };
@@ -517,7 +518,7 @@ export class ReadPage implements OnDestroy {
 
           this.logger.log(
             'Audio URL prepared and metadata loading initiated:',
-            this.appComponent.audioid
+            this.audioPlayer.audioid()
           );
         }
       }
@@ -544,12 +545,12 @@ export class ReadPage implements OnDestroy {
     this.updateOrientation();
 
     if (
-      !this.appComponent.readaloud_selected ||
-      this.appComponent.readaloud_selected === ''
+      !this.audioPlayer.readaloud_selected() ||
+      this.audioPlayer.readaloud_selected() === ''
     ) {
       if (ReadPage.isOn(this.authservice.TextHighlightShow))
-        this.appComponent.readaloud_selected = 'Highlight';
-      else this.appComponent.readaloud_selected = 'Voice Only';
+        this.audioPlayer.readaloud_selected.set('Highlight');
+      else this.audioPlayer.readaloud_selected.set('Voice Only');
     }
 
     this.logger.debug('Settings:', {
@@ -615,7 +616,7 @@ export class ReadPage implements OnDestroy {
           const text = ReadPage.LINE_SPACING_TEXT[value];
           if (text) this.authservice.lineSpacingText = text;
         } else if (id === 33) {
-          this.appComponent.play_speed = value;
+          this.audioPlayer.play_speed.set(value);
         }
       }
 
@@ -646,7 +647,7 @@ export class ReadPage implements OnDestroy {
     const audio = this.appComponent.audio?.nativeElement;
     if (audio) {
       this.timeUpdateHandler = () => {
-        if (this.appComponent.audioState === 'PLAYING') {
+        if (this.audioPlayer.audioState() === 'PLAYING') {
           this.updateVoiceOverHighlight();
         }
       };
@@ -677,7 +678,7 @@ export class ReadPage implements OnDestroy {
   /** Highlights and scrolls to the verse being read (audio is PLAYING). */
   private updateVoiceOverHighlight() {
     this.selectedBook = this.authservice.selectedBook;
-    if (this.appComponent.readaloud_selected !== 'Highlight') {
+    if (this.audioPlayer.readaloud_selected() !== 'Highlight') {
       this.voiceOverState = 0;
       this.isAutoScroll = false;
       return;
@@ -685,18 +686,18 @@ export class ReadPage implements OnDestroy {
 
     this.isAutoScroll = true;
     this.voiceOverState = 1;
-    this.voiceOverLength = this.appComponent.audioMaxLength;
+    this.voiceOverLength = this.audioPlayer.audioMaxLength();
 
     // Don't highlight with timespan data from another chapter
     // (it is cleared and reloaded while navigating).
     if (
-      this.appComponent.timeSpanBook !== this.authservice.defaultBookNumber ||
-      this.appComponent.timeSpanChapter !== this.authservice.defaultChapterNumber
+      this.audioPlayer.timeSpanBook() !== this.authservice.defaultBookNumber ||
+      this.audioPlayer.timeSpanChapter() !== this.authservice.defaultChapterNumber
     ) {
       this.logger.debug(
         'Timespan mismatch: timespan is for',
-        this.appComponent.timeSpanBook,
-        this.appComponent.timeSpanChapter,
+        this.audioPlayer.timeSpanBook(),
+        this.audioPlayer.timeSpanChapter(),
         'but current is',
         this.authservice.defaultBookNumber,
         this.authservice.defaultChapterNumber
@@ -704,7 +705,7 @@ export class ReadPage implements OnDestroy {
       return;
     }
 
-    const currentTimeSpan = this.appComponent.timeSpan;
+    const currentTimeSpan = this.audioPlayer.timeSpan();
     if (!currentTimeSpan || currentTimeSpan.length === 0) {
       this.logger.debug(
         'TimeSpan data not available for highlighting - Chapter:',
@@ -749,7 +750,7 @@ export class ReadPage implements OnDestroy {
 
   /** Paused keeps the last highlight; NOTSTARTED clears it. */
   private updateIdleVoiceOverState() {
-    const state = this.appComponent.audioState;
+    const state = this.audioPlayer.audioState();
     if (state === 'PLAYING') return; // handled by timeupdate
 
     this.isAutoScroll = false;
@@ -761,39 +762,39 @@ export class ReadPage implements OnDestroy {
   /** Acts on the next/previous flags set by the audio panel or the `ended` handler. */
   private dispatchNavigationFlags() {
     // Check if navigation flags are set AND not already navigating
-    if (this.appComponent.navigateToNextVers === 1) {
+    if (this.audioPlayer.navigateToNextVers() === 1) {
       // Only proceed if not already in progress
-      if (this.appComponent.navInprogress === 0) {
+      if (this.audioPlayer.navInprogress() === 0) {
         this.appComponent.audio.nativeElement.currentTime = 0;
-        this.appComponent.audioid = '';
+        this.audioPlayer.audioid.set('');
         this.appComponent.audio.nativeElement.load();
-        this.appComponent.audioCurrentTimeSeconds = 0;
-        this.appComponent.audioDuration = '';
-        this.appComponent.audioCurrentTime = '0:00';
-        this.appComponent.navigateToNextVers = 0;
-        this.appComponent.navInprogress = 1;
+        this.audioPlayer.audioCurrentTimeSeconds.set(0);
+        this.audioPlayer.audioDuration.set('');
+        this.audioPlayer.audioCurrentTime.set('0:00');
+        this.audioPlayer.navigateToNextVers.set(0);
+        this.audioPlayer.navInprogress.set(1);
         this.gotoNextVers();
       } else {
         // Already navigating - just reset the flag
-        this.appComponent.navigateToNextVers = 0;
+        this.audioPlayer.navigateToNextVers.set(0);
       }
     }
 
-    if (this.appComponent.navigateToPreviousVers === 1) {
+    if (this.audioPlayer.navigateToPreviousVers() === 1) {
       // Only proceed if not already in progress
-      if (this.appComponent.navInprogress === 0) {
+      if (this.audioPlayer.navInprogress() === 0) {
         this.appComponent.audio.nativeElement.currentTime = 0;
-        this.appComponent.audioid = '';
+        this.audioPlayer.audioid.set('');
         this.appComponent.audio.nativeElement.load();
-        this.appComponent.audioCurrentTimeSeconds = 0;
-        this.appComponent.audioDuration = '';
-        this.appComponent.audioCurrentTime = '0:00';
-        this.appComponent.navigateToPreviousVers = 0;
-        this.appComponent.navInprogress = 1;
+        this.audioPlayer.audioCurrentTimeSeconds.set(0);
+        this.audioPlayer.audioDuration.set('');
+        this.audioPlayer.audioCurrentTime.set('0:00');
+        this.audioPlayer.navigateToPreviousVers.set(0);
+        this.audioPlayer.navInprogress.set(1);
         this.gotoPrevVers();
       } else {
         // Already navigating - just reset the flag
-        this.appComponent.navigateToPreviousVers = 0;
+        this.audioPlayer.navigateToPreviousVers.set(0);
       }
     }
   }
@@ -809,14 +810,15 @@ export class ReadPage implements OnDestroy {
 
       if (response.ok) {
         const timespanData = await response.json();
-        this.appComponent.timeSpan = timespanData;
+        this.audioPlayer.timeSpan.set(timespanData);
         // Store which chapter this timespan is for
-        this.appComponent.timeSpanChapter =
-          this.authservice.defaultChapterNumber;
-        this.appComponent.timeSpanBook = this.authservice.defaultBookNumber;
+        this.audioPlayer.timeSpanChapter.set(
+          this.authservice.defaultChapterNumber,
+        );
+        this.audioPlayer.timeSpanBook.set(this.authservice.defaultBookNumber);
         this.logger.debug(
           'Timespan loaded:',
-          this.appComponent.timeSpan?.length || 0,
+          this.audioPlayer.timeSpan()?.length || 0,
           'segments'
         );
       } else {
@@ -824,9 +826,9 @@ export class ReadPage implements OnDestroy {
           'No timespan data available for chapter',
           this.authservice.defaultChapterNumber
         );
-        this.appComponent.timeSpan = [];
-        this.appComponent.timeSpanChapter = null;
-        this.appComponent.timeSpanBook = null;
+        this.audioPlayer.timeSpan.set([]);
+        this.audioPlayer.timeSpanChapter.set(null);
+        this.audioPlayer.timeSpanBook.set(null);
       }
     } catch (error) {
       this.logger.error(
@@ -835,7 +837,7 @@ export class ReadPage implements OnDestroy {
         ':',
         error
       );
-      this.appComponent.timeSpan = [];
+      this.audioPlayer.timeSpan.set([]);
     }
   }
 
@@ -925,7 +927,7 @@ export class ReadPage implements OnDestroy {
     );
 
     // Store the current highlight preference at the beginning
-    const currentHighlightSetting = this.appComponent.readaloud_selected;
+    const currentHighlightSetting = this.audioPlayer.readaloud_selected();
 
     this.isBookLoaded = 0;
     this.selection = false;
@@ -1161,7 +1163,7 @@ export class ReadPage implements OnDestroy {
       else this.showNextNav = 'showfull';
 
       // Update last read
-      this.appComponent.navInprogress = 0;
+      this.audioPlayer.navInprogress.set(0);
       // Reset isNavigated after a short delay to allow current navigation to complete
       // but prepare for next navigation to sync currentChapter properly
       setTimeout(() => {
@@ -1193,16 +1195,16 @@ export class ReadPage implements OnDestroy {
 
       // Restore highlight preference after all processing
       if (currentHighlightSetting) {
-        this.appComponent.readaloud_selected = currentHighlightSetting;
+        this.audioPlayer.readaloud_selected.set(currentHighlightSetting);
         this.logger.log('Highlight setting restored to:', currentHighlightSetting);
       }
 
       // Handle audio restart if needed
-      if (this.appComponent.isAudioPlaying === 1) {
+      if (this.audioPlayer.isAudioPlaying() === 1) {
         this.logger.log('Restarting audio for new chapter');
-        this.appComponent.audioState = 'NOTSTARTED';
+        this.audioPlayer.audioState.set('NOTSTARTED');
         this.appComponent.audio.nativeElement.currentTime = 0;
-        this.appComponent.audioid = '';
+        this.audioPlayer.audioid.set('');
         this.appComponent.StartAudio(1);
       }
 
@@ -1246,7 +1248,7 @@ export class ReadPage implements OnDestroy {
   loadPrevVerse() {
     if (
       this.showBottomNav !== 'opacityhide' &&
-      this.appComponent.audio_panel !== 'audio-panel-show'
+      this.audioPlayer.audio_panel() !== 'audio-panel-show'
     ) {
       if (this.authservice.defaultVersNumber > 1) {
         this.authservice.defaultVersNumber--;
@@ -1261,7 +1263,7 @@ export class ReadPage implements OnDestroy {
   loadNextVerse() {
     if (
       this.showBottomNav !== 'opacityhide' &&
-      this.appComponent.audio_panel !== 'audio-panel-show'
+      this.audioPlayer.audio_panel() !== 'audio-panel-show'
     ) {
       this.authservice.defaultVersNumber++;
       this.getVers();
@@ -1491,21 +1493,21 @@ export class ReadPage implements OnDestroy {
   private beginNavigation(): { highlight: string } | null {
     const allowed =
       (this.showBottomNav !== 'opacityhide' &&
-        this.appComponent.audio_panel !== 'audio-panel-show') ||
-      this.appComponent.audio_panel === 'audio-panel-show';
+        this.audioPlayer.audio_panel() !== 'audio-panel-show') ||
+      this.audioPlayer.audio_panel() === 'audio-panel-show';
     if (!allowed) return null;
 
     this.show_notes_pop = false;
     this.isNavigated = true;
-    this.appComponent.navInprogress = 1;
+    this.audioPlayer.navInprogress.set(1);
 
     // Store the current highlight preference before navigation
-    const highlight = this.appComponent.readaloud_selected;
+    const highlight = this.audioPlayer.readaloud_selected();
 
     // Stop voice-over tracking during navigation
     this.stopProgressVoiceOver();
 
-    if (this.appComponent.isAudioPlaying === 0) this.appComponent.stopAudio();
+    if (this.audioPlayer.isAudioPlaying() === 0) this.appComponent.stopAudio();
 
     // Sync currentChapter and currentBook with authservice values first,
     // so we work from the actual current position
@@ -1520,14 +1522,14 @@ export class ReadPage implements OnDestroy {
       'Chapter:',
       this.currentChapter,
       'isAudioPlaying:',
-      this.appComponent.isAudioPlaying
+      this.audioPlayer.isAudioPlaying()
     );
     return { highlight };
   }
 
   /** Used when there is nowhere to navigate: undo beginNavigation's side effects. */
   private cancelNavigation(message: string): void {
-    this.appComponent.navInprogress = 0;
+    this.audioPlayer.navInprogress.set(0);
     this.startProgressVoiceOver();
     this.authservice.showAlert('', '', message);
   }
@@ -1558,23 +1560,23 @@ export class ReadPage implements OnDestroy {
     this.appComponent.hidedrawermenu();
 
     // Stop audio and update source BEFORE loading verses
-    const wasPlaying = this.appComponent.isAudioPlaying === 1;
+    const wasPlaying = this.audioPlayer.isAudioPlaying() === 1;
     if (wasPlaying) this.appComponent.audio.nativeElement.pause();
 
     // Clear old timespan data immediately to prevent wrong verse highlighting
-    this.appComponent.timeSpan = [];
-    this.appComponent.timeSpanBook = null;
-    this.appComponent.timeSpanChapter = null;
+    this.audioPlayer.timeSpan.set([]);
+    this.audioPlayer.timeSpanBook.set(null);
+    this.audioPlayer.timeSpanChapter.set(null);
 
     const newAudioUrl = this.buildVoiceoverUrl();
     this.logger.log('Navigating to', book, this.authservice.defaultChapterNumber, newAudioUrl);
-    this.appComponent.audioid = newAudioUrl;
+    this.audioPlayer.audioid.set(newAudioUrl);
     this.appComponent.audio.nativeElement.src = newAudioUrl;
     this.appComponent.audio.nativeElement.load();
     this.appComponent.audio.nativeElement.currentTime = 0;
-    this.appComponent.audioCurrentTimeSeconds = 0;
-    this.appComponent.audioCurrentTime = '0:00';
-    this.appComponent.audioState = 'NOTSTARTED';
+    this.audioPlayer.audioCurrentTimeSeconds.set(0);
+    this.audioPlayer.audioCurrentTime.set('0:00');
+    this.audioPlayer.audioState.set('NOTSTARTED');
 
     // Load the verses only now, so getVers sees the new chapter and audio URL.
     // getVers also sets showPrevNav/showNextNav.
@@ -1593,8 +1595,8 @@ export class ReadPage implements OnDestroy {
     }
 
     // Restore the highlight preference after navigation
-    this.appComponent.readaloud_selected = highlight;
-    this.appComponent.navInprogress = 0;
+    this.audioPlayer.readaloud_selected.set(highlight);
+    this.audioPlayer.navInprogress.set(0);
 
     // Restart the progress interval after a delay to ensure everything is loaded
     setTimeout(() => {
@@ -1730,7 +1732,7 @@ export class ReadPage implements OnDestroy {
       this.appComponent.audio.nativeElement.pause();
       // 'PAUSE' (not 'PAUSED') so the app's audio panel shows its play
       // button and ContinuePayAudio() resumes from the current position.
-      this.appComponent.audioState = 'PAUSE';
+      this.audioPlayer.audioState.set('PAUSE');
     }
 
     this.audioFocusService.releaseFocus('read');
@@ -1746,10 +1748,10 @@ export class ReadPage implements OnDestroy {
 
     if (this.online) {
       this.audioFocusService.requestFocus('read');
-      this.appComponent.audio_panel = 'audio-panel-show';
+      this.audioPlayer.audio_panel.set('audio-panel-show');
 
       // Only initialize audio if it's truly not started
-      if (this.appComponent.audioState === 'NOTSTARTED') {
+      if (this.audioPlayer.audioState() === 'NOTSTARTED') {
         try {
           // Simple audio initialization without complex event listeners
           this.appComponent.StartAudio(1);

@@ -108,13 +108,13 @@
     <img
       src="../../assets/images/speaker-solid-dotted.png"
       class="nav-icons-play"
-      [ngStyle]="{'display': appComponent.audioState!=='PLAYING' && is_audio_available===1 && authservice.readMode.toUpperCase()==='CHAPTER' ? 'inline-block' : 'none'}"
+      [ngStyle]="{'display': audioPlayer.audioState()!=='PLAYING' && is_audio_available===1 && authservice.readMode.toUpperCase()==='CHAPTER' ? 'inline-block' : 'none'}"
       (click)="showAudioPanel()"
     />
     <img
       src="../../assets/images/verse-audio-playing.png"
       class="nav-icons-play"
-      [ngStyle]="{'display': appComponent.audioState==='PLAYING' && is_audio_available===1  && authservice.readMode.toUpperCase()==='CHAPTER'? 'inline-block' : 'none'}"
+      [ngStyle]="{'display': audioPlayer.audioState()==='PLAYING' && is_audio_available===1  && authservice.readMode.toUpperCase()==='CHAPTER'? 'inline-block' : 'none'}"
       (click)="showAudioPanel()"
     />
   </div>

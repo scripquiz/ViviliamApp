@@ -50,7 +50,14 @@ import {
   volumeHighOutline,
   volumeMuteOutline,
 } from 'ionicons/icons';
-import { Component, OnInit, OnDestroy, ViewChild, inject } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  OnInit,
+  OnDestroy,
+  ViewChild,
+  inject,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonLoaderService } from '../app/ion-loader.service';
 // Import WakeLockService
@@ -63,6 +70,7 @@ import { App } from '@capacitor/app';
 import { Clipboard } from '@capacitor/clipboard';
 import { ThemeService } from './services/theme.service';
 import { AudioFocusService } from './services/audio-focus.service';
+import { AudioPlayerService } from './services/audio-player.service';
 
 @Component({
   selector: 'app-root',
@@ -86,7 +94,7 @@ import { AudioFocusService } from './services/audio-focus.service';
     IonSelectOption,
   ],
 })
-export class AppComponent implements OnDestroy {
+export class AppComponent implements AfterViewInit, OnDestroy {
   // Injected at startup so the theme follows the system from the first frame.
   private themeService = inject(ThemeService);
   network = inject(NetworkService);
@@ -100,6 +108,7 @@ export class AppComponent implements OnDestroy {
   databaseService = inject(DatabaseService);
   navctrl = inject(NavController);
   private audioFocusService = inject(AudioFocusService);
+  audioPlayer = inject(AudioPlayerService);
 
   @ViewChild('mySelect') selectRef: IonSelect;
   @ViewChild('audio') audio;
@@ -241,18 +250,9 @@ export class AppComponent implements OnDestroy {
   public colorshow9 = 'hide';
   public colorshow10 = 'hide';
 
-  public audio_panel: any = 'audio-panel-hide';
-  public audioCurrentTime: any = '0:00';
-  public audioDuration: any = '';
   public readaloud_options: any = 'readaloud-options-hide';
   public timer_options: any = 'timer-options-hide';
   public speed_options: any = 'speed-options-hide';
-  public play_speed: any = '1';
-  public readaloud_selected: any = 'Voice Only';
-  public timer_selected: any = 'Off';
-  public timeSpan: any;
-  public timeSpanBook: any = null; // Track which book the timespan is for
-  public timeSpanChapter: any = null; // Track which chapter the timespan is for
   public voiceOverLength: number;
   public voiceOverState: number = 0;
   public voiceOverStarted: number = 0;
@@ -260,29 +260,66 @@ export class AppComponent implements OnDestroy {
   public voice_over_current: any = '';
 
   public isAudioAvailable: any = 0;
-  public isAudioPlaying: any = 0;
-  public audioid: any;
   public isAudioDisplay: any = 0;
-  public audioState: any = 'NOTSTARTED';
-  public audioMaxLength: any = 0;
-  public audioCurrentTimeSeconds: any = 0;
-  public audioMaxLengthDummy: any = 10000;
-  public isTextSpanAvailable: any = 0;
   public audioplaying: any = 'voiceover_notplaying';
   public interval: any;
   public timer_seconds: any;
   public timer_chapter: any;
-  public timer_selected_option: any;
-  public timer_counter_check: any;
-  public chapterPlayed: any;
-  public navigateToNextVers: any = 0;
-  public navigateToPreviousVers: any = 0;
-  public navInprogress: any = 0;
   public networkState: any = 0;
-  public prevPlayedSeconds: any = 0;
   public timer_audio_played: any = 0;
-  public repeat_state: any = 0;
-  public repeat_played_count: any = 0;
+
+  // Player state lives in AudioPlayerService (signals). These accessors keep
+  // the template, this component's methods and other pages working unchanged.
+  get audio_panel(): any { return this.audioPlayer.audio_panel(); }
+  set audio_panel(v: any) { this.audioPlayer.audio_panel.set(v); }
+  get audioCurrentTime(): any { return this.audioPlayer.audioCurrentTime(); }
+  set audioCurrentTime(v: any) { this.audioPlayer.audioCurrentTime.set(v); }
+  get audioDuration(): any { return this.audioPlayer.audioDuration(); }
+  set audioDuration(v: any) { this.audioPlayer.audioDuration.set(v); }
+  get play_speed(): any { return this.audioPlayer.play_speed(); }
+  set play_speed(v: any) { this.audioPlayer.play_speed.set(v); }
+  get readaloud_selected(): any { return this.audioPlayer.readaloud_selected(); }
+  set readaloud_selected(v: any) { this.audioPlayer.readaloud_selected.set(v); }
+  get timer_selected(): any { return this.audioPlayer.timer_selected(); }
+  set timer_selected(v: any) { this.audioPlayer.timer_selected.set(v); }
+  get timeSpan(): any { return this.audioPlayer.timeSpan(); }
+  set timeSpan(v: any) { this.audioPlayer.timeSpan.set(v); }
+  get timeSpanBook(): any { return this.audioPlayer.timeSpanBook(); }
+  set timeSpanBook(v: any) { this.audioPlayer.timeSpanBook.set(v); }
+  get timeSpanChapter(): any { return this.audioPlayer.timeSpanChapter(); }
+  set timeSpanChapter(v: any) { this.audioPlayer.timeSpanChapter.set(v); }
+  get isTextSpanAvailable(): any { return this.audioPlayer.isTextSpanAvailable(); }
+  set isTextSpanAvailable(v: any) { this.audioPlayer.isTextSpanAvailable.set(v); }
+  get isAudioPlaying(): any { return this.audioPlayer.isAudioPlaying(); }
+  set isAudioPlaying(v: any) { this.audioPlayer.isAudioPlaying.set(v); }
+  get audioid(): any { return this.audioPlayer.audioid(); }
+  set audioid(v: any) { this.audioPlayer.audioid.set(v); }
+  get audioState(): any { return this.audioPlayer.audioState(); }
+  set audioState(v: any) { this.audioPlayer.audioState.set(v); }
+  get audioMaxLength(): any { return this.audioPlayer.audioMaxLength(); }
+  set audioMaxLength(v: any) { this.audioPlayer.audioMaxLength.set(v); }
+  get audioCurrentTimeSeconds(): any { return this.audioPlayer.audioCurrentTimeSeconds(); }
+  set audioCurrentTimeSeconds(v: any) { this.audioPlayer.audioCurrentTimeSeconds.set(v); }
+  get audioMaxLengthDummy(): any { return this.audioPlayer.audioMaxLengthDummy(); }
+  set audioMaxLengthDummy(v: any) { this.audioPlayer.audioMaxLengthDummy.set(v); }
+  get prevPlayedSeconds(): any { return this.audioPlayer.prevPlayedSeconds(); }
+  set prevPlayedSeconds(v: any) { this.audioPlayer.prevPlayedSeconds.set(v); }
+  get timer_selected_option(): any { return this.audioPlayer.timer_selected_option(); }
+  set timer_selected_option(v: any) { this.audioPlayer.timer_selected_option.set(v); }
+  get timer_counter_check(): any { return this.audioPlayer.timer_counter_check(); }
+  set timer_counter_check(v: any) { this.audioPlayer.timer_counter_check.set(v); }
+  get chapterPlayed(): any { return this.audioPlayer.chapterPlayed(); }
+  set chapterPlayed(v: any) { this.audioPlayer.chapterPlayed.set(v); }
+  get repeat_state(): any { return this.audioPlayer.repeat_state(); }
+  set repeat_state(v: any) { this.audioPlayer.repeat_state.set(v); }
+  get repeat_played_count(): any { return this.audioPlayer.repeat_played_count(); }
+  set repeat_played_count(v: any) { this.audioPlayer.repeat_played_count.set(v); }
+  get navigateToNextVers(): any { return this.audioPlayer.navigateToNextVers(); }
+  set navigateToNextVers(v: any) { this.audioPlayer.navigateToNextVers.set(v); }
+  get navigateToPreviousVers(): any { return this.audioPlayer.navigateToPreviousVers(); }
+  set navigateToPreviousVers(v: any) { this.audioPlayer.navigateToPreviousVers.set(v); }
+  get navInprogress(): any { return this.audioPlayer.navInprogress(); }
+  set navInprogress(v: any) { this.audioPlayer.navInprogress.set(v); }
   public selectedFromBookCaption = '';
   public selectedToBookCaption = '';
   constructor() {
@@ -1527,7 +1564,6 @@ export class AppComponent implements OnDestroy {
   }
   PauseAudio() {
     this.audio.nativeElement.pause();
-    this.audioState = 0;
     this.audioState = 'PAUSE';
     this.isAudioPlaying = 0;
     this.audioFocusService.releaseFocus('app');
@@ -1830,6 +1866,10 @@ export class AppComponent implements OnDestroy {
     return selectedBookTo;
   }
   // Clean up subscriptions when component is destroyed
+  ngAfterViewInit() {
+    this.audioPlayer.audioEl = this.audio?.nativeElement ?? null;
+  }
+
   ngOnDestroy() {
     console.log('AppComponent being destroyed, cleaning up subscriptions');
 

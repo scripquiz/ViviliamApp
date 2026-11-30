@@ -4,7 +4,7 @@
 
 How to use: change `- [ ]` to `- [x]` when a task is done. Work through the phases in order. Each candidate was checked against `read.page.html` and the rest of the codebase.
 
-**Progress:** 65 / 68 done
+**Progress:** 66 / 68 done
 
 ---
 
@@ -106,7 +106,7 @@ How to use: change `- [ ]` to `- [x]` when a task is done. Work through the phas
 
 ## Phase 4: Architecture (longer term)
 
-- [ ] Create an `AudioPlayerService` with `signal()` state, so the page stops changing `appComponent` fields directly.
+- [x] Create an `AudioPlayerService` with `signal()` state, so the page stops changing `appComponent` fields directly. (491.48; audio methods still on `AppComponent`; needs device check)
 - [ ] Move SQLite access into a repository service.
 - [x] Open the DB once, not in both `ionViewDidEnter` and `loadData`. Both now call a cached `openDatabase()`; `loadData` also drops its redundant `platform.ready().then` nesting (it awaits instead) and logs and stops if the open fails.
 - [x] Replace the 1-second polling interval with the audio element's `timeupdate` event. The verse highlight and scroll now follow `timeupdate` (handler stored in `timeUpdateHandler`, removed by `stopProgressVoiceOver()` in `ngOnDestroy`, `ionViewWillLeave` and `beginNavigation`). The page now scrolls only when the highlighted verse changes, where before it re-scrolled every second. The nav flags and the paused/not-started cleanup still use a 1 s interval, on purpose: the audio panel sets the flags while audio is paused (no `timeupdate` then), `ended` fires after the last `timeupdate`, and app.component's 250 ms reset loop has to run before the page dispatches. A timespan mismatch no longer skips the nav dispatch.
