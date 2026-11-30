@@ -255,90 +255,15 @@
 
     }
 
-    .versionSelector-read {
-      font-size: 14px;
-      border-top-right-radius: 25px !important;
-      border-bottom-right-radius: 25px !important;
-      margin-left: 2px;
-      background-color: #e4e4e4;
-      color: #222428;
-      display: inline-block;
-      width: 50px;
-      height: 36px;
-      text-align: center;
-      font-weight: 600;
-      position: absolute;
-      top: 4px;
-      left: calc(50% + 91px);
-      transition: background-color 0.3s ease, color 0.3s ease;
-    }
-
-    /* Dark mode for versionSelector-read */
-    body.dark-theme .versionSelector-read {
-      background-color: #2d2d2d !important;
-      color: #e0e0e0 !important;
-    }
-
-    .nav_bottom_portrait,
-    .nav_bottom_landscape {
-      height: 50px;
-      position: fixed;
-      top: calc(100vh - 125px);
-      z-index: 999;
-      background: transparent !important;
-    }
-
     /* Shared sizing for nav-arrow and audio button background images */
-    .page_nav_arrow-left-compare_portrait,
-    .page_nav_arrow-left-compare_landscape,
-    .page_nav_arrow-right-compare_portrait,
-    .page_nav_arrow-right-compare_landscape,
     .page_nav_arrow-left_,
     .verse_audio_,
     .verse_audio_skip_left,
     .verse_audio_skip_right,
-    .page_nav_arrow-right_,
-    .page_nav_arrow-left_portrait,
-    .page_nav_arrow-left_landscape,
-    .page_nav_arrow-right_portrait,
-    .verse_audio_portrait,
-    .verse_audio_landscape,
-    .page_nav_arrow-right_landscape,
-    .verse_audio,
-    .verse_audio-playing {
+    .page_nav_arrow-right_ {
       background-repeat: no-repeat;
       background-size: contain;
       background-position: center;
-    }
-
-    .page_nav_arrow-left-compare_portrait,
-    .page_nav_arrow-left-compare_landscape {
-      width: 100px;
-      height: 40px;
-      display: inline-block;
-      position: relative;
-      top: 3px;
-      text-align: center;
-    }
-
-    .page_nav_arrow-right-compare_portrait {
-      width: 100px;
-      height: 40px;
-      position: relative;
-      top: 3px;
-      float: right;
-      text-align: center;
-      right: calc(-100% + 10px);
-    }
-
-    .page_nav_arrow-right-compare_landscape {
-      width: 100px;
-      height: 40px;
-      position: relative;
-      top: 3px;
-      float: right;
-      text-align: center;
-      left: calc(300%);
     }
 
     .page_nav_arrow-left_ {
@@ -390,53 +315,6 @@
       z-index: 999;
     }
 
-    .page_nav_arrow-left_portrait,
-    .page_nav_arrow-left_landscape {
-      width: 100px;
-      height: 40px;
-      display: inline-block;
-      position: relative;
-      top: -5px;
-      text-align: center;
-    }
-
-    .page_nav_arrow-right_portrait {
-      width: 100px;
-      height: 40px;
-      display: inline-block;
-      position: relative;
-      top: -5px;
-      text-align: center;
-      left: calc(100% - 120px);
-    }
-
-    .verse_audio_portrait {
-      height: 50px;
-      display: inline-block;
-      text-align: center;
-      position: relative;
-      left: calc(50% - 57px);
-    }
-
-    .verse_audio_landscape {
-      height: 50px;
-      display: inline-block;
-      text-align: center;
-      position: relative;
-      left: calc(100% + 25px);
-    }
-
-    .page_nav_arrow-right_landscape {
-      width: 100px;
-      height: 40px;
-      display: inline-block;
-      top: -5px;
-      text-align: center;
-      position: relative;
-      right: 0px;
-      left: calc(200% + 32px);
-    }
-
     .nav-icons {
       height: 34px;
       width: 34px;
@@ -446,14 +324,6 @@
       background-color: #fff;
     }
 
-    .verse_audio,
-    .verse_audio-playing {
-      width: calc(100% - 200px);
-      height: 50px;
-      display: inline-block;
-      text-align: center;
-    }
-
     .nav-icons-play {
       height: 34px;
       width: 34px;
@@ -461,13 +331,6 @@
       box-shadow: 0px 2px 2px 2px rgb(100 100 100 / 20%);
       border: none;
 
-    }
-
-    .nav-full-chapter {
-      height: 56px;
-
-      border: 1px solid #d7d7d7;
-      padding: 3px;
     }
 
     .voiceover_playing {
@@ -491,7 +354,6 @@
       background-position: center;
       display: inline-block;
       margin-right: 10px;
-
 
     }
 
@@ -551,12 +413,6 @@
       text-align: center;
     }
 
-    .portrait-header {
-      width: auto;
-      text-align: left;
-
-    }
-
     button {
       background-color: transparent;
     }
@@ -565,37 +421,6 @@
       width: calc(100%);
       padding: 20px;
       padding-bottom: 150px;
-    }
-
-    .logo-text {
-      width: 100%;
-      text-align: center;
-      border-bottom: 1px solid #c8c8ca;
-
-    }
-
-    .logo-text img {
-      height: 40px;
-    }
-
-    .social-media {
-      width: 100%;
-      margin-top: 15px;
-    }
-
-    .social-media ion-icon {
-      font-size: 28px;
-      margin-right: 15px;
-    }
-
-    .social-media a {
-      text-decoration: none;
-    }
-
-    .social-media span {
-      font-size: 18px;
-      position: relative;
-      top: -4px;
     }
 
     .underline {
@@ -621,25 +446,8 @@
       position: relative;
     }
 
-
-
-
     #content {
       margin: 50px;
-    }
-
-    .expandable {
-      background: #fff;
-      overflow: hidden;
-      color: #000;
-      line-height: 50px;
-
-      transition: all .5s ease-in-out;
-      height: 0;
-    }
-
-    .expandable:target {
-      height: 50px;
     }
 
     .more-content {
@@ -649,81 +457,6 @@
       text-align: left;
       font-family: Arial, Helvetica, sans-serif !important;
 
-    }
-
-    .more-link {
-      width: 100%;
-      text-align: center;
-
-
-    }
-
-    .more-link-instructions {
-      width: 100%;
-      text-align: center;
-      position: relative;
-      top: 10px;
-    }
-
-    .padding150 {
-      margin-bottom: 150px;
-    }
-
-    .more-link button {
-      padding-top: 10px;
-      padding-bottom: 10px;
-      background-color: #f1fbff;
-      border: 1px solid #1777fb !important;
-      color: #1777fb;
-      text-align: center;
-      font-size: 18px;
-      vertical-align: middle;
-      float: left;
-      width: calc(100% - 40px);
-      position: relative;
-      margin-right: auto;
-      margin-left: 20px;
-      border-radius: 5px;
-    }
-
-    .more-link-instructions button {
-      padding-top: 6px;
-      padding-bottom: 6px;
-      background-color: #f1fbff;
-      border: 1px solid #1777fb !important;
-      color: #1777fb;
-      text-align: center;
-      font-size: 18px;
-      vertical-align: middle;
-      float: left;
-      width: 100px;
-      left: calc(50% - 50px);
-      position: relative;
-
-      border-radius: 5px;
-    }
-
-    .btn-events,
-    .btn-alerts {
-      background-color: #f1fbff;
-      border: 1px solid #1777fb !important;
-      color: #1777fb;
-      text-align: center;
-      font-size: 18px;
-      vertical-align: middle;
-      float: left;
-      margin: 10px;
-      padding-top: 10px;
-      padding-bottom: 10px;
-      border-radius: 5px;
-    }
-
-    .btn-events {
-      width: 100px;
-    }
-
-    .btn-alerts {
-      width: calc(100% - 20px);
     }
 
     .showBracketContents {
@@ -786,33 +519,6 @@
       padding: 5px;
     }
 
-    .chapterModeCompare {
-      position: relative;
-      margin-top: 50px;
-      width: 100%;
-      text-align: center;
-      font-size: 14px;
-    }
-
-    .chapterModeCompare div {
-      padding: 5px;
-      display: flex;
-      border-radius: 5px;
-      padding-top: 7px;
-      margin-left: 10px;
-      background-color: #fff;
-    }
-
-    .verseNavButton {
-
-      display: flex;
-      border-radius: 5px;
-
-      font-size: 20px;
-      margin-left: auto;
-      background-color: #fff;
-    }
-
     .loadfullchapter {
       width: 110px;
       vertical-align: middle;
@@ -824,7 +530,6 @@
     }
 
     .enabled {
-
 
       padding-top: 6px;
       vertical-align: middle;
@@ -906,12 +611,6 @@
       margin-top: 10px;
     }
 
-    .setbible-language {
-      background-color: #e5e5e5;
-      font-size: 18px;
-      padding: 10px;
-    }
-
     .setbible-title {
       font-size: 20px;
       padding: 20px;
@@ -936,26 +635,6 @@
 
     }
 
-    .english-preview,
-    .tamil-preview {
-      padding: 5px;
-      margin-top: 12px;
-      line-height: 1.5em;
-      text-align: left;
-      padding-top: 0px;
-      padding-bottom: 5px;
-      padding-left: 20px;
-      padding-right: 20px;
-    }
-
-    .english-preview {
-      font-size: 18px;
-    }
-
-    .tamil-preview {
-      font-size: 16px;
-    }
-
     .padding10 {
       padding: 10px;
     }
@@ -975,10 +654,6 @@
 
     }
 
-    .font-size16 {
-      font-size: 16px;
-    }
-
     .font-bold {
       font-weight: 600;
       font-size: 20px;
@@ -987,11 +662,6 @@
     .text-center {
       width: 100%;
       text-align: center;
-    }
-
-    .size45 {
-      width: 45px;
-      height: 45px;
     }
 
     .boldtext {
@@ -1006,7 +676,6 @@
       height: calc(30vh);
       width: 100%;
       margin-top: 100px;
-
 
     }
 
@@ -1104,7 +773,6 @@
       padding-left: 15px;
     }
 
-
     .drawer {
       width: 100%;
       height: 200px;
@@ -1140,7 +808,6 @@
       border-top-right-radius: 25px;
       transition: all 0.3s ease-in-out;
       border: 1px solid rgba(0, 0, 0, .2);
-
 
     }
 
@@ -1379,7 +1046,6 @@
       transition: all 0.3s ease-in-out;
       border: 1px solid rgba(0, 0, 0, .2);
 
-
     }
 
     .select-fonts-ddl {
@@ -1407,7 +1073,6 @@
       display: flex;
       justify-content: center;
     }
-
 
     /* Target the actual select element inside ion-select */
     .font-select-container ion-select::part(placeholder),
@@ -1448,16 +1113,6 @@
       font-style: italic !important;
     }
 
-    .search-options_readmarklist {
-      display: none;
-      width: 250px;
-      height: calc(100vh);
-      background-color: #2e353d;
-      position: absolute;
-      right: 0px;
-      top: 0px;
-    }
-
     .searchresultnavigation_readmarklist {
       position: absolute;
       top: 59px;
@@ -1468,7 +1123,6 @@
       padding-right: 5px;
       z-index: 0;
 
-
     }
 
     .searchnav_readmarklist {
@@ -1478,15 +1132,6 @@
       display: inline-block;
       width: 220px;
       top: 11px
-    }
-
-    .gotopage_readmarklist {
-      float: right;
-      width: 100px;
-      background-color: #d5d5d5;
-      height: 40px;
-      text-align: right;
-      margin-right: 5px;
     }
 
     .textbox_readmarklist {
@@ -1517,18 +1162,6 @@
       margin-left: 5px;
       top: 11px !important;
       position: relative;
-
-    }
-
-    .pages_readmarklist {
-      display: inline-block;
-      height: 30px;
-      position: relative;
-      top: -8px;
-      margin-left: 5px;
-      padding-top: 5px;
-      width: 140px;
-      font-size: 14px;
 
     }
 
@@ -1617,85 +1250,7 @@
       color: #CC0000 !important;
     }
 
-
     /* user acount */
-    .sign-in {
-      position: absolute;
-      right: 20px;
-      font-size: 14px;
-      top: 22px;
-      z-index: 999;
-    }
-
-    .signed-user {
-      position: absolute;
-      border: 2px solid #777;
-      border-radius: 16px;
-      display: inline-block;
-      width: 32px;
-      height: 32px;
-      top: 14px;
-      right: 15px;
-      z-index: 999;
-      font-weight: 700;
-      color: #777;
-    }
-
-    .signup-logo {
-      height: 24px;
-      position: relative;
-      top: 3px;
-      margin-left: auto;
-      margin-right: auto;
-
-    }
-
-    .slide-text {
-      font-size: 16px;
-      padding: 10px;
-      line-height: 1.4em;
-      padding-bottom: 25px;
-      text-align: center;
-    }
-
-    .btn-signin {
-
-      display: inline-block;
-      background-color: #3366cc;
-      color: #fff;
-      text-align: center;
-      font-size: 18px;
-      vertical-align: middle;
-      position: relative;
-      padding-top: 10px;
-      padding-bottom: 10px;
-      width: calc(100% - 10px);
-      margin-top: 25px;
-      border-radius: 5px;
-
-    }
-
-    .textbox-verification {
-      width: 150px;
-      border: 1px solid grey;
-      text-align: center;
-      border-radius: 5px;
-      margin-top: 10px;
-      margin-left: auto;
-      margin-right: auto;
-      padding-right: 10px !important;
-      font-size: 24px;
-      font-weight: 600;
-    }
-
-    .passwordIcon {
-      font-size: 1.7rem !important;
-      position: absolute !important;
-      top: 22px !important;
-      margin: 0 auto !important;
-      right: 0px;
-      z-index: 999;
-    }
 
     .search-pic {
       height: 280px;
@@ -1708,7 +1263,6 @@
     button:focus {
       outline: none;
     }
-
 
     .audio-panel-show {
       width: 100%;
@@ -1760,12 +1314,6 @@
       background-color: #2d2d2d !important;
       color: #e0e0e0 !important;
       border: 1px solid #444 !important;
-    }
-
-    .menu-short {
-      width: 42px;
-      position: relative;
-      top: 2px;
     }
 
     /* Menu button and icon styles */
@@ -1826,11 +1374,6 @@
       width: 25%;
       display: inline-block;
       text-align: center;
-    }
-
-    .audio-control-icon {
-      width: 33px;
-
     }
 
     /* Audio control ion-icons styling */
@@ -2037,15 +1580,6 @@
       color: #CCCCCC;
     }
 
-    .text-enabled {
-      color: #000;
-    }
-
-    /* Dark mode for text-enabled */
-    body.dark-theme .text-enabled {
-      color: #e0e0e0 !important;
-    }
-
     body.dark-theme .text-disabled {
       color: #666 !important;
     }
@@ -2058,43 +1592,6 @@
     a {
       text-decoration: none;
       color: #3366cc !important;
-    }
-
-    .showTab {
-      position: relative;
-      bottom: 0px;
-      transition: all 0.3s ease-in-out;
-    }
-
-    .hideTab {
-      position: relative;
-      bottom: -76px;
-      transition: all 0.3s ease-in-out;
-    }
-
-    .showHeaderNav {
-      top: 0px;
-      transition: all 0.3s ease-in-out;
-    }
-
-    .hideHeaderNav {
-      top: -76px;
-      transition: all 0.3s ease-in-out;
-    }
-
-    .home-card-title {
-      font-size: 16px !important;
-      color: #333333 !important;
-      padding-top: 13px;
-    }
-
-    .card-type-home {
-      font-size: 17px !important;
-      margin-left: 13px !important;
-    }
-
-    .home-card-para {
-      margin-bottom: 13px !important;
     }
 
     .space-seperator {
