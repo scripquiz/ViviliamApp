@@ -351,13 +351,7 @@ export class ReadPage implements OnDestroy {
     this.orientation = this.authservice.orientation;
 
     try {
-      const db: DatabaseConnection = await this.databaseService.create({
-        name: 'viviliam.db',
-        location: 'default',
-      });
-
-      console.log('DB created');
-      this.database = db;
+      await this.openDatabase();
 
       // Load configuration values from database
       await this.loadConfigFromDatabase();
@@ -915,54 +909,61 @@ export class ReadPage implements OnDestroy {
     this.authservice.verseList = [];
     this.lastScrollTop = 0;
     console.log('View did enter');
-    this.platform.ready().then(() => {
-      this.orientation = this.authservice.orientation;
+    await this.platform.ready();
+    this.orientation = this.authservice.orientation;
 
-      // loadData runs on every page entry; subscribe only once.
-      if (!this.orientationSubscribed) {
-        this.orientationSubscribed = true;
-        this.screenorientation
-          .onChange()
-          .pipe(takeUntilDestroyed(this.destroyRef))
-          .subscribe(() => {
-            console.log('Orientation changed to ' + this.screenorientation.type);
-            if (this.updateOrientation(true)) this.minimizeScreen();
-          });
-      }
-
-      this.databaseService
-        .create({
-          name: 'viviliam.db',
-          location: 'default',
-        })
-        .then(async (db: DatabaseConnection) => {
-          console.log('DB created');
-          this.database = db;
-          this.showNextNav = 'showfull';
-          this.showPrevNav = 'showopacity';
-          console.log('Vers data: ');
-          if (this.authservice.appstartesstae == '0') {
-            if (this.authservice.lastread_bible != '') {
-              this.authservice.defaultBibleId = this.authservice.lastread_bible;
-              this.authservice.defaultChapterNumber =
-                this.authservice.lastread_chapter;
-              this.authservice.defaultBookNumber =
-                this.authservice.lastread_book;
-              this.authservice.defaultBibleVersionText =
-                this.authservice.lastread_versiontext;
-            }
-          }
-          this.currentChapter = this.authservice.defaultChapterNumber;
-          this.currentBook = this.authservice.defaultBookNumber;
-          this.selectedVersion = this.authservice.defaultBibleVersionText;
-          this.authservice.selectedVersion =
-            this.authservice.defaultBibleVersionText;
-          // Wait for totalChapters and totalBooks to be set before loading verses
-          await this.setTotalChapters();
-          await this.setTotalBooks();
-          this.getVers();
+    // loadData runs on every page entry; subscribe only once.
+    if (!this.orientationSubscribed) {
+      this.orientationSubscribed = true;
+      this.screenorientation
+        .onChange()
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => {
+          console.log('Orientation changed to ' + this.screenorientation.type);
+          if (this.updateOrientation(true)) this.minimizeScreen();
         });
-    });
+    }
+
+    try {
+      await this.openDatabase();
+    } catch (error) {
+      console.error('Database open error in loadData:', error);
+      return;
+    }
+    this.showNextNav = 'showfull';
+    this.showPrevNav = 'showopacity';
+    if (this.authservice.appstartesstae == '0') {
+      if (this.authservice.lastread_bible != '') {
+        this.authservice.defaultBibleId = this.authservice.lastread_bible;
+        this.authservice.defaultChapterNumber = this.authservice.lastread_chapter;
+        this.authservice.defaultBookNumber = this.authservice.lastread_book;
+        this.authservice.defaultBibleVersionText =
+          this.authservice.lastread_versiontext;
+      }
+    }
+    this.currentChapter = this.authservice.defaultChapterNumber;
+    this.currentBook = this.authservice.defaultBookNumber;
+    this.selectedVersion = this.authservice.defaultBibleVersionText;
+    this.authservice.selectedVersion = this.authservice.defaultBibleVersionText;
+    // Wait for totalChapters and totalBooks to be set before loading verses
+    await this.setTotalChapters();
+    await this.setTotalBooks();
+    this.getVers();
+  }
+
+  /**
+   * Opens viviliam.db once and reuses the connection on later page entries
+   * (ionViewDidEnter and loadData both need it).
+   */
+  private async openDatabase(): Promise<DatabaseConnection> {
+    if (!this.database) {
+      this.database = await this.databaseService.create({
+        name: 'viviliam.db',
+        location: 'default',
+      });
+      console.log('DB opened');
+    }
+    return this.database;
   }
 
   async getVers() {

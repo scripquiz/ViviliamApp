@@ -4,7 +4,7 @@
 
 How to use: change `- [ ]` to `- [x]` when a task is done. Work through the phases in order. Each candidate was checked against `read.page.html` and the rest of the codebase.
 
-**Progress:** 59 / 68 done
+**Progress:** 60 / 68 done
 
 ---
 
@@ -108,7 +108,7 @@ How to use: change `- [ ]` to `- [x]` when a task is done. Work through the phas
 
 - [ ] Create an `AudioPlayerService` with `signal()` state, so the page stops changing `appComponent` fields directly.
 - [ ] Move SQLite access into a repository service.
-- [ ] Open the DB once, not in both `ionViewDidEnter` and `loadData`.
+- [x] Open the DB once, not in both `ionViewDidEnter` and `loadData`. Both now call a cached `openDatabase()`; `loadData` also drops its redundant `platform.ready().then` nesting (it awaits instead) and logs and stops if the open fails.
 - [ ] Replace the 1-second polling interval with the audio element's `timeupdate` event.
 - [ ] Replace `any` with real types and unions.
 - [ ] Use `const`/`let` instead of `var`, and `===` instead of `==`.
