@@ -254,10 +254,29 @@ body.dark-theme {
   .drawer-read-show,
   .drawer-font-show,
   .read-popovermenu-show,
-  .compare-popovermenu-show {
+  .compare-popovermenu-show,
+  .drawershow,
+  .drawershow-edithighlights,
+  .drawerhide,
+  .drawerhide-edithighlights {
     background-color: #2d2d2d !important;
     color: #e0e0e0 !important;
     border: 1px solid #444 !important;
+  }
+
+  /* Verse options drawer (Read / Compare / Highlights edit) */
+  .drawershow .drawermenu-options,
+  .drawershow .drawermenu,
+  .drawershow .drawermenu-icon,
+  .drawershow .drawermenu-close,
+  .drawershow-edithighlights .drawermenu-close {
+    color: #e0e0e0 !important;
+  }
+
+  .drawershow .drawermenu-close,
+  .drawershow-edithighlights .drawermenu-close {
+    background-color: transparent !important;
+    border-top-color: rgba(255, 255, 255, 0.12) !important;
   }
 
   .drawer-read-show .drawermenu,
