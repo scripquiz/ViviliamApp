@@ -4,7 +4,7 @@
 
 How to use: change `- [ ]` to `- [x]` when a task is done. Work through the phases in order. Each candidate was checked against `read.page.html` and the rest of the codebase.
 
-**Progress:** 63 / 68 done
+**Progress:** 64 / 68 done
 
 ---
 
@@ -109,7 +109,7 @@ How to use: change `- [ ]` to `- [x]` when a task is done. Work through the phas
 - [ ] Create an `AudioPlayerService` with `signal()` state, so the page stops changing `appComponent` fields directly.
 - [ ] Move SQLite access into a repository service.
 - [x] Open the DB once, not in both `ionViewDidEnter` and `loadData`. Both now call a cached `openDatabase()`; `loadData` also drops its redundant `platform.ready().then` nesting (it awaits instead) and logs and stops if the open fails.
-- [ ] Replace the 1-second polling interval with the audio element's `timeupdate` event.
+- [x] Replace the 1-second polling interval with the audio element's `timeupdate` event. The verse highlight and scroll now follow `timeupdate` (handler stored in `timeUpdateHandler`, removed by `stopProgressVoiceOver()` in `ngOnDestroy`, `ionViewWillLeave` and `beginNavigation`). The page now scrolls only when the highlighted verse changes, where before it re-scrolled every second. The nav flags and the paused/not-started cleanup still use a 1 s interval, on purpose: the audio panel sets the flags while audio is paused (no `timeupdate` then), `ended` fires after the last `timeupdate`, and app.component's 250 ms reset loop has to run before the page dispatches. A timespan mismatch no longer skips the nav dispatch.
 - [ ] Replace `any` with real types and unions.
 - [x] Use `const`/`let` instead of `var`, and `===` instead of `==`. All `var` → `let`. 51 comparisons made strict where both sides are provably the same type (non-numeric string literals, lengths/indexOf, flags only ever assigned `0`/`1`). Deliberately left loose because values arrive in mixed types from SQLite/defaults: `paragraphMode`, `versenumberShow`, `TextHighlightShow`, `BSI*Show`, `fullscreenMode`, `defaultBibleId`/`bibleId`, `vnumber`, book/chapter numbers, and `== ''` checks (`userId`, `lastread_bible`). Revisit with the "real types" item.
 - [x] Remove the unneeded `new Promise` wrappers around code that's already async. Already gone after the Phase 1–3 refactors; the only `new Promise` left wraps `requestAnimationFrame` in `restoreScrollPosition` and is needed. Also converted `showNotes` from a `.then` chain to `async`/`await`. The remaining `.then` calls are deliberate fire-and-forget from sync contexts (constructor `platform.ready()`, `saveCurrentState` called from the pause handler).

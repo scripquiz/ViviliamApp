@@ -129,6 +129,7 @@ export class ReadPage implements OnDestroy {
   public maximize_screen: any = 0;
   private suppressHeaderToggleUntil = 0;
   private progressInterval: any;
+  private timeUpdateHandler: (() => void) | null = null;
   private orientationSubscribed = false;
   private scrollSaveTimer: ReturnType<typeof setTimeout> | null = null;
   // Kept as fields so the same function reference can be removed later.
@@ -281,10 +282,7 @@ export class ReadPage implements OnDestroy {
     this.audioFocusService.releaseFocus('read');
     this.audioFocusService.unregisterOwner('read');
 
-    if (this.progressInterval) {
-      clearInterval(this.progressInterval);
-      this.progressInterval = null;
-    }
+    this.stopProgressVoiceOver();
     if (this.scrollSaveTimer) {
       clearTimeout(this.scrollSaveTimer);
       this.scrollSaveTimer = null;
@@ -627,176 +625,171 @@ export class ReadPage implements OnDestroy {
     }
   }
 
-  // ...existing code...
+  /**
+   * Starts voice-over tracking:
+   * - the verse highlight follows the audio element's `timeupdate` event
+   *   (fires several times a second while playing, never while paused);
+   * - a 1 s interval handles the not-playing states and dispatches the
+   *   next/previous flags. Those flags are set by the audio panel (even while
+   *   paused) and by the `ended` handler, and app.component's 250 ms loop must
+   *   run its own reset before we navigate, so they stay polled.
+   */
   startProgressVoiceOver() {
-    // Clear any existing interval first
-    if (this.progressInterval) {
-      clearInterval(this.progressInterval);
+    this.stopProgressVoiceOver();
+
+    const audio = this.appComponent.audio?.nativeElement;
+    if (audio) {
+      this.timeUpdateHandler = () => {
+        if (this.appComponent.audioState === 'PLAYING') {
+          this.updateVoiceOverHighlight();
+        }
+      };
+      audio.addEventListener('timeupdate', this.timeUpdateHandler);
     }
 
     this.progressInterval = setInterval(() => {
-      this.isAutoScroll = false;
-      if (this.appComponent.audioState === 'PLAYING') {
-        this.selectedBook = this.authservice.selectedBook;
-        if (this.appComponent.readaloud_selected === 'Highlight') {
-          this.isAutoScroll = true;
-          this.voiceOverState = 1;
-          this.voiceOverLength = this.appComponent.audioMaxLength;
-
-          // Always get fresh timeSpan data from appComponent
-          const currentTimeSpan = this.appComponent.timeSpan;
-
-          // CRITICAL: Verify timespan matches current chapter before using it
-          if (
-            this.appComponent.timeSpanBook !==
-              this.authservice.defaultBookNumber ||
-            this.appComponent.timeSpanChapter !==
-              this.authservice.defaultChapterNumber
-          ) {
-            this.logger.warn(
-              'Timespan mismatch detected! TimeSpan is for Book',
-              this.appComponent.timeSpanBook,
-              'Chapter',
-              this.appComponent.timeSpanChapter,
-              'but current is Book',
-              this.authservice.defaultBookNumber,
-              'Chapter',
-              this.authservice.defaultChapterNumber
-            );
-            // Don't highlight with wrong timespan data
-            return;
-          }
-
-          // Check if timeSpan exists and has data
-          if (currentTimeSpan && currentTimeSpan.length > 0) {
-            // Use actual audio element's currentTime (in seconds)
-            // NOT audioCurrentTimeSeconds which is a scaled/normalized value for the progress bar
-            const currentAudioTime =
-              this.appComponent.audio.nativeElement.currentTime;
-
-            this.logger.log('Current audio time:', currentAudioTime, 'seconds');
-
-            // Find the current verse being played
-            let currentVerseIndex = -1;
-            for (let i = 0; i < currentTimeSpan.length; i++) {
-              if (
-                currentAudioTime >= currentTimeSpan[i].start &&
-                currentAudioTime < currentTimeSpan[i].end
-              ) {
-                currentVerseIndex = i;
-                break;
-              }
-            }
-
-            // Clear all highlights first
-            for (let j = 0; j < this.authservice.verseList.length; j++) {
-              this.authservice.verseList[j].voiceover = 0;
-            }
-
-            // Set highlight for current verse if found
-            if (currentVerseIndex >= 0) {
-              const verseNumber = currentTimeSpan[currentVerseIndex].vnumber;
-
-              // Find the correct verse in verseList by verse number
-              for (let k = 0; k < this.authservice.verseList.length; k++) {
-                if (this.authservice.verseList[k].vnumber == verseNumber) {
-                  this.authservice.verseList[k].voiceover = 1;
-                  this.voiceOverReadingVerse = verseNumber;
-
-                  // Scroll to the highlighted verse
-                  setTimeout(() => {
-                    let element = document.getElementById(
-                      'versenumber' + verseNumber
-                    );
-                    if (!element) {
-                      element = document.getElementById('item' + verseNumber);
-                    }
-                    if (element) {
-                      element.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'center',
-                        inline: 'nearest',
-                      });
-                    }
-                  }, 100);
-                  break;
-                }
-              }
-            }
-          } else {
-            this.logger.log(
-              'TimeSpan data not available for highlighting - Chapter:',
-              this.authservice.defaultChapterNumber
-            );
-          }
-        } else {
-          this.voiceOverState = 0;
-          this.isAutoScroll = false;
-        }
-
-        // Removed premature progress-based end detection (was triggering at 99.7%)
-        // The native 'ended' event listener properly handles audio completion
-        // (See ionViewDidEnter where audioEndedHandler is set up)
-      } else if (
-        this.appComponent.audioState === 'PAUSED' ||
-        this.appComponent.audioState === 'PAUSE'
-      ) {
-        // NEW: When paused, maintain the last highlighted verse
-        this.isAutoScroll = false;
-        // Don't clear highlights when paused - keep the last verse highlighted
-        this.logger.log(
-          'Audio paused - maintaining highlight on verse:',
-          this.voiceOverReadingVerse
-        );
-      } else {
-        // Only clear highlights when audio is completely stopped (NOTSTARTED)
-        this.isAutoScroll = false;
-        if (this.appComponent.audioState === 'NOTSTARTED') {
-          // Clear highlights only when audio is not started
-          for (let j = 0; j < this.authservice.verseList.length; j++) {
-            this.authservice.verseList[j].voiceover = 0;
-          }
-        }
-      }
-
-      // Handle navigation
-      // Check if navigation flags are set AND not already navigating
-      if (this.appComponent.navigateToNextVers === 1) {
-        // Only proceed if not already in progress
-        if (this.appComponent.navInprogress === 0) {
-          this.appComponent.audio.nativeElement.currentTime = 0;
-          this.appComponent.audioid = '';
-          this.appComponent.audio.nativeElement.load();
-          this.appComponent.audioCurrentTimeSeconds = 0;
-          this.appComponent.audioDuration = '';
-          this.appComponent.audioCurrentTime = '0:00';
-          this.appComponent.navigateToNextVers = 0;
-          this.appComponent.navInprogress = 1;
-          this.gotoNextVers();
-        } else {
-          // Already navigating - just reset the flag
-          this.appComponent.navigateToNextVers = 0;
-        }
-      }
-
-      if (this.appComponent.navigateToPreviousVers === 1) {
-        // Only proceed if not already in progress
-        if (this.appComponent.navInprogress === 0) {
-          this.appComponent.audio.nativeElement.currentTime = 0;
-          this.appComponent.audioid = '';
-          this.appComponent.audio.nativeElement.load();
-          this.appComponent.audioCurrentTimeSeconds = 0;
-          this.appComponent.audioDuration = '';
-          this.appComponent.audioCurrentTime = '0:00';
-          this.appComponent.navigateToPreviousVers = 0;
-          this.appComponent.navInprogress = 1;
-          this.gotoPrevVers();
-        } else {
-          // Already navigating - just reset the flag
-          this.appComponent.navigateToPreviousVers = 0;
-        }
-      }
+      this.updateIdleVoiceOverState();
+      this.dispatchNavigationFlags();
     }, 1000);
+  }
+
+  /** Stops the interval and removes the `timeupdate` listener. */
+  private stopProgressVoiceOver() {
+    if (this.progressInterval) {
+      clearInterval(this.progressInterval);
+      this.progressInterval = null;
+    }
+    if (this.timeUpdateHandler) {
+      this.appComponent.audio?.nativeElement?.removeEventListener(
+        'timeupdate',
+        this.timeUpdateHandler
+      );
+      this.timeUpdateHandler = null;
+    }
+  }
+
+  /** Highlights and scrolls to the verse being read (audio is PLAYING). */
+  private updateVoiceOverHighlight() {
+    this.selectedBook = this.authservice.selectedBook;
+    if (this.appComponent.readaloud_selected !== 'Highlight') {
+      this.voiceOverState = 0;
+      this.isAutoScroll = false;
+      return;
+    }
+
+    this.isAutoScroll = true;
+    this.voiceOverState = 1;
+    this.voiceOverLength = this.appComponent.audioMaxLength;
+
+    // Don't highlight with timespan data from another chapter
+    // (it is cleared and reloaded while navigating).
+    if (
+      this.appComponent.timeSpanBook !== this.authservice.defaultBookNumber ||
+      this.appComponent.timeSpanChapter !== this.authservice.defaultChapterNumber
+    ) {
+      this.logger.debug(
+        'Timespan mismatch: timespan is for',
+        this.appComponent.timeSpanBook,
+        this.appComponent.timeSpanChapter,
+        'but current is',
+        this.authservice.defaultBookNumber,
+        this.authservice.defaultChapterNumber
+      );
+      return;
+    }
+
+    const currentTimeSpan = this.appComponent.timeSpan;
+    if (!currentTimeSpan || currentTimeSpan.length === 0) {
+      this.logger.debug(
+        'TimeSpan data not available for highlighting - Chapter:',
+        this.authservice.defaultChapterNumber
+      );
+      return;
+    }
+
+    // Use the audio element's currentTime (seconds), not
+    // audioCurrentTimeSeconds, which is scaled for the progress bar.
+    const currentAudioTime = this.appComponent.audio.nativeElement.currentTime;
+    const span = currentTimeSpan.find(
+      (s) => currentAudioTime >= s.start && currentAudioTime < s.end
+    );
+    const verseNumber = span?.vnumber;
+    const verseList = this.authservice.verseList;
+    const target =
+      span !== undefined
+        ? verseList.find((v) => v.vnumber == verseNumber)
+        : undefined;
+
+    // timeupdate fires several times a second: only touch the list and
+    // scroll when the highlighted verse actually changes.
+    if (target && target.voiceover === 1) return;
+
+    for (const v of verseList) v.voiceover = 0;
+    if (!target) return;
+
+    target.voiceover = 1;
+    this.voiceOverReadingVerse = verseNumber;
+    setTimeout(() => {
+      const element =
+        document.getElementById('versenumber' + verseNumber) ??
+        document.getElementById('item' + verseNumber);
+      element?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+        inline: 'nearest',
+      });
+    }, 100);
+  }
+
+  /** Paused keeps the last highlight; NOTSTARTED clears it. */
+  private updateIdleVoiceOverState() {
+    const state = this.appComponent.audioState;
+    if (state === 'PLAYING') return; // handled by timeupdate
+
+    this.isAutoScroll = false;
+    if (state === 'NOTSTARTED') {
+      for (const v of this.authservice.verseList) v.voiceover = 0;
+    }
+  }
+
+  /** Acts on the next/previous flags set by the audio panel or the `ended` handler. */
+  private dispatchNavigationFlags() {
+    // Check if navigation flags are set AND not already navigating
+    if (this.appComponent.navigateToNextVers === 1) {
+      // Only proceed if not already in progress
+      if (this.appComponent.navInprogress === 0) {
+        this.appComponent.audio.nativeElement.currentTime = 0;
+        this.appComponent.audioid = '';
+        this.appComponent.audio.nativeElement.load();
+        this.appComponent.audioCurrentTimeSeconds = 0;
+        this.appComponent.audioDuration = '';
+        this.appComponent.audioCurrentTime = '0:00';
+        this.appComponent.navigateToNextVers = 0;
+        this.appComponent.navInprogress = 1;
+        this.gotoNextVers();
+      } else {
+        // Already navigating - just reset the flag
+        this.appComponent.navigateToNextVers = 0;
+      }
+    }
+
+    if (this.appComponent.navigateToPreviousVers === 1) {
+      // Only proceed if not already in progress
+      if (this.appComponent.navInprogress === 0) {
+        this.appComponent.audio.nativeElement.currentTime = 0;
+        this.appComponent.audioid = '';
+        this.appComponent.audio.nativeElement.load();
+        this.appComponent.audioCurrentTimeSeconds = 0;
+        this.appComponent.audioDuration = '';
+        this.appComponent.audioCurrentTime = '0:00';
+        this.appComponent.navigateToPreviousVers = 0;
+        this.appComponent.navInprogress = 1;
+        this.gotoPrevVers();
+      } else {
+        // Already navigating - just reset the flag
+        this.appComponent.navigateToPreviousVers = 0;
+      }
+    }
   }
 
   // Update the loadAudioTimespan method to return a promise
@@ -1503,11 +1496,8 @@ export class ReadPage implements OnDestroy {
     // Store the current highlight preference before navigation
     const highlight = this.appComponent.readaloud_selected;
 
-    // Clear the progress interval before navigation
-    if (this.progressInterval) {
-      clearInterval(this.progressInterval);
-      this.progressInterval = null;
-    }
+    // Stop voice-over tracking during navigation
+    this.stopProgressVoiceOver();
 
     if (this.appComponent.isAudioPlaying === 0) this.appComponent.stopAudio();
 
@@ -1791,11 +1781,8 @@ export class ReadPage implements OnDestroy {
   ionViewWillLeave() {
     this.audioFocusService.releaseFocus('read');
 
-    // Clear the interval when leaving the page
-    if (this.progressInterval) {
-      clearInterval(this.progressInterval);
-      this.progressInterval = null;
-    }
+    // Stop voice-over tracking when leaving the page
+    this.stopProgressVoiceOver();
 
     // The pending debounced scroll write would be dropped by ngOnDestroy;
     // saveCurrentState below writes the latest position instead.
