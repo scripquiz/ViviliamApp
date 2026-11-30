@@ -4,7 +4,7 @@
 
 How to use: change `- [ ]` to `- [x]` when a task is done. Work through the phases in order. Each candidate was checked against `read.page.html` and the rest of the codebase.
 
-**Progress:** 43 / 67 done
+**Progress:** 43 / 68 done
 
 ---
 
@@ -85,6 +85,9 @@ How to use: change `- [ ]` to `- [x]` when a task is done. Work through the phas
 - [ ] `gotoNextVers`: remove or fix the dead `currentBook > totalBooks` branch.
 - [ ] `getVers`: change `currentBook == totalChapters` to compare `currentChapter`.
 - [ ] Previous-book path: set the audio URL before `setTotalChaptersGotoLast` calls `getVers`, and set `scrollmode = 'NEW'`.
+
+### 3.1b Remaining SQL fix (found during Phase 2)
+- [ ] `getVers` last-read update (`read.page.ts:1230`, the `var qry`/`qry2`/`qry3`… block for config ids 15–17 and up): use `?` parameters and one `executeSet` transaction, like `saveCurrentState`. Better still, reuse a shared helper so both places write the reading position the same way.
 
 ### 3.2 Refactors
 - [ ] Extract `navigateToChapter(book, chapter, { gotoLast? })` to replace the 4 duplicate blocks in `gotoNextVers` (lines 1721–1957) and `gotoPrevVers` (lines 1960–2146). This saves about 300 lines.

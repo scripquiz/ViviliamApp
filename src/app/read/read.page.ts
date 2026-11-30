@@ -220,6 +220,12 @@ export class ReadPage implements OnDestroy {
   ionViewWillEnter() {
     console.log('View will enter');
     this.menuCtrl.enable(false);
+    // 'NEW' (chapter change) means "start at the top" only once; after that
+    // the page should come back to wherever the user scrolled to.
+    if (this.authservice.scrollmode == 'NEW') {
+      this.authservice.scrollmode = 'POSITION';
+      this.authservice.lastread_versescroll = '0';
+    }
     this.lastScrollTop = 0;
     this.isAutoScroll = true;
     this.suppressHeaderToggleUntil = Date.now() + 1500;
@@ -605,7 +611,11 @@ export class ReadPage implements OnDestroy {
             this.authservice.lastread_versiontext = configItem.value;
             break;
           case 19:
-            this.authservice.lastread_versescroll = configItem.value;
+            // Only on app start: after that the in-memory value is newer
+            // than the DB copy (the debounced write may not have landed).
+            if (this.authservice.appstartesstae != '1') {
+              this.authservice.lastread_versescroll = configItem.value;
+            }
             break;
           case 20:
             this.authservice.lastread_versenumber = configItem.value;
@@ -1016,7 +1026,7 @@ export class ReadPage implements OnDestroy {
         console.error('Chapter Number:', this.authservice.defaultChapterNumber);
         console.error('Verse Number:', this.authservice.defaultVersNumber);
         console.error('Read Mode:', this.authservice.readMode);
-        console.error('Query executed:', qry);
+        console.error('Query executed:', versQry);
         console.error('================================');
         // Don't call gotoNextVers recursively - it causes chain navigation
         // Just show an error and stop
@@ -1442,22 +1452,61 @@ export class ReadPage implements OnDestroy {
     }
   }
 
+  private recordScrollPosition(scrollTop: number): void {
+    this.authservice.scrollmode = 'POSITION';
+    this.authservice.lastread_versescroll = String(scrollTop);
+
+    // Scroll fires many times a second; write only once scrolling settles.
+    if (this.scrollSaveTimer) {
+      clearTimeout(this.scrollSaveTimer);
+    }
+    this.scrollSaveTimer = setTimeout(() => {
+      this.scrollSaveTimer = null;
+      this.database
+        ?.executeSql('update config set value = ? where id = 19', [
+          String(scrollTop),
+        ])
+        .catch((e) =>
+          console.error('Last read scroll update error:', JSON.stringify(e))
+        );
+    }, 400);
+  }
+
+  /**
+   * Restores the saved scroll offset. The verse list may not be rendered yet
+   * when this runs, and scrolling before it is tall enough clamps to 0, so
+   * wait (up to ~2 s) until the content can reach the target offset.
+   */
+  private async restoreScrollPosition(): Promise<void> {
+    const target = parseFloat(this.authservice.lastread_versescroll) || 0;
+    try {
+      const scrollEl = await this.content.getScrollElement();
+      const deadline = Date.now() + 2000;
+      while (
+        target > 0 &&
+        scrollEl.scrollHeight < target + scrollEl.clientHeight &&
+        Date.now() < deadline
+      ) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+      this.suppressHeaderToggleUntil = Date.now() + 500;
+      await this.content.scrollToPoint(0, target, 0);
+    } catch (e) {
+      console.error('Restore scroll position error:', e);
+    } finally {
+      this.authservice.appstartesstae = '1';
+      setTimeout(() => {
+        this.isAutoScroll = false;
+      }, 350);
+    }
+  }
+
   scrollTo() {
     this.isAutoScroll = true;
     this.suppressHeaderToggleUntil = Date.now() + 1500;
     console.log('Scroll set ' + this.authservice.defaultVersNumber);
     if (this.authservice.scrollmode == 'POSITION') {
-      setTimeout(() => {
-        this.content.scrollToPoint(
-          0,
-          parseFloat(this.authservice.lastread_versescroll),
-          100
-        );
-        this.authservice.appstartesstae = '1';
-        setTimeout(() => {
-          this.isAutoScroll = false;
-        }, 350);
-      }, 100);
+      this.restoreScrollPosition();
     } else {
       setTimeout(() => {
         let b = document.getElementById(
@@ -1999,12 +2048,16 @@ export class ReadPage implements OnDestroy {
 
 
   public handleScroll(event): void {
-    const shouldLockHeaderOnEntry =
-      this.isAutoScroll ||
-      Date.now() < this.suppressHeaderToggleUntil ||
-      event.detail.scrollTop <= 2;
+    const isRestoringScroll =
+      this.isAutoScroll || Date.now() < this.suppressHeaderToggleUntil;
 
-    if (shouldLockHeaderOnEntry) {
+    // Record every user scroll (including back to the very top), but never
+    // the scroll events produced while we restore the saved position.
+    if (!isRestoringScroll) {
+      this.recordScrollPosition(event.detail.scrollTop);
+    }
+
+    if (isRestoringScroll || event.detail.scrollTop <= 2) {
       this.renderer.setStyle(this.header['el'], 'top', '0px');
       document.getElementById('myTabBar').style.display = 'flex';
       this.showBottomNav = 'opacityshow';
@@ -2012,26 +2065,6 @@ export class ReadPage implements OnDestroy {
       return;
     }
 
-    if (this.pageloaded == 'yes') {
-      this.authservice.scrollmode = 'POSITION';
-      this.authservice.lastread_versescroll = event.detail.scrollTop;
-
-      // Scroll fires many times a second; write only once scrolling settles.
-      if (this.scrollSaveTimer) {
-        clearTimeout(this.scrollSaveTimer);
-      }
-      const scrollTop = event.detail.scrollTop;
-      this.scrollSaveTimer = setTimeout(() => {
-        this.scrollSaveTimer = null;
-        this.database
-          ?.executeSql('update config set value = ? where id = 19', [
-            String(scrollTop),
-          ])
-          .catch((e) =>
-            console.error('Last read scroll update error:', JSON.stringify(e))
-          );
-      }, 400);
-    }
     this.pageloaded = 'yes';
 
     if (this.maximize_screen == 0) {
@@ -2176,6 +2209,13 @@ export class ReadPage implements OnDestroy {
     if (this.progressInterval) {
       clearInterval(this.progressInterval);
       this.progressInterval = null;
+    }
+
+    // The pending debounced scroll write would be dropped by ngOnDestroy;
+    // saveCurrentState below writes the latest position instead.
+    if (this.scrollSaveTimer) {
+      clearTimeout(this.scrollSaveTimer);
+      this.scrollSaveTimer = null;
     }
 
     // Save current reading state when leaving the page
