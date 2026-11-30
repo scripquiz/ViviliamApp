@@ -1,19 +1,31 @@
 # Line Count Report
 
-_Generated: 2026-11-29 · Branch: `dark-mode` · Commit: `2710643`_
+_Generated: 2026-11-30 · Branch: `dark-mode` · Commit: `644add7`_
 
-Scope: all git-tracked `.html`, `.scss`, `.ts` files (136 files), excluding `android/`. Excludes `node_modules/` and build output. Counts are raw lines (blank lines included).
+Scope: all git-tracked `.html`, `.scss`, `.ts` files (137 files), excluding `android/`. Excludes `node_modules/` and build output. Counts are raw lines (blank lines included).
 
 ## Totals
 
 | Type | Files | Lines (all files) | Lines (app code only\*) |
 |---|---:|---:|---:|
 | TS | 85 | 430,947 | 16,389 |
-| HTML | 25 | 5,256 | 5,256 |
-| SCSS | 26 | 5,908 | 5,908 |
-| **Total** | **136** | **442,111** | **27,553** |
+| HTML | 25 | 2,968 | 2,968 |
+| SCSS | 27 | 7,203 | 7,203 |
+| **Total** | **137** | **441,118** | **26,560** |
 
 \* "App code only" excludes the 15 data files in `src/assets/data/*.ts` (414,558 lines combined). `6.ts` alone is 249,127 lines; `1`, `2`, `3`, `4` and `13` are ~31K lines each. These appear to be Bible text data stored as TS modules, not hand-written code.
+
+## Changes since previous report (`2710643`, 2026-11-29)
+
+| | Before | After | Change |
+|---|---:|---:|---:|
+| `src/index.html` | 2,328 | 40 | −2,288 |
+| `src/global.scss` | 811 | 802 | −9 |
+| `src/theme/legacy-global.scss` (new) | – | 1,304 | +1,304 |
+| **App code total** | **27,553** | **26,560** | **−993** |
+
+- Inline CSS moved out of `index.html` into `src/theme/legacy-global.scss`. That file was then consolidated, and the unused CSS was removed.
+- Unused selectors were removed from `global.scss`, and dark-mode rules were added for the verse-options drawer.
 
 ## By feature folder
 
@@ -44,14 +56,14 @@ Scope: all git-tracked `.html`, `.scss`, `.ts` files (136 files), excluding `and
 | more-private-policy | 77 | 68 | 11 | 156 |
 | tabslink | 85 | 26 | 24 | 135 |
 | startup-language | 55 | 19 | 0 | 74 |
-| Global files (`index.html`, `global.scss`, `theme/variables.scss`) | – | 2,328 | 1,023 | 3,351 |
+| Global files (`index.html`, `global.scss`, `theme/variables.scss`, `theme/legacy-global.scss`) | – | 40 | 2,318 | 2,358 |
 | Other (configs, routes, env, tests, core) | 616 | – | – | 616 |
 
 ## Largest hand-written files
 
 1. `src/app/read/read.page.ts`: 2,657 lines
-2. `src/index.html`: 2,328 lines (unusually large for an Ionic `index.html`; may contain inline content)
-3. `src/app/app.component.ts`: 1,960 lines
+2. `src/app/app.component.ts`: 1,960 lines
+3. `src/theme/legacy-global.scss`: 1,304 lines (legacy global styles moved out of `index.html`)
 4. `src/app/home/home.page.ts`: 1,094 lines
 5. `src/app/startup/startup.page.ts`: 914 lines
 
