@@ -42,6 +42,7 @@ import { NetworkService } from '../services/network.service';
 // Replace Cordova Toast with Capacitor Toast
 import { Toast } from '@capacitor/toast';
 import { AudioFocusService } from '../services/audio-focus.service';
+import { LoggerService } from '../services/logger.service';
 
 @Component({
   selector: 'app-read',
@@ -74,6 +75,7 @@ export class ReadPage implements OnDestroy {
   navctrl = inject(NavController);
   private audioFocusService = inject(AudioFocusService);
   private destroyRef = inject(DestroyRef);
+  private logger = inject(LoggerService);
 
   @ViewChild(IonContent, { static: false }) content: IonContent;
   /** Height of the read page header; it moves up by this much when hidden. */
@@ -135,7 +137,7 @@ export class ReadPage implements OnDestroy {
 
   constructor() {
     addIcons({ arrowBack, bookmark, create, ellipsisVertical });
-    console.log('Constructor calleing :' + this.authservice.timerState);
+    this.logger.log('Constructor calleing :' + this.authservice.timerState);
     this.selectedTheme = this.authservice.selectedTheme;
     this.textSizeCSS = 'zoom' + this.authservice.textSize;
     this.audioFocusService.registerOwner('read', () => {
@@ -146,7 +148,7 @@ export class ReadPage implements OnDestroy {
       this.network.disconnected$
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe(() => {
-        console.log('network was disconnected :-(');
+        this.logger.log('network was disconnected :-(');
         this.appComponent.networkState = 0;
         this.online = false;
         if (this.appComponent.isAudioPlaying === 1) {
@@ -163,7 +165,7 @@ export class ReadPage implements OnDestroy {
       this.network.connected$
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe(() => {
-        console.log('network connected!');
+        this.logger.log('network connected!');
         this.appComponent.networkState = 1;
         this.online = true;
       });
@@ -177,18 +179,18 @@ export class ReadPage implements OnDestroy {
       } else {
         this.is_audio_available = 0;
       }
-      console.log('Is audio available :' + this.is_audio_available);
+      this.logger.log('Is audio available :' + this.is_audio_available);
       this.resumeListener = this.platform.resume
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe(() => {
-        console.log('**** RESUME STARTED****');
+        this.logger.log('**** RESUME STARTED****');
         this.selectedBook = this.authservice.selectedBook;
         this.updateOrientation();
       });
       this.pauseListener = this.platform.pause
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe(() => {
-        console.log('**** MINIMIZE STARTED****');
+        this.logger.log('**** MINIMIZE STARTED****');
       });
     });
   }
@@ -253,7 +255,7 @@ export class ReadPage implements OnDestroy {
     this.authservice.dataLoadedCompare = 0;
   }
   ionViewWillEnter() {
-    console.log('View will enter');
+    this.logger.log('View will enter');
     this.menuCtrl.enable(false);
     // 'NEW' (chapter change) means "start at the top" only once; after that
     // the page should come back to wherever the user scrolled to.
@@ -358,21 +360,21 @@ export class ReadPage implements OnDestroy {
 
       this.showNextNav = 'showfull';
       this.showPrevNav = 'showopacity';
-      console.log('Vers data: ');
+      this.logger.log('Vers data: ');
 
       // Enhanced audio initialization with metadata preloading
       if (this.is_audio_available === 1 && this.online) {
         try {
           await this.appComponent.wakeLockService.keepAwake();
-          console.log('Wake lock acquired successfully');
+          this.logger.log('Wake lock acquired successfully');
         } catch (err) {
-          console.log('Error initializing wake lock:', err);
+          this.logger.error('Error initializing wake lock:', err);
         }
 
         // Enhanced audio setup with metadata preloading
         if (this.appComponent.audio && this.appComponent.audio.nativeElement) {
           this.appComponent.audio.nativeElement.preload = 'metadata'; // Changed from "auto" to "metadata"
-          console.log('Audio element configured for metadata preloading');
+          this.logger.log('Audio element configured for metadata preloading');
 
           // Prepare the audio URL
           const newAudioUrl = this.buildVoiceoverUrl();
@@ -392,7 +394,7 @@ export class ReadPage implements OnDestroy {
 
           if (canResume) {
             this.appComponent.audioState = 'PAUSE';
-            console.log('Resuming audio at', audioEl.currentTime, 's:', newAudioUrl);
+            this.logger.log('Resuming audio at', audioEl.currentTime, 's:', newAudioUrl);
           } else {
             this.appComponent.audioState = 'NOTSTARTED';
             this.appComponent.audioid = newAudioUrl;
@@ -411,7 +413,7 @@ export class ReadPage implements OnDestroy {
                 this.appComponent.audioDuration = this.convertHMS(
                   Math.floor(duration)
                 );
-                console.log(
+                this.logger.log(
                   'Audio duration loaded on app start:',
                   duration,
                   'formatted:',
@@ -421,7 +423,7 @@ export class ReadPage implements OnDestroy {
                 // Also load the timespan data for audio synchronization
                 this.loadAudioTimespan();
               } else {
-                console.log(
+                this.logger.log(
                   'Duration not available yet, will retry when audio starts'
                 );
               }
@@ -439,14 +441,14 @@ export class ReadPage implements OnDestroy {
 
           // Add audio ended event handler for reliable navigation
           this.audioEndedHandler = () => {
-            console.log('Audio ended event triggered - initiating navigation');
+            this.logger.log('Audio ended event triggered - initiating navigation');
             if (this.appComponent.isAudioPlaying === 1) {
               // Handle repeat logic first
               if (this.appComponent.repeat_state !== 0) {
                 const repeatLimit = Number(this.appComponent.repeat_state) || 0;
                 if (this.appComponent.repeat_played_count < repeatLimit) {
                   // Repeat the current chapter
-                  console.log(
+                  this.logger.log(
                     'Repeating chapter:',
                     this.appComponent.repeat_played_count + 1,
                     'of',
@@ -460,7 +462,7 @@ export class ReadPage implements OnDestroy {
                   return; // Don't navigate, just repeat
                 } else {
                   // Completed all repeats
-                  console.log('Repeat completed, stopping playback');
+                  this.logger.log('Repeat completed, stopping playback');
                   this.appComponent.repeat_state = 0;
                   this.appComponent.repeat_played_count = 0;
                   this.appComponent.timer_selected = 'Off';
@@ -509,14 +511,14 @@ export class ReadPage implements OnDestroy {
             this.audioEndedHandler
           );
 
-          console.log(
+          this.logger.log(
             'Audio URL prepared and metadata loading initiated:',
             this.appComponent.audioid
           );
         }
       }
     } catch (error) {
-      console.error('Database initialization error:', error);
+      this.logger.error('Database initialization error:', error);
       Toast.show({
         text: 'Error loading data. Please restart the app.',
         duration: 'long',
@@ -546,35 +548,13 @@ export class ReadPage implements OnDestroy {
       else this.appComponent.readaloud_selected = 'Voice Only';
     }
 
-    // Debug logging
-    console.log('=== SETTINGS DEBUG ===');
-    console.log('BSIRedLettersShow:', this.authservice.BSIRedLettersShow);
-    console.log('BSINumberShow:', this.authservice.BSINumberShow);
-    console.log('TextHighlightShow:', this.authservice.TextHighlightShow);
-    console.log('Default Bible ID:', this.authservice.defaultBibleId);
-    console.log(
-      'TextHighlightShow type:',
-      typeof this.authservice.TextHighlightShow
-    );
-    console.log(
-      'Comparison result (TextHighlightShow == "1"):',
-      this.authservice.TextHighlightShow == '1'
-    );
-    console.log(
-      'Comparison result (TextHighlightShow == 1):',
-      this.authservice.TextHighlightShow == 1
-    );
-
-    console.log('=== AUDIO BIBLES DEBUG ===');
-    console.log('Total Bibles: 6');
-    console.log('Audio-enabled Bible IDs:', this.authservice.audio_bibles);
-    console.log('Current Bible ID:', this.authservice.defaultBibleId);
-    console.log(
-      'Current Bible supports audio:',
-      this.authservice.audio_bibles.indexOf(this.authservice.defaultBibleId) !==
-        -1
-    );
-    console.log('========================');
+    this.logger.debug('Settings:', {
+      BSIRedLettersShow: this.authservice.BSIRedLettersShow,
+      BSINumberShow: this.authservice.BSINumberShow,
+      TextHighlightShow: this.authservice.TextHighlightShow,
+      defaultBibleId: this.authservice.defaultBibleId,
+      audioBibles: this.authservice.audio_bibles,
+    });
   }
 
   /** config table id → authservice field it is loaded into. */
@@ -641,18 +621,9 @@ export class ReadPage implements OnDestroy {
         this.authservice.userFirsletter = this.authservice.userName.charAt(0);
       }
 
-      console.log('Configuration loaded from database');
-      console.log(
-        'BSIRedLettersShow after load:',
-        this.authservice.BSIRedLettersShow
-      );
-      console.log('BSINumberShow after load:', this.authservice.BSINumberShow);
-      console.log(
-        'TextHighlightShow after load:',
-        this.authservice.TextHighlightShow
-      );
+      this.logger.debug('Configuration loaded from database');
     } catch (error) {
-      console.error('Error loading configuration from database:', error);
+      this.logger.error('Error loading configuration from database:', error);
     }
   }
 
@@ -682,7 +653,7 @@ export class ReadPage implements OnDestroy {
             this.appComponent.timeSpanChapter !==
               this.authservice.defaultChapterNumber
           ) {
-            console.warn(
+            this.logger.warn(
               'Timespan mismatch detected! TimeSpan is for Book',
               this.appComponent.timeSpanBook,
               'Chapter',
@@ -703,7 +674,7 @@ export class ReadPage implements OnDestroy {
             const currentAudioTime =
               this.appComponent.audio.nativeElement.currentTime;
 
-            console.log('Current audio time:', currentAudioTime, 'seconds');
+            this.logger.log('Current audio time:', currentAudioTime, 'seconds');
 
             // Find the current verse being played
             let currentVerseIndex = -1;
@@ -753,7 +724,7 @@ export class ReadPage implements OnDestroy {
               }
             }
           } else {
-            console.log(
+            this.logger.log(
               'TimeSpan data not available for highlighting - Chapter:',
               this.authservice.defaultChapterNumber
             );
@@ -773,7 +744,7 @@ export class ReadPage implements OnDestroy {
         // NEW: When paused, maintain the last highlighted verse
         this.isAutoScroll = false;
         // Don't clear highlights when paused - keep the last verse highlighted
-        console.log(
+        this.logger.log(
           'Audio paused - maintaining highlight on verse:',
           this.voiceOverReadingVerse
         );
@@ -831,9 +802,8 @@ export class ReadPage implements OnDestroy {
   // Update the loadAudioTimespan method to return a promise
   private async loadAudioTimespan(): Promise<void> {
     try {
-      console.log(`=== LOADING TIMESPAN ===`);
-      console.log(
-        `Bible: ${this.authservice.defaultBibleId}, Book: ${this.authservice.defaultBookNumber}, Chapter: ${this.authservice.defaultChapterNumber}`
+      this.logger.debug(
+        `Loading timespan - Bible: ${this.authservice.defaultBibleId}, Book: ${this.authservice.defaultBookNumber}, Chapter: ${this.authservice.defaultChapterNumber}`
       );
 
       const response = await fetch(this.buildVoiceoverUrl('json'));
@@ -845,29 +815,13 @@ export class ReadPage implements OnDestroy {
         this.appComponent.timeSpanChapter =
           this.authservice.defaultChapterNumber;
         this.appComponent.timeSpanBook = this.authservice.defaultBookNumber;
-        console.log(
-          '✓ Timespan loaded for Book',
-          this.authservice.defaultBookNumber,
-          'Chapter',
-          this.authservice.defaultChapterNumber,
-          '-',
-          this.appComponent.timeSpan.length,
+        this.logger.debug(
+          'Timespan loaded:',
+          this.appComponent.timeSpan?.length || 0,
           'segments'
         );
-
-        // Verify the timespan data is valid
-        if (
-          this.appComponent.timeSpan &&
-          this.appComponent.timeSpan.length > 0
-        ) {
-          console.log('First timespan entry:', this.appComponent.timeSpan[0]);
-          console.log(
-            'Last timespan entry:',
-            this.appComponent.timeSpan[this.appComponent.timeSpan.length - 1]
-          );
-        }
       } else {
-        console.log(
+        this.logger.debug(
           'No timespan data available for chapter',
           this.authservice.defaultChapterNumber
         );
@@ -876,7 +830,7 @@ export class ReadPage implements OnDestroy {
         this.appComponent.timeSpanBook = null;
       }
     } catch (error) {
-      console.log(
+      this.logger.error(
         'Error loading timespan data for chapter',
         this.authservice.defaultChapterNumber,
         ':',
@@ -908,7 +862,7 @@ export class ReadPage implements OnDestroy {
     this.authservice.currentPage = 'READ';
     this.authservice.verseList = [];
     this.lastScrollTop = 0;
-    console.log('View did enter');
+    this.logger.log('View did enter');
     await this.platform.ready();
     this.orientation = this.authservice.orientation;
 
@@ -919,7 +873,7 @@ export class ReadPage implements OnDestroy {
         .onChange()
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe(() => {
-          console.log('Orientation changed to ' + this.screenorientation.type);
+          this.logger.log('Orientation changed to ' + this.screenorientation.type);
           if (this.updateOrientation(true)) this.minimizeScreen();
         });
     }
@@ -927,7 +881,7 @@ export class ReadPage implements OnDestroy {
     try {
       await this.openDatabase();
     } catch (error) {
-      console.error('Database open error in loadData:', error);
+      this.logger.error('Database open error in loadData:', error);
       return;
     }
     this.showNextNav = 'showfull';
@@ -961,13 +915,13 @@ export class ReadPage implements OnDestroy {
         name: 'viviliam.db',
         location: 'default',
       });
-      console.log('DB opened');
+      this.logger.log('DB opened');
     }
     return this.database;
   }
 
   async getVers() {
-    console.log(
+    this.logger.log(
       'paragraph mode from getverse' + this.authservice.paragraphMode
     );
 
@@ -999,20 +953,20 @@ export class ReadPage implements OnDestroy {
     }
     versQry += ' order by booknumber, cnumber, vnumber';
 
-    console.log(versQry, params);
+    this.logger.log(versQry, params);
 
     try {
       const data = await this.database.executeSql(versQry, params);
 
       if (data.rows.length === 0) {
-        console.error('===== NO VERSE DATA FOUND =====');
-        console.error('Bible ID:', this.authservice.defaultBibleId);
-        console.error('Book Number:', this.authservice.defaultBookNumber);
-        console.error('Chapter Number:', this.authservice.defaultChapterNumber);
-        console.error('Verse Number:', this.authservice.defaultVersNumber);
-        console.error('Read Mode:', this.authservice.readMode);
-        console.error('Query executed:', versQry);
-        console.error('================================');
+        this.logger.error('===== NO VERSE DATA FOUND =====');
+        this.logger.error('Bible ID:', this.authservice.defaultBibleId);
+        this.logger.error('Book Number:', this.authservice.defaultBookNumber);
+        this.logger.error('Chapter Number:', this.authservice.defaultChapterNumber);
+        this.logger.error('Verse Number:', this.authservice.defaultVersNumber);
+        this.logger.error('Read Mode:', this.authservice.readMode);
+        this.logger.error('Query executed:', versQry);
+        this.logger.error('================================');
         // Don't call gotoNextVers recursively - it causes chain navigation
         // Just show an error and stop
         this.authservice.showAlert(
@@ -1188,7 +1142,7 @@ export class ReadPage implements OnDestroy {
         this.hideIfVerseMode = 'showVerseNav';
       }
 
-      console.log('Set vers in' + this.currentChapter);
+      this.logger.log('Set vers in' + this.currentChapter);
       // Only sync currentChapter if not navigating (to prevent race conditions)
       // During navigation, currentChapter is already correctly set by navigation functions
       if (!this.isNavigated) {
@@ -1214,7 +1168,7 @@ export class ReadPage implements OnDestroy {
       setTimeout(() => {
         this.isNavigated = false;
       }, 100);
-      console.log('Navigation completed');
+      this.logger.log('Navigation completed');
       this.authservice.lastread_bible = this.authservice.defaultBibleId;
       this.authservice.lastread_book = this.authservice.defaultBookNumber;
       this.authservice.lastread_chapter = this.authservice.defaultChapterNumber;
@@ -1230,40 +1184,23 @@ export class ReadPage implements OnDestroy {
           [18, this.authservice.lastread_versiontext],
         ]);
       } catch (e) {
-        console.error('Error saving last-read position:', JSON.stringify(e));
+        this.logger.error('Error saving last-read position:', JSON.stringify(e));
       }
 
       // Load timespan data immediately after verses are loaded
       if (this.is_audio_available === 1 && this.online) {
-        console.log('=== ABOUT TO LOAD TIMESPAN IN GETVERS ===');
-        console.log('defaultBibleId:', this.authservice.defaultBibleId);
-        console.log('defaultBookNumber:', this.authservice.defaultBookNumber);
-        console.log(
-          'defaultChapterNumber:',
-          this.authservice.defaultChapterNumber
-        );
-        console.log(
-          'defaultBibleVersionText:',
-          this.authservice.defaultBibleVersionText
-        );
         await this.loadAudioTimespan();
-        console.log(
-          'Timespan loaded for chapter',
-          this.authservice.defaultChapterNumber,
-          '- Length:',
-          this.appComponent.timeSpan?.length || 0
-        );
       }
 
       // Restore highlight preference after all processing
       if (currentHighlightSetting) {
         this.appComponent.readaloud_selected = currentHighlightSetting;
-        console.log('Highlight setting restored to:', currentHighlightSetting);
+        this.logger.log('Highlight setting restored to:', currentHighlightSetting);
       }
 
       // Handle audio restart if needed
       if (this.appComponent.isAudioPlaying === 1) {
-        console.log('Restarting audio for new chapter');
+        this.logger.log('Restarting audio for new chapter');
         this.appComponent.audioState = 'NOTSTARTED';
         this.appComponent.audio.nativeElement.currentTime = 0;
         this.appComponent.audioid = '';
@@ -1273,7 +1210,7 @@ export class ReadPage implements OnDestroy {
       // Call scrollTo after everything is loaded
       this.scrollTo();
     } catch (error) {
-      console.error('Error in getVers:', error);
+      this.logger.error('Error in getVers:', error);
     }
 
     this.authservice.dataLoaded = 1;
@@ -1397,7 +1334,7 @@ export class ReadPage implements OnDestroy {
           String(scrollTop),
         ])
         .catch((e) =>
-          console.error('Last read scroll update error:', JSON.stringify(e))
+          this.logger.error('Last read scroll update error:', JSON.stringify(e))
         );
     }, 400);
   }
@@ -1422,7 +1359,7 @@ export class ReadPage implements OnDestroy {
       this.suppressHeaderToggleUntil = Date.now() + 500;
       await this.content.scrollToPoint(0, target, 0);
     } catch (e) {
-      console.error('Restore scroll position error:', e);
+      this.logger.error('Restore scroll position error:', e);
     } finally {
       this.authservice.appstartesstae = '1';
       setTimeout(() => {
@@ -1434,7 +1371,7 @@ export class ReadPage implements OnDestroy {
   scrollTo() {
     this.isAutoScroll = true;
     this.suppressHeaderToggleUntil = Date.now() + 1500;
-    console.log('Scroll set ' + this.authservice.defaultVersNumber);
+    this.logger.log('Scroll set ' + this.authservice.defaultVersNumber);
     if (this.authservice.scrollmode === 'POSITION') {
       this.restoreScrollPosition();
     } else {
@@ -1468,7 +1405,7 @@ export class ReadPage implements OnDestroy {
         this.authservice.defaultChapterNumber = this.totalChapters;
         this.currentChapter = this.totalChapters;
       }
-      console.log(
+      this.logger.log(
         'Total chapters updated for book',
         this.authservice.defaultBookNumber,
         ':',
@@ -1476,7 +1413,7 @@ export class ReadPage implements OnDestroy {
         gotoLast ? '- navigating to last chapter' : ''
       );
     } catch (e) {
-      console.log('Error in setTotalChapters: ' + JSON.stringify(e));
+      this.logger.error('Error in setTotalChapters: ' + JSON.stringify(e));
     }
   }
   async setTotalBooks(): Promise<void> {
@@ -1493,40 +1430,27 @@ export class ReadPage implements OnDestroy {
         [this.authservice.defaultBibleId]
       );
       this.lastBookNumber = last.rows.item(0)?.lastbook ?? null;
-      console.log('Total books updated:', this.totalBooks, 'last book:', this.lastBookNumber);
+      this.logger.log('Total books updated:', this.totalBooks, 'last book:', this.lastBookNumber);
     } catch (e) {
-      console.log('Error in setTotalBooks: ' + JSON.stringify(e));
+      this.logger.error('Error in setTotalBooks: ' + JSON.stringify(e));
     }
   }
 
   async getNextBookNumber(): Promise<number | null> {
     try {
-      console.log(
-        'getNextBookNumber - Current bibleid:',
-        this.authservice.defaultBibleId,
-        'Current booknumber:',
-        this.authservice.defaultBookNumber
-      );
       const data = await this.database.executeSql(
         'SELECT MIN(booknumber) as nextbook FROM vers WHERE bibleid = ? AND booknumber > ?',
         [this.authservice.defaultBibleId, this.authservice.defaultBookNumber]
       );
-      console.log('getNextBookNumber - Query result rows:', data.rows.length);
-      if (data.rows.length > 0) {
-        console.log(
-          'getNextBookNumber - Row 0 nextbook value:',
-          data.rows.item(0).nextbook
-        );
-        if (data.rows.item(0).nextbook) {
-          const nextBook = data.rows.item(0).nextbook;
-          console.log('✓ Next book number found:', nextBook);
-          return nextBook;
-        }
+      if (data.rows.length > 0 && data.rows.item(0).nextbook) {
+        const nextBook = data.rows.item(0).nextbook;
+        this.logger.debug('Next book number:', nextBook);
+        return nextBook;
       }
-      console.log('✗ No next book found - end of bible');
+      this.logger.debug('No next book found - end of bible');
       return null;
     } catch (e) {
-      console.error('✗ Error in getNextBookNumber:', JSON.stringify(e));
+      this.logger.error('✗ Error in getNextBookNumber:', JSON.stringify(e));
       return null;
     }
   }
@@ -1539,13 +1463,13 @@ export class ReadPage implements OnDestroy {
       );
       if (data.rows.length > 0 && data.rows.item(0).prevbook) {
         const prevBook = data.rows.item(0).prevbook;
-        console.log('Previous book number:', prevBook);
+        this.logger.log('Previous book number:', prevBook);
         return prevBook;
       }
-      console.log('No previous book found - beginning of bible');
+      this.logger.log('No previous book found - beginning of bible');
       return null;
     } catch (e) {
-      console.log('Error in getPreviousBookNumber: ' + JSON.stringify(e));
+      this.logger.error('Error in getPreviousBookNumber: ' + JSON.stringify(e));
       return null;
     }
   }
@@ -1591,7 +1515,7 @@ export class ReadPage implements OnDestroy {
     // so we work from the actual current position
     this.currentChapter = this.authservice.defaultChapterNumber;
     this.currentBook = this.authservice.defaultBookNumber;
-    console.log(
+    this.logger.log(
       'Navigation start - Bible:',
       this.authservice.defaultBibleId,
       this.authservice.defaultBibleVersionText,
@@ -1647,7 +1571,7 @@ export class ReadPage implements OnDestroy {
     this.appComponent.timeSpanChapter = null;
 
     const newAudioUrl = this.buildVoiceoverUrl();
-    console.log('Navigating to', book, this.authservice.defaultChapterNumber, newAudioUrl);
+    this.logger.log('Navigating to', book, this.authservice.defaultChapterNumber, newAudioUrl);
     this.appComponent.audioid = newAudioUrl;
     this.appComponent.audio.nativeElement.src = newAudioUrl;
     this.appComponent.audio.nativeElement.load();
@@ -1778,17 +1702,20 @@ export class ReadPage implements OnDestroy {
     else this.appComponent.read_popovermenu = 'read-popovermenu-hide';
     this.appComponent.hideAudioPanel();
   }
-  showNotes(vid, vnumber) {
-    this.database
-      .executeSql('select * from vers where vid = ?', [Number(vid)])
-      .then((data) => {
-        if (data.rows.length > 0) {
-          this.selected_verse_notes_id = vid;
-          this.selected_verse_notes = data.rows.item(0).notes;
-          this.show_notes_pop = true;
-        }
-      })
-      .catch((e) => console.error('Error loading notes:', JSON.stringify(e)));
+  async showNotes(vid, vnumber) {
+    try {
+      const data = await this.database.executeSql(
+        'select * from vers where vid = ?',
+        [Number(vid)]
+      );
+      if (data.rows.length > 0) {
+        this.selected_verse_notes_id = vid;
+        this.selected_verse_notes = data.rows.item(0).notes;
+        this.show_notes_pop = true;
+      }
+    } catch (e) {
+      this.logger.error('Error loading notes:', JSON.stringify(e));
+    }
   }
   hideNotesPop() {
     this.show_notes_pop = false;
@@ -1801,7 +1728,7 @@ export class ReadPage implements OnDestroy {
     this.show_notes_pop = false;
   }
   pauseReadAloud() {
-    console.log('Pausing audio playback');
+    this.logger.log('Pausing audio playback');
 
     if (this.appComponent.audio && this.appComponent.audio.nativeElement) {
       this.appComponent.audio.nativeElement.pause();
@@ -1830,9 +1757,9 @@ export class ReadPage implements OnDestroy {
         try {
           // Simple audio initialization without complex event listeners
           this.appComponent.StartAudio(1);
-          console.log('Audio initialization started');
+          this.logger.log('Audio initialization started');
         } catch (err) {
-          console.error('Error starting audio:', err);
+          this.logger.error('Error starting audio:', err);
           Toast.show({
             text: 'Error loading audio. Please try again.',
             duration: 'short',
@@ -1883,14 +1810,14 @@ export class ReadPage implements OnDestroy {
     // Release wake lock when leaving the page
     this.appComponent.wakeLockService
       .allowSleepAgain()
-      .catch((err) => console.log('Error releasing wake lock:', err));
+      .catch((err) => this.logger.error('Error releasing wake lock:', err));
   }
 
   saveCurrentState() {
     // Save the current reading position to DatabaseService
     if (this.database) {
       // config id -> value to save
-      console.log('Saving reading state before app close/pause');
+      this.logger.log('Saving reading state before app close/pause');
 
       // One transaction: all six values are saved together or not at all.
       this.writeConfigValues([
@@ -1901,9 +1828,9 @@ export class ReadPage implements OnDestroy {
         [19, this.authservice.lastread_versescroll],
         [20, this.authservice.defaultVersNumber],
       ])
-        .then(() => console.log('Reading state successfully saved'))
+        .then(() => this.logger.log('Reading state successfully saved'))
         .catch((e) =>
-          console.error('Error saving reading state:', JSON.stringify(e))
+          this.logger.error('Error saving reading state:', JSON.stringify(e))
         );
     }
   }

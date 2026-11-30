@@ -4,7 +4,7 @@
 
 How to use: change `- [ ]` to `- [x]` when a task is done. Work through the phases in order. Each candidate was checked against `read.page.html` and the rest of the codebase.
 
-**Progress:** 61 / 68 done
+**Progress:** 63 / 68 done
 
 ---
 
@@ -112,7 +112,7 @@ How to use: change `- [ ]` to `- [x]` when a task is done. Work through the phas
 - [ ] Replace the 1-second polling interval with the audio element's `timeupdate` event.
 - [ ] Replace `any` with real types and unions.
 - [x] Use `const`/`let` instead of `var`, and `===` instead of `==`. All `var` → `let`. 51 comparisons made strict where both sides are provably the same type (non-numeric string literals, lengths/indexOf, flags only ever assigned `0`/`1`). Deliberately left loose because values arrive in mixed types from SQLite/defaults: `paragraphMode`, `versenumberShow`, `TextHighlightShow`, `BSI*Show`, `fullscreenMode`, `defaultBibleId`/`bibleId`, `vnumber`, book/chapter numbers, and `== ''` checks (`userId`, `lastread_bible`). Revisit with the "real types" item.
-- [ ] Remove the unneeded `new Promise` wrappers around code that's already async.
-- [ ] Put the large `console.log` debug blocks behind a debug flag.
+- [x] Remove the unneeded `new Promise` wrappers around code that's already async. Already gone after the Phase 1–3 refactors; the only `new Promise` left wraps `requestAnimationFrame` in `restoreScrollPosition` and is needed. Also converted `showNotes` from a `.then` chain to `async`/`await`. The remaining `.then` calls are deliberate fire-and-forget from sync contexts (constructor `platform.ready()`, `saveCurrentState` called from the pause handler).
+- [x] Put the large `console.log` debug blocks behind a debug flag. Reused the existing `LoggerService` (env-gated) instead of a new flag: every `console.*` now goes through `this.logger`. Error logs that used `log` (wake lock, setTotalChapters/Books, getPreviousBookNumber, timespan load) now use `logger.error`. The SETTINGS/AUDIO debug dump (with its wrong "Total Bibles: 6"), the config-loaded, timespan and getNextBookNumber blocks were collapsed into single `logger.debug` calls, which never print in production.
 
 > Keep `ChangeDetectionStrategy.Eager` until the audio and network callbacks all update signals. Only then think about OnPush.
