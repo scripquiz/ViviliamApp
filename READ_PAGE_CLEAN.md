@@ -4,7 +4,7 @@
 
 How to use: change `- [ ]` to `- [x]` when a task is done. Work through the phases in order. Each candidate was checked against `read.page.html` and the rest of the codebase.
 
-**Progress:** 60 / 68 done
+**Progress:** 61 / 68 done
 
 ---
 
@@ -111,7 +111,7 @@ How to use: change `- [ ]` to `- [x]` when a task is done. Work through the phas
 - [x] Open the DB once, not in both `ionViewDidEnter` and `loadData`. Both now call a cached `openDatabase()`; `loadData` also drops its redundant `platform.ready().then` nesting (it awaits instead) and logs and stops if the open fails.
 - [ ] Replace the 1-second polling interval with the audio element's `timeupdate` event.
 - [ ] Replace `any` with real types and unions.
-- [ ] Use `const`/`let` instead of `var`, and `===` instead of `==`.
+- [x] Use `const`/`let` instead of `var`, and `===` instead of `==`. All `var` → `let`. 51 comparisons made strict where both sides are provably the same type (non-numeric string literals, lengths/indexOf, flags only ever assigned `0`/`1`). Deliberately left loose because values arrive in mixed types from SQLite/defaults: `paragraphMode`, `versenumberShow`, `TextHighlightShow`, `BSI*Show`, `fullscreenMode`, `defaultBibleId`/`bibleId`, `vnumber`, book/chapter numbers, and `== ''` checks (`userId`, `lastread_bible`). Revisit with the "real types" item.
 - [ ] Remove the unneeded `new Promise` wrappers around code that's already async.
 - [ ] Put the large `console.log` debug blocks behind a debug flag.
 

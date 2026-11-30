@@ -149,7 +149,7 @@ export class ReadPage implements OnDestroy {
         console.log('network was disconnected :-(');
         this.appComponent.networkState = 0;
         this.online = false;
-        if (this.appComponent.isAudioPlaying == 1) {
+        if (this.appComponent.isAudioPlaying === 1) {
           // Updated to use Capacitor Toast
           Toast.show({
             text: 'Network disconnected!, Audio may be interrupted',
@@ -202,8 +202,8 @@ export class ReadPage implements OnDestroy {
   private updateOrientation(anyLandscape = false): boolean {
     const type = this.screenorientation.type ?? '';
     const isLandscape = anyLandscape
-      ? type.toUpperCase().indexOf('LANDSCAPE') != -1
-      : type == 'landscape-primary';
+      ? type.toUpperCase().indexOf('LANDSCAPE') !== -1
+      : type === 'landscape-primary';
     this.orientation = isLandscape ? 'landscape' : 'portrait';
     this.authservice.orientation = this.orientation;
     if (!isLandscape) this.maximize_screen = 0;
@@ -257,7 +257,7 @@ export class ReadPage implements OnDestroy {
     this.menuCtrl.enable(false);
     // 'NEW' (chapter change) means "start at the top" only once; after that
     // the page should come back to wherever the user scrolled to.
-    if (this.authservice.scrollmode == 'NEW') {
+    if (this.authservice.scrollmode === 'NEW') {
       this.authservice.scrollmode = 'POSITION';
       this.authservice.lastread_versescroll = '0';
     }
@@ -343,7 +343,7 @@ export class ReadPage implements OnDestroy {
     this.pageloaded = 'no';
     this.textSizeCSS = 'zoom' + this.authservice.textSize;
     this.authservice.currentPage = 'READ';
-    if (this.authservice.readMode == 'CHAPTER') {
+    if (this.authservice.readMode === 'CHAPTER') {
       this.showBottomNav = 'opacityshowe';
     }
 
@@ -361,7 +361,7 @@ export class ReadPage implements OnDestroy {
       console.log('Vers data: ');
 
       // Enhanced audio initialization with metadata preloading
-      if (this.is_audio_available == 1 && this.online) {
+      if (this.is_audio_available === 1 && this.online) {
         try {
           await this.appComponent.wakeLockService.keepAwake();
           console.log('Wake lock acquired successfully');
@@ -440,9 +440,9 @@ export class ReadPage implements OnDestroy {
           // Add audio ended event handler for reliable navigation
           this.audioEndedHandler = () => {
             console.log('Audio ended event triggered - initiating navigation');
-            if (this.appComponent.isAudioPlaying == 1) {
+            if (this.appComponent.isAudioPlaying === 1) {
               // Handle repeat logic first
-              if (this.appComponent.repeat_state != 0) {
+              if (this.appComponent.repeat_state !== 0) {
                 const repeatLimit = Number(this.appComponent.repeat_state) || 0;
                 if (this.appComponent.repeat_played_count < repeatLimit) {
                   // Repeat the current chapter
@@ -482,7 +482,7 @@ export class ReadPage implements OnDestroy {
                 this.appComponent.chapterPlayed + 1;
 
               if (
-                this.appComponent.timer_selected != 'Off' &&
+                this.appComponent.timer_selected !== 'Off' &&
                 Number(this.appComponent.timer_selected_option) > 0 &&
                 Number(this.appComponent.timer_counter_check) > 0 &&
                 this.appComponent.chapterPlayed >=
@@ -524,7 +524,7 @@ export class ReadPage implements OnDestroy {
       });
     }
 
-    if (this.authservice.dataLoaded == 0) {
+    if (this.authservice.dataLoaded === 0) {
       this.selectedBook = '.';
       this.selectedVersion = '...';
       this.loadData();
@@ -665,9 +665,9 @@ export class ReadPage implements OnDestroy {
 
     this.progressInterval = setInterval(() => {
       this.isAutoScroll = false;
-      if (this.appComponent.audioState == 'PLAYING') {
+      if (this.appComponent.audioState === 'PLAYING') {
         this.selectedBook = this.authservice.selectedBook;
-        if (this.appComponent.readaloud_selected == 'Highlight') {
+        if (this.appComponent.readaloud_selected === 'Highlight') {
           this.isAutoScroll = true;
           this.voiceOverState = 1;
           this.voiceOverLength = this.appComponent.audioMaxLength;
@@ -707,7 +707,7 @@ export class ReadPage implements OnDestroy {
 
             // Find the current verse being played
             let currentVerseIndex = -1;
-            for (var i = 0; i < currentTimeSpan.length; i++) {
+            for (let i = 0; i < currentTimeSpan.length; i++) {
               if (
                 currentAudioTime >= currentTimeSpan[i].start &&
                 currentAudioTime < currentTimeSpan[i].end
@@ -718,7 +718,7 @@ export class ReadPage implements OnDestroy {
             }
 
             // Clear all highlights first
-            for (var j = 0; j < this.authservice.verseList.length; j++) {
+            for (let j = 0; j < this.authservice.verseList.length; j++) {
               this.authservice.verseList[j].voiceover = 0;
             }
 
@@ -767,8 +767,8 @@ export class ReadPage implements OnDestroy {
         // The native 'ended' event listener properly handles audio completion
         // (See ionViewDidEnter where audioEndedHandler is set up)
       } else if (
-        this.appComponent.audioState == 'PAUSED' ||
-        this.appComponent.audioState == 'PAUSE'
+        this.appComponent.audioState === 'PAUSED' ||
+        this.appComponent.audioState === 'PAUSE'
       ) {
         // NEW: When paused, maintain the last highlighted verse
         this.isAutoScroll = false;
@@ -780,9 +780,9 @@ export class ReadPage implements OnDestroy {
       } else {
         // Only clear highlights when audio is completely stopped (NOTSTARTED)
         this.isAutoScroll = false;
-        if (this.appComponent.audioState == 'NOTSTARTED') {
+        if (this.appComponent.audioState === 'NOTSTARTED') {
           // Clear highlights only when audio is not started
-          for (var j = 0; j < this.authservice.verseList.length; j++) {
+          for (let j = 0; j < this.authservice.verseList.length; j++) {
             this.authservice.verseList[j].voiceover = 0;
           }
         }
@@ -790,9 +790,9 @@ export class ReadPage implements OnDestroy {
 
       // Handle navigation
       // Check if navigation flags are set AND not already navigating
-      if (this.appComponent.navigateToNextVers == 1) {
+      if (this.appComponent.navigateToNextVers === 1) {
         // Only proceed if not already in progress
-        if (this.appComponent.navInprogress == 0) {
+        if (this.appComponent.navInprogress === 0) {
           this.appComponent.audio.nativeElement.currentTime = 0;
           this.appComponent.audioid = '';
           this.appComponent.audio.nativeElement.load();
@@ -808,9 +808,9 @@ export class ReadPage implements OnDestroy {
         }
       }
 
-      if (this.appComponent.navigateToPreviousVers == 1) {
+      if (this.appComponent.navigateToPreviousVers === 1) {
         // Only proceed if not already in progress
-        if (this.appComponent.navInprogress == 0) {
+        if (this.appComponent.navInprogress === 0) {
           this.appComponent.audio.nativeElement.currentTime = 0;
           this.appComponent.audioid = '';
           this.appComponent.audio.nativeElement.load();
@@ -932,7 +932,7 @@ export class ReadPage implements OnDestroy {
     }
     this.showNextNav = 'showfull';
     this.showPrevNav = 'showopacity';
-    if (this.authservice.appstartesstae == '0') {
+    if (this.authservice.appstartesstae === '0') {
       if (this.authservice.lastread_bible != '') {
         this.authservice.defaultBibleId = this.authservice.lastread_bible;
         this.authservice.defaultChapterNumber = this.authservice.lastread_chapter;
@@ -982,7 +982,7 @@ export class ReadPage implements OnDestroy {
     const booksTable =
       this.authservice.defaultBibleId == '5' ? 'books_etb' : 'books';
     const isChapterMode =
-      this.authservice.readMode.toUpperCase() == 'CHAPTER';
+      this.authservice.readMode.toUpperCase() === 'CHAPTER';
 
     let versQry =
       "SELECT a.*, ifnull(notes,'') notestext, c.language selectedlanguage, case c.language when 'Tamil' then fullname_tamil else fullname_english end bookname, case c.language when 'Tamil' then fullname_tamil else fullname_english end fullbookname FROM vers a, " +
@@ -1004,7 +1004,7 @@ export class ReadPage implements OnDestroy {
     try {
       const data = await this.database.executeSql(versQry, params);
 
-      if (data.rows.length == 0) {
+      if (data.rows.length === 0) {
         console.error('===== NO VERSE DATA FOUND =====');
         console.error('Bible ID:', this.authservice.defaultBibleId);
         console.error('Book Number:', this.authservice.defaultBookNumber);
@@ -1038,13 +1038,13 @@ export class ReadPage implements OnDestroy {
       this.authservice.defaultBibleId = data.rows.item(0).bibleid;
       this.authservice.defaultBibleLanguage =
         data.rows.item(0).selectedlanguage;
-      var verseParagraph = '';
+      let verseParagraph = '';
 
       // Process verses...
-      for (var i = 0; i < data.rows.length; i++) {
+      for (let i = 0; i < data.rows.length; i++) {
         this.versData = '';
 
-        if (this.authservice.defaultBibleLanguage == 'Tamil') {
+        if (this.authservice.defaultBibleLanguage === 'Tamil') {
           this.titlefont = 'font14';
           this.font = 'font16';
           this.booktitlefont = 'font11';
@@ -1056,8 +1056,8 @@ export class ReadPage implements OnDestroy {
           this.authservice.globalfont = this.authservice.fontFamilyEnglish;
         }
 
-        var versetext = data.rows.item(i).vers;
-        var vnumber = data.rows.item(i).vnumber;
+        let versetext = data.rows.item(i).vers;
+        let vnumber = data.rows.item(i).vnumber;
 
         versetext = this.formatVerseText(versetext);
 
@@ -1164,7 +1164,7 @@ export class ReadPage implements OnDestroy {
                 versetext +
                 '&nbsp;&nbsp;</span>';
           }
-          if (i == data.rows.length - 1)
+          if (i === data.rows.length - 1)
             this.authservice.verseList.push({
               index: i,
               vid: data.rows.item(i).vid,
@@ -1182,7 +1182,7 @@ export class ReadPage implements OnDestroy {
       }
 
       this.readMode = this.authservice.readMode;
-      if (this.authservice.readMode.toUpperCase() == 'CHAPTER') {
+      if (this.authservice.readMode.toUpperCase() === 'CHAPTER') {
         this.hideIfVerseMode = 'hideVerseNav';
       } else {
         this.hideIfVerseMode = 'showVerseNav';
@@ -1234,7 +1234,7 @@ export class ReadPage implements OnDestroy {
       }
 
       // Load timespan data immediately after verses are loaded
-      if (this.is_audio_available == 1 && this.online) {
+      if (this.is_audio_available === 1 && this.online) {
         console.log('=== ABOUT TO LOAD TIMESPAN IN GETVERS ===');
         console.log('defaultBibleId:', this.authservice.defaultBibleId);
         console.log('defaultBookNumber:', this.authservice.defaultBookNumber);
@@ -1262,7 +1262,7 @@ export class ReadPage implements OnDestroy {
       }
 
       // Handle audio restart if needed
-      if (this.appComponent.isAudioPlaying == 1) {
+      if (this.appComponent.isAudioPlaying === 1) {
         console.log('Restarting audio for new chapter');
         this.appComponent.audioState = 'NOTSTARTED';
         this.appComponent.audio.nativeElement.currentTime = 0;
@@ -1309,8 +1309,8 @@ export class ReadPage implements OnDestroy {
   }
   loadPrevVerse() {
     if (
-      this.showBottomNav != 'opacityhide' &&
-      this.appComponent.audio_panel != 'audio-panel-show'
+      this.showBottomNav !== 'opacityhide' &&
+      this.appComponent.audio_panel !== 'audio-panel-show'
     ) {
       if (this.authservice.defaultVersNumber > 1) {
         this.authservice.defaultVersNumber--;
@@ -1324,8 +1324,8 @@ export class ReadPage implements OnDestroy {
   }
   loadNextVerse() {
     if (
-      this.showBottomNav != 'opacityhide' &&
-      this.appComponent.audio_panel != 'audio-panel-show'
+      this.showBottomNav !== 'opacityhide' &&
+      this.appComponent.audio_panel !== 'audio-panel-show'
     ) {
       this.authservice.defaultVersNumber++;
       this.getVers();
@@ -1341,7 +1341,7 @@ export class ReadPage implements OnDestroy {
   public selectItem(index, isSelected) {
     if (
       this.authservice.verseList[index].vnumber > 0 &&
-      this.authservice.verseList[index].vnumber.toString().indexOf('.') == -1
+      this.authservice.verseList[index].vnumber.toString().indexOf('.') === -1
     ) {
       if (this.authservice.paragraphMode == 0) {
         this.authservice.verseList[index].isSelected = !isSelected;
@@ -1371,7 +1371,7 @@ export class ReadPage implements OnDestroy {
           this.showBottomNav = 'opacityshow';
           this.appComponent.drawer = 'drawerhide';
         }
-        if (selectedVerses.length == 1) {
+        if (selectedVerses.length === 1) {
           this.appComponent.drawermenu_options_enabledstate =
             'enabled-drawermenu';
         } else {
@@ -1435,7 +1435,7 @@ export class ReadPage implements OnDestroy {
     this.isAutoScroll = true;
     this.suppressHeaderToggleUntil = Date.now() + 1500;
     console.log('Scroll set ' + this.authservice.defaultVersNumber);
-    if (this.authservice.scrollmode == 'POSITION') {
+    if (this.authservice.scrollmode === 'POSITION') {
       this.restoreScrollPosition();
     } else {
       setTimeout(() => {
@@ -1567,9 +1567,9 @@ export class ReadPage implements OnDestroy {
    */
   private beginNavigation(): { highlight: any } | null {
     const allowed =
-      (this.showBottomNav != 'opacityhide' &&
-        this.appComponent.audio_panel != 'audio-panel-show') ||
-      this.appComponent.audio_panel == 'audio-panel-show';
+      (this.showBottomNav !== 'opacityhide' &&
+        this.appComponent.audio_panel !== 'audio-panel-show') ||
+      this.appComponent.audio_panel === 'audio-panel-show';
     if (!allowed) return null;
 
     this.show_notes_pop = false;
@@ -1585,7 +1585,7 @@ export class ReadPage implements OnDestroy {
       this.progressInterval = null;
     }
 
-    if (this.appComponent.isAudioPlaying == 0) this.appComponent.stopAudio();
+    if (this.appComponent.isAudioPlaying === 0) this.appComponent.stopAudio();
 
     // Sync currentChapter and currentBook with authservice values first,
     // so we work from the actual current position
@@ -1638,7 +1638,7 @@ export class ReadPage implements OnDestroy {
     this.appComponent.hidedrawermenu();
 
     // Stop audio and update source BEFORE loading verses
-    const wasPlaying = this.appComponent.isAudioPlaying == 1;
+    const wasPlaying = this.appComponent.isAudioPlaying === 1;
     if (wasPlaying) this.appComponent.audio.nativeElement.pause();
 
     // Clear old timespan data immediately to prevent wrong verse highlighting
@@ -1746,8 +1746,8 @@ export class ReadPage implements OnDestroy {
 
     this.pageloaded = 'yes';
 
-    if (this.maximize_screen == 0) {
-      if (this.voiceOverState == 0)
+    if (this.maximize_screen === 0) {
+      if (this.voiceOverState === 0)
         this.showBottomNav =
           this.lastScrollTop > event.detail.scrollTop
             ? 'opacityshow'
@@ -1757,7 +1757,7 @@ export class ReadPage implements OnDestroy {
 
     // Enhanced fix for header white space issue
     if (
-      this.maximize_screen == 0 &&
+      this.maximize_screen === 0 &&
       this.authservice.fullscreenMode == 1 &&
       !this.isAutoScroll
     ) {
@@ -1765,7 +1765,7 @@ export class ReadPage implements OnDestroy {
       const visible = this.lastScrollTop >= event.detail.scrollTop;
       this.setChromeVisible(visible, { transition: 'top 0.3s ease-out' });
       this.showBottomNav = visible ? 'opacityshow' : 'opacityhide';
-    } else if (this.maximize_screen == 0) {
+    } else if (this.maximize_screen === 0) {
       this.setChromeVisible(true);
       this.showBottomNav = 'opacityshow';
     }
@@ -1773,7 +1773,7 @@ export class ReadPage implements OnDestroy {
     this.lastScrollTop = event.detail.scrollTop;
   }
   showhidePopoverMenu() {
-    if (this.appComponent.read_popovermenu == 'read-popovermenu-hide')
+    if (this.appComponent.read_popovermenu === 'read-popovermenu-hide')
       this.appComponent.read_popovermenu = 'read-popovermenu-show';
     else this.appComponent.read_popovermenu = 'read-popovermenu-hide';
     this.appComponent.hideAudioPanel();
