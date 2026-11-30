@@ -110,7 +110,6 @@
       </div>
     </div>
     <div class="audio-slider" style="z-index: 1">
-      <!-- <ion-range min="0" style="padding:0px!important; left:10px; width:calc(100% - 15px); --bar-height:3px; --bar-background-active:#00CC00;--knob-background:#66cc66;--knob-size:24px"  max="{{audioMaxLength}}"   snaps="false" ticks="false" step=0.1 value="{{audioCurrentTimeSeconds}}" (touchend)="onChangeAudioPosition($event)" > -->
       <ion-range
         min="0"
         class="home-audio-slider"
@@ -138,7 +137,6 @@
         ></ion-icon>
       </div>
       <div class="top-controls-icon-player">
-        <!-- <img (click)="skipBackward(15)" src="../assets/images/backward15-dotted.png" class="audio-left-nav">-->
       </div>
       <div
         class="top-controls-icon-player"
@@ -170,7 +168,6 @@
         ></ion-icon>
       </div>
       <div class="top-controls-icon-player">
-        <!-- <img (click)="skipForward(15)" src="../assets/images/forward15-dotted.png" class="audio-left-nav">-->
       </div>
       <div class="top-controls-icon-player" (click)="doNavigateNext()">
         <ion-icon
@@ -297,16 +294,6 @@
   <div class="{{ drawer_read }}">
     <div style="color: #000; text-align: center">
       <div>
-        <!-- <div>
-        <div class="colL linespace">Paragraph Mode</div>
-        <div class="colR" style="text-align: right!important;color:#000">
-
-          <ion-select  interface="action-sheet"  [(ngModel)]="authservice.paragraphMode" style="margin-top:10px;background-color: #fff"  class="select" (ionChange)="setSelectedParagraphMode($event)">
-            <ion-select-option value="1">On</ion-select-option>
-            <ion-select-option value="0">Off</ion-select-option>
-          </ion-select>
-        </div>
-      </div> -->
 
         <ion-item
           style="
@@ -335,26 +322,6 @@
             <ion-select-option value="linespacing_3">2x</ion-select-option>
           </ion-select>
         </ion-item>
-        <!-- <div>
-      <div class="colL linespace">Line Spacing</div>
-      <div class="colR" style="text-align: right!important;color:#000; padding-right: 10px;">
-        <ion-select  interface="action-sheet" placeholder="{{authservice.lineSpacing == 'linespacing_1'?'1x':authservice.lineSpacing == 'linespacing_2'?'1.5x':'2x'}}"   [(ngModel)]="authservice.lineSpacing" style="background-color: #fff; position:relative;top:5px"  class="select" (ionChange)="setSelectedLinespacing($event)">
-          <ion-select-option value="linespacing_1">1x</ion-select-option>
-          <ion-select-option value="linespacing_2">1.5x</ion-select-option>
-          <ion-select-option value="linespacing_3">2x</ion-select-option>
-        </ion-select>
-      </div>
-    </div> -->
-        <!-- <div>
-    <div class="colL linespace">Verse Spacing</div>
-    <div class="colR" style="text-align: right!important;color:#000; padding-right: 10px;">
-      <ion-select   interface="action-sheet"  [(ngModel)]="authservice.verseSpacing" style="margin-top:10px;background-color: #fff"  class="select" (ionChange)="setSelectedVerseSpacing($event)">
-        <ion-select-option value="versespacing_1">1x</ion-select-option>
-        <ion-select-option value="versespacing_2">1.5x</ion-select-option>
-        <ion-select-option value="versespacing_3">2x</ion-select-option>
-      </ion-select>
-    </div>
-  </div> -->
 
         <ion-item
           style="
@@ -385,17 +352,6 @@
           </ion-select>
         </ion-item>
 
-        <!-- <div>
-  <div class="colL linespace" style="position: relative;top:-5px;">Verse Spacing</div>
-  <div class="colR" style="text-align: right!important;color:#000; padding-right: 10px;">
-    <ion-select   interface="action-sheet" placeholder="{{authservice.verseSpacing == 'versespacing_1'?'1x':authservice.verseSpacing == 'versespacing_2'?'1.5x':'2x'}}"  [disabled]="(authservice.paragraphMode==1)?true:false"  [(ngModel)]="authservice.verseSpacing" style="position:relative;top:5px ;background-color: #fff"  class="select" (ionChange)="setSelectedVerseSpacing($event)">
-      <ion-select-option value="versespacing_1">1x</ion-select-option>
-      <ion-select-option value="versespacing_2">1.5x</ion-select-option>
-      <ion-select-option value="versespacing_3">2x</ion-select-option>
-    </ion-select>
-  </div>
-</div> -->
-
         <ion-item
           style="
             display: inline-block;
@@ -424,16 +380,6 @@
           </ion-select>
         </ion-item>
 
-        <!-- <div>
-<div class="colL linespace" style="position: relative;top:-10px;" >Verse Number Size</div>
-<div class="colR" style="text-align: right!important;color:#000; padding-right: 10px;">
-  <ion-select  interface="action-sheet" placeholder="{{authservice.verseNumberSize == 'versenosmall'?'Small':authservice.verseNumberSize == 'versenomedium'?'Medium':'Large'}}"   [(ngModel)]="authservice.verseNumberSize" style="background-color: #fff"  class="select" (ionChange)="setSelectedVerseSize($event)">
-    <ion-select-option value="versenosmall">Small</ion-select-option>
-    <ion-select-option value="versenomedium">Medium</ion-select-option>
-    <ion-select-option value="versenolarge">Large</ion-select-option>
-  </ion-select>
-</div>
-</div> -->
       </div>
     </div>
 
@@ -458,16 +404,10 @@
         </ion-select>
         }
       </ion-item>
-      <!-- <ion-select  placeholder="{{readSelectedFont}}" *ngIf="selectedFontRefreshed" interface="action-sheet"  [(ngModel)]="readSelectedFont" style="margin-top:10px;background-color: #fff"  class="select" (ionChange)="setSelectedFont($event)">
-    <ion-select-option value="1">Tamil</ion-select-option>
-    <ion-select-option value="2">English</ion-select-option>
-  </ion-select> -->
     </div>
     <div class="tab-content" style="margin-top: 5px; padding: 0px !important">
       <div style="color: #000; padding-right: 20px !important">
         <ion-item>
-          <!-- <ion-range min=1 color="dark"  pin="true" snaps="true" max=6 step=1 value={{textSize}} ticks="true" style="padding:0px; padding-bottom: 25px;"  color="secondary">
-    </ion-range> -->
           <ion-range
             class="font-size-slider"
             min="1"
@@ -480,8 +420,6 @@
             value="{{ textSize }}"
             (ionChange)="onChangeSize($event)"
           >
-            <!-- <ion-label slot="start">-200</ion-label>
-      <ion-label slot="end">200</ion-label> -->
           </ion-range>
         </ion-item>
       </div>
@@ -492,7 +430,6 @@
     class="{{ drawer }}"
     [style.height]="authservice.currentPage === 'COMPARE' ? '140px' : ''"
   >
-    <!-- <div class="drawershow"> -->
     <div class="drawermenu-options">
       <div
         class="drawermenu {{ drawermenu_options_enabledstate }}"
@@ -668,7 +605,6 @@
           class="search-settings-content"
           style="padding: 10px; width: 100%; background-color: #ffffff"
         >
-          <!-- <ion-select interface="action-sheet" placeholder="Select Bible"   [(ngModel)]="selectedBibleId" (ionChange)="setLanguage($event)"  style="background-color: #fff;padding-right:10px;"  class="select" > -->
           @if (bibleRefreshed) {
           <ion-select
             placeholder="{{ getBibleText(selectedBibleId) }}"
@@ -760,25 +696,6 @@
             </ion-select>
             }
 
-            <!--
-                  <ion-select style="color:#fff" label="from id" (ionChange)="setFromBookId($event)" [(ngModel)]="fromid" placeholder="Favorite Fruit">
-                    <ion-select-option value="1">1</ion-select-option>
-                    <ion-select-option value="2">2</ion-select-option>
-                    <ion-select-option value="3">3</ion-select-option>
-                    <ion-select-option value="4">4</ion-select-option>
-                    <ion-select-option value="5">5</ion-select-option>
-                    <ion-select-option value="6">6</ion-select-option>
-                  </ion-select>
-
-
-                  <ion-select style="color:#fff" label="to id"  [(ngModel)]="toid" placeholder="{{toid}}">
-                    <ion-select-option value="1">1</ion-select-option>
-                    <ion-select-option value="2">2</ion-select-option>
-                    <ion-select-option value="3">3</ion-select-option>
-                    <ion-select-option value="4">4</ion-select-option>
-                    <ion-select-option value="5">5</ion-select-option>
-                    <ion-select-option value="6">6</ion-select-option>
-                  </ion-select> -->
           </div>
 
           <ion-radio-group
@@ -811,10 +728,6 @@
   <audio controls preload="auto" #audio style="position: absolute; top: -100px">
     <source [src]="audioid" type="audio/mpeg" />
   </audio>
-
-  <!-- <audio controls #async_audio style="position:absolute;top:-100px;">
-        <source [src]="async_audioid" type="audio/mpeg">
-      </audio> -->
 
   <ion-router-outlet id="main-content"></ion-router-outlet>
 </ion-app>

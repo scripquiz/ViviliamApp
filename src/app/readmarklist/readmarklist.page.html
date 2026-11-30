@@ -22,7 +22,6 @@
         icon-only=""
         style="background-color: #fff; border: none !important"
       >
-        <!-- <ion-icon ios="ios-settings" md="md-settings" (click)="openSettings()"></ion-icon> -->
 
         <ion-icon
           name="menu"
@@ -159,9 +158,6 @@
             </div>
           </td>
           <td style="width: 20%; z-index: 0">
-            <!-- <ion-input  type="number"  [(ngModel)]="gotoPage" class="ion-no-padding textbox_readmarklist"  name="pagenumber"></ion-input> -->
-            <!-- <ion-item class="marklist-input-pageno"> -->
-            <!-- <ion-input type="number"  [(ngModel)]="gotoPage" name="pagenumber" style="position:relative;top:-14px;padding:0px;text-align: center;" ></ion-input> -->
             <ion-input
               type="number"
               [(ngModel)]="gotoPage"
@@ -169,7 +165,6 @@
               class="nav-input-pageno textbox"
             ></ion-input>
 
-            <!-- </ion-item> -->
           </td>
           <td>
             <button
@@ -317,7 +312,6 @@
             </div>
           </div>
         </div>
-        <!-- <div class="readmarklist-overlay" [ngStyle]="{'display':highlightEditState=='1' ?'inline-block':'none'}" (click)="hideHighlightEditOverlay()"> -->
         <div class="{{drawer_highlightedit}}">
           <div class="drawermenu-highlight" style="overflow: auto">
             <div
@@ -365,48 +359,9 @@
         </div>
       </div>
       }
-      <!-- </div> -->
     </div>
   </div>
 
-  <!-- <div style="position:relative; width:100%; height:100px; margin:5px; border:1px solid red">
-    data 1
-    <ion-fab vertical="bottom" horizontal="end" slot="fixed"   >
-      <ion-fab-button (click)="alert(1);">
-        <img src="../../assets/images/menu-vertical.png" style="height:20px">
-      </ion-fab-button>
-      <ion-fab-list side="top">
-
-        <ion-fab-button (click)="shareContent('COPY')" class="size45">
-          <img src="../../assets/images/copy-64.png">
-        </ion-fab-button>
-
-        <ion-fab-button (click)="shareContent('SHARE')" class="size45">
-          <img src="../../assets/images/share-64.png">
-        </ion-fab-button>
-      </ion-fab-list>
-
-    </ion-fab>
-  </div>
-  <div style="position:relative; width:100%; height:100px; margin:5px; border:1px solid red">
-    data 2
-    <ion-fab vertical="bottom" horizontal="end" slot="fixed"   >
-      <ion-fab-button >
-        <img src="../../assets/images/menu-vertical.png" style="height:20px">
-      </ion-fab-button>
-      <ion-fab-list side="top">
-
-        <ion-fab-button (click)="shareContent('COPY')" class="size45">
-          <img src="../../assets/images/copy-64.png">
-        </ion-fab-button>
-
-        <ion-fab-button (click)="shareContent('SHARE')" class="size45">
-          <img src="../../assets/images/share-64.png">
-        </ion-fab-button>
-      </ion-fab-list>
-
-    </ion-fab>
-  </div> -->
   <audio controls #audio style="position: absolute; top: -100px">
     <source [src]="audioid" type="audio/mpeg" />
   </audio>

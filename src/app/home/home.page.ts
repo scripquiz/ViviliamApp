@@ -54,6 +54,7 @@ import { IonLoaderService } from '../ion-loader.service';
 import { ScreenOrientationService } from '../services/screen-orientation.service';
 import { App } from '@capacitor/app';
 import { WakeLockService } from '../services/wake-lock.service';
+import { SplashService } from '../services/splash.service';
 import { NetworkService } from '../services/network.service';
 import { Browser } from '@capacitor/browser';
 import { LoggerService } from '../services/logger.service';
@@ -88,6 +89,7 @@ export class HomePage implements OnDestroy {
   private http = inject(HttpClient);
   network = inject(NetworkService);
   private wakeLockService = inject(WakeLockService);
+  private splashService = inject(SplashService);
   private screenorientation = inject(ScreenOrientationService);
   private ionLoaderService = inject(IonLoaderService);
   menuCtrl = inject(MenuController);
@@ -354,6 +356,8 @@ export class HomePage implements OnDestroy {
   }
 
   ionViewDidEnter() {
+    this.splashService.hideAfterPaint();
+
     if (this.isTodayTabActive()) {
       this.loadAudioDirectly();
     }

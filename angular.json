@@ -43,6 +43,7 @@
               }
             ],
             "styles": [
+              "src/theme/legacy-global.scss",
               "src/theme/variables.scss",
               "src/global.scss"
             ],
@@ -130,6 +131,7 @@
               }
             ],
             "styles": [
+              "src/theme/legacy-global.scss",
               "src/theme/variables.scss",
               "src/global.scss"
             ],

@@ -56,26 +56,6 @@ body {
 
 }
 
-// .nav-column
-// {
-//     font-size: 12px;
-
-//     padding-left: 10px;
-//     padding-right: 10px;
-//     background-color:transparent;
-//     display: inline-block;
-//     width: 50px;
-//     height: 30px;
-//     margin-left: 2px;
-//     text-align: left;
-//     position: fixed;
-//     top:calc(100vh - 100px);
-//     left:calc(50% - 40px);
-//     background-image: url(../../assets/images/leftarrow.png);
-//     background-repeat: no-repeat;
-//     background-size: contain;
-//     background-position: left;
-// }
 .nav-columnR {
     font-size: 12px;
 
@@ -366,7 +346,7 @@ app-compare [id^='item'] {
 }
 
 /* Dark Mode Styles for Compare Page */
-ion-content.dark-mode {
+body.dark-theme app-compare ion-content {
     --background: #1a1a1a;
     --color: #e0e0e0;
 

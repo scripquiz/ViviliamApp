@@ -5,7 +5,7 @@ import {
   ChangeDetectionStrategy,
   inject,
 } from '@angular/core';
-import { Component, NgZone, OnDestroy } from '@angular/core';
+import { Component, NgZone } from '@angular/core';
 import {
   DatabaseService,
   DatabaseConnection,
@@ -30,8 +30,6 @@ import {
   settingsOutline,
 } from 'ionicons/icons';
 import { ScreenOrientationService } from '../services/screen-orientation.service';
-import { DarkModeService } from '../services/dark-mode.service';
-import { Subscription } from 'rxjs';
 
 import { AppComponent } from '../../app/app.component';
 import { Keyboard } from '@capacitor/keyboard';
@@ -53,7 +51,7 @@ import { Keyboard } from '@capacitor/keyboard';
     IonMenuToggle,
   ],
 })
-export class SearchPage implements OnDestroy {
+export class SearchPage {
   appComponent = inject(AppComponent);
   screenorientation = inject(ScreenOrientationService);
   menuCtrl = inject(MenuController);
@@ -62,7 +60,6 @@ export class SearchPage implements OnDestroy {
   databaseService = inject(DatabaseService);
   navctrl = inject(NavController);
   private ngZone = inject(NgZone);
-  private darkModeService = inject(DarkModeService);
 
   public currentpage: any = 1;
   public totalpages: any = 15;
@@ -80,8 +77,6 @@ export class SearchPage implements OnDestroy {
   public searchInprocess: any = false;
   public searchInput: any = '';
   public search_submited: any = 0;
-  public isDarkMode: boolean = false;
-  private darkModeSubscription: Subscription;
 
   constructor() {
     addIcons({
@@ -92,14 +87,6 @@ export class SearchPage implements OnDestroy {
       settingsOutline,
     });
     this.setSearchData();
-
-    // Subscribe to dark mode state changes
-    this.darkModeSubscription = this.darkModeService.darkModeState$.subscribe(
-      (state) => {
-        this.isDarkMode = state.searchDarkMode || state.globalDarkMode;
-        this.applyDarkMode();
-      }
-    );
   }
 
   ionViewWillEnter() {
@@ -108,7 +95,6 @@ export class SearchPage implements OnDestroy {
 
   ionViewDidEnter() {
     this.authservice.showsign = 0;
-    this.applyDarkMode();
     this.platform.ready().then(() => {
       // Critical fix for Tamil character input in Capacitor
       Keyboard.setAccessoryBarVisible({ isVisible: false });
@@ -147,18 +133,6 @@ export class SearchPage implements OnDestroy {
     });
   }
 
-  ngOnDestroy() {
-    if (this.darkModeSubscription) {
-      this.darkModeSubscription.unsubscribe();
-    }
-  }
-
-  applyDarkMode() {
-    this.darkModeService.applyPageDarkMode('search', 'app-search ion-content');
-    // Also update status bar when on this page
-    this.darkModeService.updateStatusBar('search');
-  }
-
   setSearchData() {
     this.authservice.searchInfo =
       this.authservice.searchbibleInfo +
@@ -167,10 +141,6 @@ export class SearchPage implements OnDestroy {
       ' - ' +
       this.authservice.searchOption;
     this.authservice.currentPage = 'SEARCH';
-    //   setInterval(() => {
-    //     this.searchinfo = this.authservice.searchbibleInfo + " - " + this.authservice.searchcategoryinfo + " - " + this.authservice.searchOption;
-
-    // }, 300);
 
     this.platform.ready().then(() => {
       this.orientation = this.authservice.orientation;
@@ -241,7 +211,6 @@ export class SearchPage implements OnDestroy {
     this.showverse = 'hide';
     this.versData = '';
     this.verseList = [];
-    //this.searchText = this.searchText.replace(/^\s+|\s+$|\s+(?=\s)/g, "");
     var excludeCharacters;
     excludeCharacters =
       '1,2,3,4,5,6,7,8,9,0,~,@,#,$,%,^,*,(,),{,},-,=,+,<,>,?,`,[,],%,_,*';
@@ -255,7 +224,6 @@ export class SearchPage implements OnDestroy {
     for (var i = 0; i < excludeCharactersArray.length; i++) {
       if (this.searchInput.indexOf(excludeCharactersArray[i]) != -1) {
         isSecialCharacters = 1;
-        //this.searchInput = this.searchInput.split(excludeCharactersArray[i]).join("");
       }
     }
 
@@ -292,7 +260,6 @@ export class SearchPage implements OnDestroy {
       var searchVerse;
 
       if (this.authservice.searchOption.toUpperCase() == 'EXACT') {
-        /*searchVerse = "replace(replace(vers, '&quot;', ''), '&apos;','') like '%"+ this.searchInput +"%'";*/
         searchVerse =
           "replace(replace(vers, '&quot;', '$$$$$$'), '&apos;','______') like '%" +
           this.searchInput.split("'").join('______').split('"').join('$$$$$$') +
@@ -358,7 +325,6 @@ export class SearchPage implements OnDestroy {
           searchVerse +
           " and vnumber <>'0' order by a.bibleid,a.booknumber,a.cnumber, a.vnumber";
       console.log('Search qry ' + qry);
-      //this.database.executeSql("SELECT a.*, case '" + this.authservice.defaultBibleLanguage + "' when 'Tamil' then shortname_tamil else shortname_english end bookname  FROM vers a, books b where a.bnumber=b.bnumber and bibleid =? and booknumber=? and cnumber=? order by vnumber", [this.authservice.defaultBibleId, this.authservice.defaultBookNumber,  this.authservice.defaultChapterNumber ]).then((data) => {
       this.database.executeSql(qry, []).then((data) => {
         if (data.rows.length == 0) {
           this.pager = 'Verse not found';
@@ -383,7 +349,6 @@ export class SearchPage implements OnDestroy {
           var sn = 1;
           for (var i = startIndex; i <= endIndex; i++) {
             this.versData = '';
-            //var versetext = data.rows.item(i).vers;
             var versetext = data.rows
               .item(i)
               .vers.split('&quot;')
@@ -410,7 +375,6 @@ export class SearchPage implements OnDestroy {
                 ),
                 '<span class=showYellow>$&</span>'
               );
-              // versetext = versetext.replace(new RegExp(this.searchInput,'gi'),'<span class=showYellow>$&</span>');
             } else if (
               this.authservice.searchOption.toUpperCase() == 'ANY' ||
               this.authservice.searchOption.toUpperCase() == 'ALL'
@@ -511,7 +475,6 @@ export class SearchPage implements OnDestroy {
   scrollTo() {
     setTimeout(() => {
       let b = document.getElementById('item1');
-      //if (b) b.scrollIntoView();
       if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }, 200);
   }
@@ -521,7 +484,6 @@ export class SearchPage implements OnDestroy {
       this.searchText = this.searchInput;
       this.searchBible();
     }
-    //alert("Begining of page");
     else this.authservice.showAlert('', '', 'Beginning of page');
   }
   gotoNextPage() {
@@ -530,7 +492,6 @@ export class SearchPage implements OnDestroy {
       this.searchText = this.searchInput;
       this.searchBible();
     }
-    //alert("End of page");
     else this.authservice.showAlert('', '', 'End of page');
   }
   gotoPageNumber() {

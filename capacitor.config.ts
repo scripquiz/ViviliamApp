@@ -11,19 +11,21 @@ const config: CapacitorConfig = {
     SplashScreen: {
       launchShowDuration: 3000,
       launchAutoHide: true,
-      // Match the white background of the splash artwork so letterboxing
-      // and the Android 12+ system splash blend seamlessly
-      backgroundColor: '#ffffff',
-      androidSplashResourceName: 'splash_icon',
-      // Use FIT_CENTER for Android 11 and below to prevent stretching
-      androidScaleType: 'FIT_CENTER',
+      // No backgroundColor: native res/values(-night) colours provide the
+      // light/dark splash background so it follows the system theme.
+      // Android 12+: useDialog false keeps the native Theme.SplashScreen
+      // (values-v31) on screen for the whole duration, with no handoff to a
+      // second image, which caused the flicker. Android 11 and below: the plugin
+      // shows the same 'splash' drawable as the launch windowBackground.
+      androidSplashResourceName: 'splash',
+      androidScaleType: 'CENTER_CROP',
       showSpinner: true,
       androidSpinnerStyle: 'large',
       iosSpinnerStyle: 'small',
       spinnerColor: '#cc0000',
-      splashFullScreen: true,
-      splashImmersive: true,
-      useDialog: true,
+      splashFullScreen: false,
+      splashImmersive: false,
+      useDialog: false,
     },
     // Updated EdgeToEdge configuration for Android 15 compatibility
     EdgeToEdgeSupport: {
@@ -63,16 +65,9 @@ const config: CapacitorConfig = {
     webContentsDebuggingEnabled: true,
     // Android build configuration
     buildOptions: {
-      keystorePath: '../viviliam-key.keystore',
-      keystoreAlias: 'key0',
+      keystorePath: 'C:/Users/viviliam/keys/viviliam-key.keystore',
+      keystoreAlias: 'viviliam',
     },
-  },
-  ios: {
-    contentInset: 'automatic',
-    backgroundColor: '#ffffff',
-    allowsLinkPreview: false,
-    // Optimize iOS network handling
-    preferredContentMode: 'mobile',
   },
 };
 

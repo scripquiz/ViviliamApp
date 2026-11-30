@@ -103,9 +103,6 @@ export class SetdefaultbiblePage {
   }
 
   setBible(bibleid, versiontext, language) {
-    //this.database.executeSql("update bibles set defaultbible = '0'", []).then((data) => {
-    //this.database.executeSql("update bibles set defaultbible = '1' where id = ? ", [bibleid]).then((data) => {
-    //this.database.executeSql("select id from bibles where defaultbible = '1'", []).then((data) => {
     this.database
       .executeSql('select id from bibles where id=' + bibleid, [])
       .then((data) => {
@@ -119,12 +116,8 @@ export class SetdefaultbiblePage {
         this.authservice.compareBibleId = bibleid;
         if (this.authservice.backToPage == 'compare') {
           this.navctrl.navigateRoot('/tabslink/compare');
-          //this.authservice.compareBibleId = bibleid;
         } else this.navctrl.navigateRoot('/tabslink/read');
       });
-
-    //  });
-    //  });
   }
   goBack() {
     if (this.authservice.backToPage == 'compare')

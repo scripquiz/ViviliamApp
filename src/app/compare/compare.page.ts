@@ -4,7 +4,7 @@ import {
   ChangeDetectionStrategy,
   inject,
 } from '@angular/core';
-import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import {
   DatabaseService,
   DatabaseConnection,
@@ -25,12 +25,9 @@ import { ellipsisVertical } from 'ionicons/icons';
 import { AuthserviceProvider } from '../../providers/authservice/authservice';
 import { MenuController } from '@ionic/angular/standalone';
 // Replace Cordova ScreenOrientation with our Capacitor service
-// import { ScreenOrientation } from '@awesome-cordova-plugins/screen-orientation/ngx';
 import { ScreenOrientationService } from '../services/screen-orientation.service';
 // Import Capacitor Toast
 import { Toast } from '@capacitor/toast';
-import { DarkModeService } from '../services/dark-mode.service';
-import { Subscription } from 'rxjs';
 
 import { AppComponent } from '../../app/app.component';
 @Component({
@@ -50,8 +47,7 @@ import { AppComponent } from '../../app/app.component';
     IonToolbar,
   ],
 })
-export class ComparePage implements OnInit, OnDestroy {
-  darkModeService = inject(DarkModeService);
+export class ComparePage implements OnInit {
   renderer = inject(Renderer2);
   appComponent = inject(AppComponent);
   screenorientation = inject(ScreenOrientationService);
@@ -87,20 +83,16 @@ export class ComparePage implements OnInit, OnDestroy {
   public defaultBibleId: any = '';
   public resumeListener: any;
   public pauseListener: any;
-  public isDarkMode: boolean = false;
   public isAutoScroll: boolean = false;
   private suppressHeaderToggleUntil = 0;
-  private darkModeSubscription: Subscription;
 
   constructor() {
     addIcons({ ellipsisVertical });
     const authservice = this.authservice;
 
     console.log('Constructor calleing :' + authservice.timerState);
-    //this.startTimer();
     this.selectedTheme = this.authservice.selectedTheme;
     this.textSizeCSS = 'zoom' + this.authservice.textSize;
-    //this.loadCompareData();
     this.platform.ready().then(() => {
       this.resumeListener = this.platform.resume.subscribe(() => {
         console.log('**** RESUME STARTED****');
@@ -145,29 +137,6 @@ export class ComparePage implements OnInit, OnDestroy {
   }
   ngOnInit() {
     console.log('On Init');
-
-    // Subscribe to dark mode state changes from service
-    this.darkModeSubscription = this.darkModeService.darkModeState$.subscribe(
-      (state) => {
-        this.isDarkMode = state.compareDarkMode || state.globalDarkMode;
-        this.applyDarkMode();
-      }
-    );
-  }
-
-  ngOnDestroy() {
-    if (this.darkModeSubscription) {
-      this.darkModeSubscription.unsubscribe();
-    }
-  }
-
-  applyDarkMode() {
-    this.darkModeService.applyPageDarkMode(
-      'compare',
-      'app-compare ion-content'
-    );
-    // Also update status bar when on this page
-    this.darkModeService.updateStatusBar('compare');
   }
 
   openSettings() {
@@ -235,37 +204,16 @@ export class ComparePage implements OnInit, OnDestroy {
           this.currentChapter = this.authservice.defaultChapterNumber;
           this.currentBook = this.authservice.defaultBookNumber;
           this.selectedVersion = this.authservice.defaultBibleVersionText;
-          ///this.setTotalChapters();
-          //this.setTotalBooks();
           this.getVers();
         });
     });
   }
-  // startTimer()
-  // {
-  //   console.log("Timer state : " + this.authservice.defaultBibleId);
-  //   setTimeout(function(){
-  //       console.log("Timer state : " + this.authservice.defaultBibleId);
-  //       if(this.authservice.timerState == "YES")
-  //       {
-  //         this.authservice.timerState == "NO";
-  //         console.log("Vers data refreshed: ");
-  //         this.setTotalChapters();
-  //         this.setTotalBooks();
-  //         this.getVers();
-  //       }
-
-  //    }, 2000);
-  // }
 
   getVers() {
     var resultData;
-    //this.database.executeSql("SELECT * FROM vers where bibleid =? and booknumber=? and cnumber=? union SELECT * FROM vers where bibleid in(select id from comparebibles where id not in(?)) ", [this.authservice.defaultBibleId, this.authservice.defaultBookNumber,  this.authservice.defaultChapterNumber,this.authservice.defaultBibleId]).then((data) => {
     this.authservice.verseListCompare = [];
 
     var qry;
-    //this.database.executeSql("select * from bibles where defaultbible=1",[]).then((data) => {
-    //if (data.rows.length > 0)
     {
       var selectedDefaulBibleId;
       if (this.authservice.compareBibleId != 0) {
@@ -391,12 +339,9 @@ export class ComparePage implements OnInit, OnDestroy {
       this.database.executeSql(qry, []).then(
         (data) => {
           if (data.rows.length == 0) {
-            //this.authservice.showAlert("","","End of chapter");
-            //this.authservice.defaultVersNumber--;
             this.gotoNextVers();
             return;
           }
-          //this.database.executeSql("select x.* from (select 0 ono, a.*, b.timespan,b.title  from vers a join bibles b on a.bibleid = b.id and a.bibleid=" + this.authservice.defaultBibleId + " and a.booknumber="+ this.authservice.defaultBookNumber +" and a.cnumber = " + this.authservice.defaultChapterNumber + " union select 1 ono,a.*, b.timespan,b.title from vers a join comparebibles b on a.bibleid = b.id  and b.id not in (select id from bibles where defaultbible = '1') and a.booknumber = "+ this.authservice.defaultBookNumber +" and a.cnumber = " + this.authservice.defaultChapterNumber+")x order by x.vnumber, x.ono, x.timespan desc",[]).then((data) => {
           this.selectedBook =
             data.rows.item(0).biblebookname + ' ' + data.rows.item(0).cnumber;
           this.authservice.defaultBookText = data.rows.item(0).fullbookname;
@@ -418,17 +363,6 @@ export class ComparePage implements OnInit, OnDestroy {
 
             var splitted = versetext.split(' ');
             var versetextNew = '';
-
-            /*for(var splitIndex = 0; splitIndex<splitted.length; splitIndex++)
-          {
-            if (splitted[splitIndex].indexOf("கர்த்த")!=-1 && splitted[splitIndex].indexOf("கர்த்தத்")==-1)
-            {
-                  versetextNew += "<span class='boldtext'>" + splitted[splitIndex] + "</span> ";
-            }
-            else
-              versetextNew += splitted[splitIndex] + " ";
-          }*/
-            //versetext=versetextNew;
 
             if (this.authservice.BSIRedLettersShow == '1') {
               versetext = versetext.split('ṟ').join('<span class=showred>');
@@ -469,15 +403,6 @@ export class ComparePage implements OnInit, OnDestroy {
 
             versetext = versetext.split('ṟ').join('');
             versetext = versetext.split('Ṟ').join('');
-
-            // var boldText = this.authservice.bold_words;
-            // for(var boldindex=0; boldindex<boldText.length; boldindex++)
-            // {
-            //     if(versetext.indexOf(boldText[boldindex]) !=-1)
-            //     {
-            //       versetext = versetext.split(boldText[boldindex]).join("<span class='boldtext'>" + boldText[boldindex] + "</span>" );
-            //     }
-            // }
 
             if (
               versetext.indexOf('#') == -1 &&
@@ -532,7 +457,7 @@ export class ComparePage implements OnInit, OnDestroy {
             this.currentBook == this.totalBooks
           )
             this.showNextNav = 'showopacity';
-          else this.showNextNav = 'showofull';
+          else this.showNextNav = 'showfull';
 
           this.scrollTo();
           if (this.isInitialized == 0) {
@@ -549,15 +474,6 @@ export class ComparePage implements OnInit, OnDestroy {
       this.authservice.dataLoadedCompare = 1;
     }
   }
-  // scrollTo() {
-  //           //var yOffset = document.getElementsByClassName('vers').item(this.authservice.defaultVersNumber).getAttribute("offsetTop");
-  //   this.content.scrollToPoint(0,0,10);
-  //   if(this.authservice.defaultChapterNumber != 1)
-  //   {
-  //       var yOffset=document.getElementsByClassName('vers_' + this.authservice.defaultVersNumber).item(0).getBoundingClientRect().y;
-  //       this.content.scrollToPoint(0, yOffset, 4000);
-  //   }
-  // }
   scrollTo() {
     this.isAutoScroll = true;
     this.suppressHeaderToggleUntil = Date.now() + 1500;
@@ -566,7 +482,6 @@ export class ComparePage implements OnInit, OnDestroy {
       let b = document.getElementById(
         'item' + this.authservice.defaultVersNumber + '_' + this.defaultBibleId
       );
-      //if (b) b.scrollIntoView();
       if (b) b.scrollIntoView({ behavior: 'auto', block: 'start' });
 
       this.renderer.setStyle(this.header['el'], 'top', '0px');
@@ -655,7 +570,6 @@ export class ComparePage implements OnInit, OnDestroy {
       //   fixedPixelsBottom: 50,
       //  };
 
-      // this.nativePageTransitions.slide(options);
       this.getVers();
     } else {
       if (this.currentBook < this.totalBooks) {
@@ -675,7 +589,6 @@ export class ComparePage implements OnInit, OnDestroy {
         //   fixedPixelsBottom: 50,
         //  };
 
-        // this.nativePageTransitions.slide(options);
         this.getVers();
       }
       // Replace alert with Capacitor Toast
@@ -706,7 +619,6 @@ export class ComparePage implements OnInit, OnDestroy {
       //   fixedPixelsBottom: 50,
       //  };
 
-      // this.nativePageTransitions.slide(options);
       this.getVers();
     } else {
       if (this.currentBook > 1) {
@@ -727,9 +639,7 @@ export class ComparePage implements OnInit, OnDestroy {
         //   fixedPixelsBottom: 50,
         //  };
 
-        // this.nativePageTransitions.slide(options);
         this.setTotalChaptersGotoLast();
-        //this.getVers();
       }
       // Replace alert with Capacitor Toast
       else this.showToast('Beginning of bible');
@@ -796,7 +706,6 @@ export class ComparePage implements OnInit, OnDestroy {
       this.prevflag = 'enabled';
     } else {
       this.gotoPrevVers();
-      //this.authservice.showAlert("", "", "Begining of chapter");
       this.prevflag = 'disabled';
     }
   }

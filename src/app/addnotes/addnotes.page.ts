@@ -99,17 +99,11 @@ export class AddnotesPage {
             ' )x order by x.bibleid, x.booknumber, x.cnumber, x.vnumber  ';
           this.database.executeSql(qry, []).then((data) => {
             this.notes = data.rows.item(0).notes;
-            // try
-            // {
-            // this.notes = this.notes.split("`").join("'");
-            // }
-            // catch{}
             this.selected_fornotes_bible = data.rows.item(0).title;
             this.selected_fornotes_bookname = data.rows.item(0).fullbookname;
             this.selected_fornotes_cnumber = data.rows.item(0).cnumber;
             this.selected_fornotes_vnumber = data.rows.item(0).vnumber;
             if (data.rows.length == 0) {
-              //this.authservice.showAlert("","",this.authservice.pageName + " not recorded");
 
               return;
             } else {
@@ -196,7 +190,6 @@ export class AddnotesPage {
                 } else {
                   this.versData += '<span>' + versetext + '</span>';
                 }
-                // this.readMarkList.push({"vid":data.rows.item(i).vid, "bibleid":data.rows.item(i).bibleid, "bible":data.rows.item(i).title, "bookname": data.rows.item(i).fullbookname, "booknumber":data.rows.item(i).booknumber, "cnumber":data.rows.item(i).cnumber, "vnumber": data.rows.item(i).vnumber, "versData" : this.versData, "textHighlight": data.rows.item(i).textHighlight, "bookMark":data.rows.item(i).bookMark, "notes":data.rows.item(i).notes,  "popclass":"markpopup-hide"});
                 this.selected_fornotes_versData = this.versData;
               }
             }
@@ -210,8 +203,6 @@ export class AddnotesPage {
     this.notes = this.notes.substring(0, 500);
 
     this.notes = this.notes.replace(/^\s+|\s+$|\s+(?=\s)/g, '');
-    //var excludeCharacters = "~,!,@,#,$,%,^,&,*,(,),;,/,{,},-,=,+,<,>,?,`,.\',\"";
-    //var excludeCharacters = "~,!,@,#,$,%,^,&,*,(,),;,/,{,},-,=,+,<,>,?,.";
     var excludeCharacters = '<,>';
     var excludeCharactersArray = excludeCharacters.split(',');
     var isSecialCharacters = 0;
@@ -222,7 +213,6 @@ export class AddnotesPage {
       }
     }
 
-    //this.notes = this.notes.split("'").join("`");
     this.notes = this.notes.split("'").join('’');
     if (this.notes == '') {
       alert('Enter notes');

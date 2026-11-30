@@ -62,7 +62,6 @@ export class StartupPage {
   eventsInstructions: string =
     'create table if not exists eventinstructions(id integer PRIMARY KEY, type TEXT, instruction TEXT)';
   constructor() {
-    // this.router.navigateByUrl("/tabslink/home");
     console.log('App started...');
     this.platform.ready().then(() => {
       this.databaseService
@@ -223,22 +222,6 @@ export class StartupPage {
       .catch((e) => alert('Book table create error: ' + JSON.stringify(e)));
   }
   hotFixes() {
-    /*     this.database.executeSql("alter table events add whenvisible TEXT", [])
-      .then(() => console.log("whenvisible column in eventy updated"))
-      .catch(e => {
-        console.log("Hot fixes alter column  whenvisible column in events error: " + JSON.stringify(e))
-
-      }); */
-
-    /*     this.database
-      .executeSql('alter table quoteoftheday add tquot TEXT', [])
-      .then(() => console.log('tquote column in quoteoftheday updated'))
-      .catch((e) => {
-        console.log(
-          'Hot fixes alter column  tquote column in quoteoftheday error: ' +
-            JSON.stringify(e)
-        );
-      }); */
 
     this.database
       .executeSql("update bibles set title ='WEB' where id = 1", [])
@@ -247,134 +230,6 @@ export class StartupPage {
         console.log('Hot fixes update WEB error: ' + JSON.stringify(e));
       });
 
-    /*     console.log('Hot fixes started');
-    this.database
-      .executeSql('alter table notifications add icon TEXT', [])
-      .then(() => console.log('done'))
-      .catch((e) => {
-        console.log('Hot fixes icon error: ' + JSON.stringify(e));
-      });
-    this.database
-      .executeSql('alter table notifications add version TEXT', [])
-      .then(() => console.log('done'))
-      .catch((e) => {
-        console.log('Hot fixes version error: ' + JSON.stringify(e));
-      });
-
-    this.database
-      .executeSql('alter table notifications add active TEXT', [])
-      .then(() => console.log('done'))
-      .catch((e) => {
-        console.log('Hot fixes active error: ' + JSON.stringify(e));
-        console.log('done');
-      }); */
-    /*     this.database.executeSql("alter table notifications add imgurl TEXT", [])
-      .then(() => console.log("done"))
-      .catch(e => {
-        console.log("Hot fixes imgurl error: " + JSON.stringify(e))
-        console.log("done")
-      }); */
-    /*     this.database.executeSql("alter table notifications add place TEXT", [])
-      .then(() => console.log("done"))
-      .catch(e => {
-        console.log("Hot fixes place error: " + JSON.stringify(e))
-        console.log("done")
-      });
-    this.database.executeSql("alter table notifications add comments TEXT", [])
-      .then(() => console.log("done"))
-      .catch(e => {
-        console.log("Hot fixes comments error: " + JSON.stringify(e))
-        console.log("done")
-      }); */
-    /*     this.database.executeSql("alter table notifications add like TEXT", [])
-      .then(() => console.log("done"))
-      .catch(e => {
-        console.log("Hot fixes like error: " + JSON.stringify(e))
-        console.log("done")
-      });
-    this.database.executeSql("alter table notifications add duration TEXT", [])
-      .then(() => console.log("done"))
-      .catch(e => {
-        console.log("Hot fixes duration error: " + JSON.stringify(e))
-        console.log("done")
-      }); */
-    /*     this.database
-      .executeSql('alter table vers add textHighlight TEXT', [])
-      .then(() => console.log('done'))
-      .catch((e) => {
-        console.log('Hot fixes textHighlight error: ' + JSON.stringify(e));
-        console.log('done');
-      });
-    this.database
-      .executeSql('alter table vers add bookMark TEXT', [])
-      .then(() => console.log('done'))
-      .catch((e) => {
-        console.log('Hot fixes bookmark error: ' + JSON.stringify(e));
-        console.log('done');
-      });
-    this.database
-      .executeSql('alter table vers add notes TEXT', [])
-      .then(() => console.log('done'))
-      .catch((e) => {
-        console.log('Hot fixes notes error: ' + JSON.stringify(e));
-        console.log('done');
-      }); */
-
-    /*     this.database.executeSql("alter table events add instructionurl TEXT", [])
-      .then(() => console.log("done"))
-      .catch(e => {
-        console.log("Hot fixes events instructionurl error: " + JSON.stringify(e))
-        console.log("done")
-      });
-
-    this.database.executeSql("alter table events add instructiontext TEXT", [])
-      .then(() => console.log("done"))
-      .catch(e => {
-        console.log("Hot fixes events instructiontext error: " + JSON.stringify(e))
-        console.log("done")
-      });
-
-    this.database.executeSql("alter table events add visibility TEXT", [])
-      .then(() => console.log("done"))
-      .catch(e => {
-        console.log("Hot fixes events visibility error: " + JSON.stringify(e))
-        console.log("done")
-      });
-    this.database.executeSql("alter table events add urlplace TEXT", [])
-      .then(() => console.log("done"))
-      .catch(e => {
-        console.log("Hot fixes events urlplace error: " + JSON.stringify(e))
-        console.log("done")
-      });
-
-    this.database.executeSql("alter table notifications add urlplace TEXT", [])
-      .then(() => console.log("done"))
-      .catch(e => {
-        console.log("Hot fixes notifications urlplace error: " + JSON.stringify(e))
-        console.log("done")
-      }); */
-
-    /*     this.database
-      .executeSql('alter table vers add highlightOn TEXT', [])
-      .then(() => console.log('done'))
-      .catch((e) => {
-        console.log('Hot fixes highlightOn error: ' + JSON.stringify(e));
-        console.log('done');
-      });
-    this.database
-      .executeSql('alter table vers add bookMarkOn TEXT', [])
-      .then(() => console.log('done'))
-      .catch((e) => {
-        console.log('Hot fixes bookMarkOn error: ' + JSON.stringify(e));
-        console.log('done');
-      });
-    this.database
-      .executeSql('alter table vers add notesOn TEXT', [])
-      .then(() => console.log('done'))
-      .catch((e) => {
-        console.log('Hot fixes notesOn error: ' + JSON.stringify(e));
-        console.log('done');
-      }); */
     this.database
       .executeSql('SELECT * FROM config where id = 15', [])
       .then((data) => {
@@ -781,21 +636,6 @@ export class StartupPage {
   }
   initializeIndexes() {
     console.log('Indexing started...');
-    /*this.database.executeSql(this.id1 , [])
-    .then(() => 
-    {
-    if(this.crrentIndex<=this.totalIndexes)
-    {
-      console.log("Index " + this.crrentIndex + " created");
-  
-      this.crrentIndex++;
-      console.log("done") 
-    }
-    else
-    this.initializeBibles();
-    }
-      )
-    .catch(e => alert("Index " + this.crrentIndex+" create error: " + JSON.stringify(e)));*/
     this.initializeBibles();
   }
 
@@ -923,7 +763,6 @@ export class StartupPage {
           this.authservice.defaultBibleVersionText = data.rows.item(0).title;
           this.authservice.defaultBibleId = data.rows.item(0).id;
         }
-        //this.appComponent.initializeData();
         console.log(
           'Default bible version text  ' +
             this.authservice.defaultBibleVersionText
@@ -1060,7 +899,6 @@ export class StartupPage {
           .executeSql(compartableqry, [])
           .then((res) => {
             console.log('Compare Bible inserted ');
-            //this.navctrl.navigateRoot("/startup-language");
             this.navctrl.navigateRoot('/getstarted');
           })
           .catch((err) => {
@@ -1072,51 +910,5 @@ export class StartupPage {
         console.log('Error in bible SaveData------');
         console.log(JSON.stringify(err));
       });
-
-    // if (this.cIdx<this.bibleData.length)
-    // {
-    //   var resultData;
-    //   var defaultBible;
-    //   // if(this.cIdx==2)
-    //   // {
-    //   //    // defaultBible="1";
-    //   //     this.authservice.defaultBibleId =  this.bibleData[this.cIdx].id;
-    //   //     this.authservice.defaultBookNumber = 1;
-    //   //     this.authservice.defaultVersNumber=1;
-    //   //     this.authservice.defaultBibleVersionText = this.bibleData[this.cIdx].title;
-    //   //     this.authservice.defaultBibleLanguage = this.bibleData[this.cIdx].language;
-    //   //     console.log("Default version  " +  this.bibleData[this.cIdx].title + " " + this.bibleData[this.cIdx].language +  " " +   this.bibleData[this.cIdx].id)
-    //   // }
-    //  // else defaultBible="0";
-    //  defaultBible="0";
-    //   console.log("Book  " + this.bibleData[this.cIdx].id + "-" + this.bibleData[this.cIdx].title + "-" + this.bibleData[this.cIdx].language + " inserted ");
-    //   this.database.executeSql('REPLACE  INTO bibles (id, title, language, description, defaultbible, color, isshow, seq) VALUES(?, ?, ?,  ?, ?,"#fff", "1", '+ this.bibleData[this.cIdx].seq +' )', [this.bibleData[this.cIdx].id, this.bibleData[this.cIdx].title, this.bibleData[this.cIdx].language, this.bibleData[this.cIdx].description, defaultBible])
-    //   .then((res) => {
-    //     console.log("Bible inserted ");
-    //     this.database.executeSql('REPLACE  INTO comparebibles (id, title, language, defaultbible, color, isshow, seq) VALUES(?, ?, ?, ?, ?, "1",'+ this.bibleData[this.cIdx].seq +')', [this.bibleData[this.cIdx].id, this.bibleData[this.cIdx].title, this.bibleData[this.cIdx].language, defaultBible, this.bibleData[this.cIdx].comparecolor])
-    //     .then((res) => {
-    //         console.log("Compare Bible inserted ");
-    //         this.cIdx++;
-
-    //         this.updateBibles()
-    //     })
-    //     .catch((err) => {
-    //         resultData = -1;
-    //         console.log('Error in SaveData comparebibles------');
-    //         console.log(JSON.stringify(err));
-    //     });
-    //   })
-    //   .catch((err) => {
-    //       resultData = -1;
-    //       console.log('Error in SaveData------');
-    //       console.log(JSON.stringify(err));
-    //   });
-
-    // }
-    // else
-    // {
-    //   //this.navctrl.navigateRoot("/getstarted");
-    //   this.navctrl.navigateRoot("/startup-language");
-    // }
   }
 }

@@ -34,7 +34,6 @@
   <!-- Search Result Return Button -->
   @if (authservice.isViewingSearchResult) {
   <div class="search-result-banner">
-    <!-- <div class="search-ref">Viewing: {{authservice.searchResultReference}}</div> -->
     <div class="search-ref">Search Result</div>
     <button class="back-to-reading-btn" (click)="returnToReading()">
       <ion-icon name="arrow-back"></ion-icon> Read Page
@@ -42,7 +41,6 @@
   </div>
   }
 
-  <!-- <div class="{{'elastic-gradiant ' + showBottomNav}}"></div> -->
   <img
     src="../../assets/images/maximize.png"
     class="{{'fullscreen' + maximize_screen}}"
@@ -105,7 +103,6 @@
   </div>
 
   <div class="{{'verse_audio_skip_left'+ ' ' + showBottomNav + ' '  }}">
-    <!-- <img src="../../assets/images/backward15-dotted.png" class="nav-icons-play read-audio-skip" [ngStyle]="{'display': appComponent.audioState=='PLAYING' && is_audio_available==1 && authservice.readMode.toUpperCase()=='CHAPTER' ? 'inline-block' : 'none'}" (click)="skipBackward()"> -->
   </div>
   <div class="{{'verse_audio_'+ ' ' + showBottomNav + ' '  }}">
     <img
@@ -122,7 +119,6 @@
     />
   </div>
   <div class="{{'verse_audio_skip_right'+ ' ' + showBottomNav + ' '  }}">
-    <!-- <img src="../../assets/images/forward15-dotted.png" class="nav-icons-play read-audio-skip" [ngStyle]="{'display': appComponent.audioState=='PLAYING' && is_audio_available==1 && authservice.readMode.toUpperCase()=='CHAPTER' ? 'inline-block' : 'none'}" (click)="skipForward()"> -->
   </div>
   <div
     class="{{'right-nav-chapter' + ' ' + showBottomNav + ' ' +  showNextNav}}"
@@ -132,7 +128,6 @@
     <img src="../../assets/images/nav-right-dotted.png" class="nav-icons" />
   </div>
 
-  <!-- <div style="width:100%;height:10px">&nbsp;</div> -->
   <div
     [class]="'container-read ' + orientation + ' ' + paragraphModeClass + ' ' +   + ' theme' + selectedTheme + ' read-' + authservice.readMode.toUpperCase() + '-' + orientation"
   >
@@ -211,23 +206,9 @@
       </div>
     </div>
     }
-    <!-- <div class="chapterMode {{hideIfVerseMode}}">
-
-            <table style="margin-left: auto; margin-right: auto;" [ngStyle]="{'display': maximize_screen=='0' ? 'inline-block' : 'none'}" >
-              <tr>
-                <td >
-                  <div class="enabled" (click)="loadPrevVerse()">Prev</div>
-                </td>
-                <td>
-                  <div class=" enabled loadfullchapter" (click)="loadChapter()">Full Chapter</div>
-                </td>
-                <td><div class=" enabled"  (click)="loadNextVerse()">Next</div></td>
-              </tr>
-            </table> -->
     <div
       [ngStyle]="{'display':  authservice.readMode==='VERSE' &&  orientation==='landscape' ? 'inline-block' : 'none'}"
     >
-      <!-- <img src="../../assets/images/nav-left-dotted.png" class="left-nav-chapter" (click)="gotoPrevVers()"> -->
       <img
         src="../../assets/images/prev1.png"
         class="left-nav-verse"
@@ -238,55 +219,7 @@
         class="right-nav-verse"
         (click)="loadNextVerse()"
       />
-      <!-- <img src="../../assets/images/nav-right-dotted.png" class="right-nav-chapter"  (click)="loadNextVerse()"> -->
     </div>
   </div>
-  <!-- <ion-fab vertical="bottom" horizontal="end" slot="fixed"  [ngStyle]="{'display': selection ? 'block' : 'none'}">
-          <ion-fab-button mode="md">
-            <img src="../../assets/images/3dot-64.png">
-          </ion-fab-button>
-          <ion-fab-list side="top">
 
-            <ion-fab-button (click)="shareContent('COPY')" class="size45">
-              <img src="../../assets/images/copy-64.png">
-            </ion-fab-button>
-
-            <ion-fab-button (click)="shareContent('SHARE')" class="size45">
-              <img src="../../assets/images/share-64.png">
-            </ion-fab-button>
-          </ion-fab-list>
-
-        </ion-fab> -->
-  <!-- <button class="read-shareBtn" (click)="shareContent()" >
-        <img src="../../assets/images/share.png" style="z-index: 999; position:fixed;right:20px;bottom:20px" [ngStyle]="{'display': selection ? 'block' : 'none'}">
-      </button> -->
-
-  <!-- <div class="audio-overlay" [ngStyle]="{'display': isAudioDisplay==1 ? 'block' : 'none'}" (click)="hideAudio()">
-      <div class="audio" >
-        <audio controls #audio>
-          <source [src]="audioid" type="audio/mpeg">
-        </audio>
-      </div>
-    </div> -->
-
-  <!-- <div class="voiceoverplayingverse" [ngStyle]="{'display': voiceOverState==1 ? 'block' : 'none'}">{{voice_over_current}}</div> -->
-  <!-- <div class="notes-pop-overlay"  [ngStyle]="{'display': show_notes_pop==1 ? 'block' : 'none'}">
-    <div id="notes_pop" class="notes-pop"  [ngStyle]="{'display': show_notes_pop==1 ? 'block' : 'none'}">
-      <ion-row>
-        <ion-col class="notes-pop-title">Notes</ion-col>
-        <ion-col class="notes-pop-image">
-          <img src="../../assets/images/edit.png" class="notes-pop-edit" (click)="showNotesEdit();">
-          <img src="../../assets/images/close.png" (click)="hideNotesPop()" >
-        </ion-col>
-      </ion-row>
-      <ion-row>
-        <ion-col>
-          <div class="notes-pop-content verse">
-            {{selected_verse_notes}}
-          </div>
-        </ion-col>
-      </ion-row>
-
-    </div>
-  </div> -->
 </ion-content>

@@ -174,3 +174,9 @@ amplify/.config.json
 amplify/backend/amplify-meta.json
 amplify/backend/awscloudformation
 src/assets/databases/viviliamSQLite.db
+
+# Signing keys
+*.keystore
+*.jks
+# Kotlin compiler daemon session files
+android/.kotlin/
