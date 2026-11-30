@@ -197,7 +197,11 @@ export class ReadPage implements OnDestroy {
   }
 
   ionViewDidLeave() {
-    this.appComponent.closeAudio();
+    // Pause (don't close) so the position is kept for when the user comes back.
+    // Chapter changes still go through closeAudio() (book selector, next/prev).
+    if (this.appComponent.audioState === 'PLAYING') {
+      this.appComponent.PauseAudio();
+    }
     this.appComponent.hideAudioPanel();
     this.appComponent.hidedrawermenu();
     this.popovermenu = 'read-popovermenu-hide';
@@ -350,8 +354,7 @@ export class ReadPage implements OnDestroy {
 
           // Prepare the audio URL
           const audioBaseUrl = 'https://api.viviliam.com/assets/voiceover/';
-          this.appComponent.audioState = 'NOTSTARTED';
-          this.appComponent.audioid =
+          const newAudioUrl =
             audioBaseUrl +
             this.authservice.defaultBibleId +
             '_' +
@@ -364,47 +367,65 @@ export class ReadPage implements OnDestroy {
             this.authservice.defaultChapterNumber +
             '.mp3';
 
-          // Set the source and load metadata to get duration
-          this.appComponent.audio.nativeElement.src = this.appComponent.audioid;
+          const audioEl = this.appComponent.audio.nativeElement;
 
           // Remove handlers added on a previous visit before adding new ones
           this.removeAudioListeners();
 
-          // Add event listener to capture duration when metadata loads
-          this.metadataLoadHandler = () => {
-            this.metadataLoadHandler = null; // registered with { once: true }
-            const duration = this.appComponent.audio.nativeElement.duration;
-            if (duration && !isNaN(duration) && isFinite(duration)) {
-              // Set the duration in your app component
-              this.appComponent.audioMaxLength = duration;
-              this.appComponent.audioMaxLengthDummy = duration;
-              this.appComponent.audioDuration = this.convertHMS(
-                Math.floor(duration)
-              );
-              console.log(
-                'Audio duration loaded on app start:',
-                duration,
-                'formatted:',
-                this.appComponent.audioDuration
-              );
+          // Same chapter still loaded and paused part-way (user left and came
+          // back): keep the position instead of reloading from 0:00.
+          const canResume =
+            this.appComponent.audioid === newAudioUrl &&
+            audioEl.src === newAudioUrl &&
+            audioEl.currentTime > 0 &&
+            this.appComponent.audioState !== 'NOTSTARTED';
 
-              // Also load the timespan data for audio synchronization
-              this.loadAudioTimespan();
-            } else {
-              console.log(
-                'Duration not available yet, will retry when audio starts'
-              );
-            }
-          };
+          if (canResume) {
+            this.appComponent.audioState = 'PAUSE';
+            console.log('Resuming audio at', audioEl.currentTime, 's:', newAudioUrl);
+          } else {
+            this.appComponent.audioState = 'NOTSTARTED';
+            this.appComponent.audioid = newAudioUrl;
 
-          this.appComponent.audio.nativeElement.addEventListener(
-            'loadedmetadata',
-            this.metadataLoadHandler,
-            { once: true }
-          );
+            // Set the source and load metadata to get duration
+            audioEl.src = this.appComponent.audioid;
 
-          // Load the metadata
-          this.appComponent.audio.nativeElement.load();
+            // Add event listener to capture duration when metadata loads
+            this.metadataLoadHandler = () => {
+              this.metadataLoadHandler = null; // registered with { once: true }
+              const duration = this.appComponent.audio.nativeElement.duration;
+              if (duration && !isNaN(duration) && isFinite(duration)) {
+                // Set the duration in your app component
+                this.appComponent.audioMaxLength = duration;
+                this.appComponent.audioMaxLengthDummy = duration;
+                this.appComponent.audioDuration = this.convertHMS(
+                  Math.floor(duration)
+                );
+                console.log(
+                  'Audio duration loaded on app start:',
+                  duration,
+                  'formatted:',
+                  this.appComponent.audioDuration
+                );
+
+                // Also load the timespan data for audio synchronization
+                this.loadAudioTimespan();
+              } else {
+                console.log(
+                  'Duration not available yet, will retry when audio starts'
+                );
+              }
+            };
+
+            this.appComponent.audio.nativeElement.addEventListener(
+              'loadedmetadata',
+              this.metadataLoadHandler,
+              { once: true }
+            );
+
+            // Load the metadata
+            this.appComponent.audio.nativeElement.load();
+          }
 
           // Add audio ended event handler for reliable navigation
           this.audioEndedHandler = () => {
@@ -779,7 +800,10 @@ export class ReadPage implements OnDestroy {
         // Removed premature progress-based end detection (was triggering at 99.7%)
         // The native 'ended' event listener properly handles audio completion
         // (See ionViewDidEnter where audioEndedHandler is set up)
-      } else if (this.appComponent.audioState == 'PAUSED') {
+      } else if (
+        this.appComponent.audioState == 'PAUSED' ||
+        this.appComponent.audioState == 'PAUSE'
+      ) {
         // NEW: When paused, maintain the last highlighted verse
         this.isAutoScroll = false;
         // Don't clear highlights when paused - keep the last verse highlighted
@@ -2146,7 +2170,9 @@ export class ReadPage implements OnDestroy {
 
     if (this.appComponent.audio && this.appComponent.audio.nativeElement) {
       this.appComponent.audio.nativeElement.pause();
-      this.appComponent.audioState = 'PAUSED';
+      // 'PAUSE' (not 'PAUSED') so the app's audio panel shows its play
+      // button and ContinuePayAudio() resumes from the current position.
+      this.appComponent.audioState = 'PAUSE';
     }
 
     this.audioFocusService.releaseFocus('read');
