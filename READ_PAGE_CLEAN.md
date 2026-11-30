@@ -1,0 +1,114 @@
+# ReadPage Cleanup Checklist
+
+**File:** `src/app/read/read.page.ts` (2,658 lines)
+
+How to use: change `- [ ]` to `- [x]` when a task is done. Work through the phases in order. Each candidate was checked against `read.page.html` and the rest of the codebase.
+
+**Progress:** 0 / 66 done
+
+---
+
+## Phase 1: Remove unused code (low risk, roughly 400+ lines)
+
+### 1.1 Unused methods
+- [ ] `checkAudioAvailability` (`read.page.ts:206`). Never called.
+- [ ] `checkConnectionQuality` (`read.page.ts:964`). Never called.
+- [ ] `setDefaultBibleInfo` (`read.page.ts:1068`). Never called.
+- [ ] `resetAudioForNewChapter` (`read.page.ts:2148`, private). Never called.
+- [ ] `playReadAloud` (`read.page.ts:2418`). Old voice-over code.
+- [ ] `progressVoiceOver` (`read.page.ts:2499`). Old voice-over code.
+- [ ] `swipeLeft`, `swipeRight`, `onSwipe`. They only call `alert()`.
+- [ ] `playAudio`
+- [ ] `hideAudio`. It has a bug too: `this.audio.pause;` is missing `()`.
+- [ ] `toggledrawer`
+- [ ] `skipForward`, `skipBackward`
+- [ ] Check first: tap the share and copy buttons in the drawer to confirm nothing reaches `shareVerse`, `sharePassage` or `copyToClipboard` through `appComponent` or a dynamic template.
+- [ ] `shareVerse`, `sharePassage`, `copyToClipboard`. Remove only after the check above.
+
+> Keep `pauseReadAloud`: `stopReadAudioPlayback` calls it, and the template uses that method (line 153).
+
+### 1.2 Unused fields
+- [ ] `voiceOverStarted`, `isAudioDisplay`. Written but never read.
+- [ ] `bookmarkicon`, `selected_bible_language`. Never used.
+- [ ] `timeSpan`, `voice_over_current`, `audioplaying`, the page's own `audioid`. Only used by dead code.
+- [ ] `@ViewChild('audio') audio`
+- [ ] Page-level `isAudioPlaying`. First point the network toast at `appComponent`'s state, then remove it.
+
+### 1.3 Unused imports and injections
+- [ ] `Clipboard` import. Only used by dead methods.
+- [ ] `ShareService` injection. Only used by dead methods.
+- [ ] `scroller`. Never used.
+- [ ] `wakeLock` injection. The code calls `appComponent.wakeLockService` instead.
+- [ ] `FormsModule`. Remove it if the template has no `ngModel`.
+
+### 1.4 Dead statements and noise
+- [ ] `this.authservice.verseList;` (`read.page.ts:353`). It does nothing.
+- [ ] `const authservice = this.authservice;` in the constructor
+- [ ] Unused `resultData` variables
+- [ ] Leftover `' ' + ' '` string joins
+- [ ] `ngOnInit`, which only logs
+- [ ] Stale comments: `filepath: d:\vivcaptest11…`, "Remove the old progressVoiceOver…", "ADD THIS", "Fix 1–7" and "CRITICAL FIX"
+- [ ] Phase 1 check: `ionic build` and `npm run lint` pass, and on a device, reading and audio still work
+
+---
+
+## Phase 2: Fix the cleanup and SQL bugs
+
+### 2.1 Subscriptions are never cleaned up
+- [ ] Unsubscribe `network.disconnected$` and `connected$` with `takeUntilDestroyed(inject(DestroyRef))`.
+- [ ] Unsubscribe `platform.resume` and `pause`.
+- [ ] Stop `screenorientation.onChange()` from adding a new subscription every time `loadData` runs.
+- [ ] Clear `progressInterval` in `ngOnDestroy`.
+
+### 2.2 `removeEventListener` removes nothing
+- [ ] Store each `appComponent.audio` handler in a field, or use an `AbortController` signal, so it can be removed. At the moment `ended` handlers stack up and the end-of-chapter logic can fire several times.
+
+### 2.4 SQL injection and transactions
+- [ ] Use `?` parameters in `getVers`.
+- [ ] Use `?` parameters in `handleScroll`.
+- [ ] Use `?` parameters in `showNotes` (`'select * from vers where vid=' + vid`).
+- [ ] Use `?` parameters in `saveCurrentState`.
+- [ ] Put the 6 updates in `saveCurrentState` in one transaction.
+
+### 2.5 and 2.6 Smaller bugs
+- [ ] Debounce the DB write in `handleScroll` (about 300–500 ms).
+- [ ] Replace the `alert()` in `handleScroll` with a log.
+- [ ] Make `show_notes_pop` a boolean. It's set to both `'0'`/`'1'` and `0`/`1` at the moment.
+- [ ] Phase 2 check: build and lint pass, and audio stays correct after several chapter changes and leaving and re-entering the page
+
+---
+
+## Phase 3: Fix navigation and remove duplication
+
+### 3.1 Navigation logic errors (section 2.3 of the original report)
+- [ ] `gotoNextVers`: remove or fix the dead `currentBook > totalBooks` branch.
+- [ ] `getVers`: change `currentBook == totalChapters` to compare `currentChapter`.
+- [ ] Previous-book path: set the audio URL before `setTotalChaptersGotoLast` calls `getVers`, and set `scrollmode = 'NEW'`.
+
+### 3.2 Refactors
+- [ ] Extract `navigateToChapter(book, chapter, { gotoLast? })` to replace the 4 duplicate blocks in `gotoNextVers` (lines 1721–1957) and `gotoPrevVers` (lines 1960–2146). This saves about 300 lines.
+- [ ] Extract `buildVoiceoverUrl()` to replace the 6 places that build the URL.
+- [ ] Merge `setTotalChapters` and `setTotalChaptersGotoLast` using a flag.
+- [ ] Extract `updateOrientation()`, which is repeated about 4 times.
+- [ ] Add a `setChromeVisible(visible)` helper for the header and tab bar.
+- [ ] Replace the 6 calls to `document.getElementById('myTabBar')` with `ViewChild` or `Renderer2`, null-safe.
+- [ ] Replace the `colorshow1..10` if/else chain with a loop or array.
+- [ ] Use a regex or lookup map in `formatShareText` and `formatVerseText`.
+- [ ] Use an id→key map in `loadConfigFromDatabase`.
+- [ ] Use `.filter(v => v.selected).length` for `selectedCount`.
+- [ ] Phase 3 check: next and previous work across a chapter boundary, a book boundary, Genesis 1 and Revelation 22
+
+---
+
+## Phase 4: Architecture (longer term)
+
+- [ ] Create an `AudioPlayerService` with `signal()` state, so the page stops changing `appComponent` fields directly.
+- [ ] Move SQLite access into a repository service.
+- [ ] Open the DB once, not in both `ionViewDidEnter` and `loadData`.
+- [ ] Replace the 1-second polling interval with the audio element's `timeupdate` event.
+- [ ] Replace `any` with real types and unions.
+- [ ] Use `const`/`let` instead of `var`, and `===` instead of `==`.
+- [ ] Remove the unneeded `new Promise` wrappers around code that's already async.
+- [ ] Put the large `console.log` debug blocks behind a debug flag.
+
+> Keep `ChangeDetectionStrategy.Eager` until the audio and network callbacks all update signals. Only then think about OnPush.
