@@ -25,10 +25,7 @@ import { addIcons } from 'ionicons';
 import { arrowBack, bookmark, create, ellipsisVertical } from 'ionicons/icons';
 
 import { AuthserviceProvider } from '../../providers/authservice/authservice';
-import { ShareService } from '../providers/share.service';
 
-// Replace Cordova Clipboard with Capacitor Clipboard
-import { Clipboard } from '@capacitor/clipboard';
 
 import { MenuController } from '@ionic/angular/standalone';
 // Replace Cordova ScreenOrientation with our Capacitor service
@@ -67,7 +64,6 @@ export class ReadPage implements OnDestroy {
   appComponent = inject(AppComponent);
   screenorientation = inject(ScreenOrientationService);
   menuCtrl = inject(MenuController);
-  shareService = inject(ShareService);
   router = inject(Router);
   databaseService = inject(DatabaseService);
   platform = inject(Platform);
@@ -1990,63 +1986,6 @@ export class ReadPage implements OnDestroy {
   }
 
 
-  async shareVerse() {
-    // Create the share text here instead of using undefined this.shareText
-    let shareText = '';
-
-    // Get the selected verses
-    for (let verse of this.authservice.verseList) {
-      if (verse.isSelected) {
-        shareText += verse.vnumber + '. ' + verse.verse + '\n';
-      }
-    }
-
-    // Format the text
-    shareText = this.formatShareText(shareText);
-    shareText =
-      this.authservice.selectedBook +
-      '\n\n' +
-      shareText +
-      '\n\nShared via Viviliam\nhttps://app.viviliam.com';
-
-    try {
-      await this.shareService.share({
-        text: shareText,
-        title: 'Viviliam',
-      });
-    } catch (error) {
-      console.error('Error sharing content:', error);
-    }
-  }
-
-  async sharePassage() {
-    // Create the share text here instead of using undefined this.sharePassageText
-    let shareText = '';
-
-    // Get all verses in the current chapter
-    for (let verse of this.authservice.verseList) {
-      if (verse.vnumber && verse.vnumber !== '0' && verse.verse) {
-        shareText += verse.vnumber + '. ' + verse.verse + '\n';
-      }
-    }
-
-    // Format the text
-    shareText = this.formatShareText(shareText);
-    shareText =
-      this.authservice.selectedBook +
-      '\n\n' +
-      shareText +
-      '\n\nShared via Viviliam\nhttps://app.viviliam.com';
-
-    try {
-      await this.shareService.share({
-        text: shareText,
-        title: 'Viviliam',
-      });
-    } catch (error) {
-      console.error('Error sharing content:', error);
-    }
-  }
   public handleScroll(event): void {
     const shouldLockHeaderOnEntry =
       this.isAutoScroll ||
@@ -2213,43 +2152,6 @@ export class ReadPage implements OnDestroy {
   returnToReading() {
     this.authservice.restoreReadingState();
     this.getVers(); // Reload the content with the restored state
-  }
-
-  formatShareText(shareText: string): string {
-    shareText = shareText.split('&quot;').join('"');
-    shareText = shareText.split('&apos;').join("'");
-    shareText = shareText.split('#').join('');
-    shareText = shareText.split('$').join('');
-    shareText = shareText.split('ṟ').join('');
-    shareText = shareText.split('Ṟ').join('');
-    shareText = shareText.split('ḇ').join('');
-    shareText = shareText.split('Ḇ').join('');
-    shareText = shareText.split('[').join('');
-    shareText = shareText.split(']').join('');
-    shareText = shareText.split('␢').join('');
-    shareText = shareText.split('⒫').join('');
-    shareText = shareText.split('⒯').join('');
-    return shareText;
-  }
-
-  // Add a new method to copy text to clipboard without showing toast
-  async copyToClipboard(text: string) {
-    // Format the text
-    text = this.formatShareText(text);
-
-    try {
-      await Clipboard.write({
-        string: text,
-      });
-      // Show toast with Capacitor Toast
-      await Toast.show({
-        text: 'Copied to clipboard',
-        duration: 'short',
-        position: 'center',
-      });
-    } catch (error) {
-      console.error('Error copying to clipboard:', error);
-    }
   }
 
   ionViewWillLeave() {

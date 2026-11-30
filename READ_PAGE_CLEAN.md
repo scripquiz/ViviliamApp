@@ -4,7 +4,7 @@
 
 How to use: change `- [ ]` to `- [x]` when a task is done. Work through the phases in order. Each candidate was checked against `read.page.html` and the rest of the codebase.
 
-**Progress:** 25 / 66 done
+**Progress:** 30 / 67 done
 
 ---
 
@@ -22,8 +22,9 @@ How to use: change `- [ ]` to `- [x]` when a task is done. Work through the phas
 - [x] `hideAudio`. It has a bug too: `this.audio.pause;` is missing `()`.
 - [x] `toggledrawer`
 - [x] `skipForward`, `skipBackward`
-- [ ] Check first: tap the share and copy buttons in the drawer to confirm nothing reaches `shareVerse`, `sharePassage` or `copyToClipboard` through `appComponent` or a dynamic template.
-- [ ] `shareVerse`, `sharePassage`, `copyToClipboard`. Remove only after the check above.
+- [x] Check first: tap the share and copy buttons in the drawer to confirm nothing reaches `shareVerse`, `sharePassage` or `copyToClipboard` through `appComponent` or a dynamic template. Confirmed on device; the drawer uses `app.component.ts`.
+- [x] `shareVerse`, `sharePassage`, `copyToClipboard`. Remove only after the check above.
+- [x] `formatShareText`. Only those three methods used it.
 
 > Keep `pauseReadAloud`: `stopReadAudioPlayback` calls it, and the template uses that method (line 153).
 
@@ -35,8 +36,8 @@ How to use: change `- [ ]` to `- [x]` when a task is done. Work through the phas
 - [x] Page-level `isAudioPlaying`. First point the network toast at `appComponent`'s state, then remove it.
 
 ### 1.3 Unused imports and injections
-- [ ] `Clipboard` import. Only used by dead methods.
-- [ ] `ShareService` injection. Only used by dead methods.
+- [x] `Clipboard` import. Only used by dead methods.
+- [x] `ShareService` injection. Only used by dead methods.
 - [x] `scroller`. Never used.
 - [x] `wakeLock` injection. The code calls `appComponent.wakeLockService` instead.
 - [x] `FormsModule`. Remove it if the template has no `ngModel`.
@@ -93,7 +94,7 @@ How to use: change `- [ ]` to `- [x]` when a task is done. Work through the phas
 - [ ] Add a `setChromeVisible(visible)` helper for the header and tab bar.
 - [ ] Replace the 6 calls to `document.getElementById('myTabBar')` with `ViewChild` or `Renderer2`, null-safe.
 - [ ] Replace the `colorshow1..10` if/else chain with a loop or array.
-- [ ] Use a regex or lookup map in `formatShareText` and `formatVerseText`.
+- [ ] Use a regex or lookup map in `formatVerseText`. (`formatShareText` was removed in Phase 1.)
 - [ ] Use an id→key map in `loadConfigFromDatabase`.
 - [ ] Use `.filter(v => v.selected).length` for `selectedCount`.
 - [ ] Phase 3 check: next and previous work across a chapter boundary, a book boundary, Genesis 1 and Revelation 22
