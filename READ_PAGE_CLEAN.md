@@ -4,50 +4,50 @@
 
 How to use: change `- [ ]` to `- [x]` when a task is done. Work through the phases in order. Each candidate was checked against `read.page.html` and the rest of the codebase.
 
-**Progress:** 0 / 66 done
+**Progress:** 25 / 66 done
 
 ---
 
 ## Phase 1: Remove unused code (low risk, roughly 400+ lines)
 
 ### 1.1 Unused methods
-- [ ] `checkAudioAvailability` (`read.page.ts:206`). Never called.
-- [ ] `checkConnectionQuality` (`read.page.ts:964`). Never called.
-- [ ] `setDefaultBibleInfo` (`read.page.ts:1068`). Never called.
-- [ ] `resetAudioForNewChapter` (`read.page.ts:2148`, private). Never called.
-- [ ] `playReadAloud` (`read.page.ts:2418`). Old voice-over code.
-- [ ] `progressVoiceOver` (`read.page.ts:2499`). Old voice-over code.
-- [ ] `swipeLeft`, `swipeRight`, `onSwipe`. They only call `alert()`.
-- [ ] `playAudio`
-- [ ] `hideAudio`. It has a bug too: `this.audio.pause;` is missing `()`.
-- [ ] `toggledrawer`
-- [ ] `skipForward`, `skipBackward`
+- [x] `checkAudioAvailability` (`read.page.ts:206`). Never called.
+- [x] `checkConnectionQuality` (`read.page.ts:964`). Never called.
+- [x] `setDefaultBibleInfo` (`read.page.ts:1068`). Never called.
+- [x] `resetAudioForNewChapter` (`read.page.ts:2148`, private). Never called.
+- [x] `playReadAloud` (`read.page.ts:2418`). Old voice-over code.
+- [x] `progressVoiceOver` (`read.page.ts:2499`). Old voice-over code.
+- [x] `swipeLeft`, `swipeRight`, `onSwipe`. They only call `alert()`.
+- [x] `playAudio`
+- [x] `hideAudio`. It has a bug too: `this.audio.pause;` is missing `()`.
+- [x] `toggledrawer`
+- [x] `skipForward`, `skipBackward`
 - [ ] Check first: tap the share and copy buttons in the drawer to confirm nothing reaches `shareVerse`, `sharePassage` or `copyToClipboard` through `appComponent` or a dynamic template.
 - [ ] `shareVerse`, `sharePassage`, `copyToClipboard`. Remove only after the check above.
 
 > Keep `pauseReadAloud`: `stopReadAudioPlayback` calls it, and the template uses that method (line 153).
 
 ### 1.2 Unused fields
-- [ ] `voiceOverStarted`, `isAudioDisplay`. Written but never read.
-- [ ] `bookmarkicon`, `selected_bible_language`. Never used.
-- [ ] `timeSpan`, `voice_over_current`, `audioplaying`, the page's own `audioid`. Only used by dead code.
-- [ ] `@ViewChild('audio') audio`
-- [ ] Page-level `isAudioPlaying`. First point the network toast at `appComponent`'s state, then remove it.
+- [x] `voiceOverStarted`, `isAudioDisplay`. Written but never read.
+- [x] `bookmarkicon`, `selected_bible_language`. Never used.
+- [x] `timeSpan`, `voice_over_current`, `audioplaying`, the page's own `audioid`. Only used by dead code.
+- [x] `@ViewChild('audio') audio`
+- [x] Page-level `isAudioPlaying`. First point the network toast at `appComponent`'s state, then remove it.
 
 ### 1.3 Unused imports and injections
 - [ ] `Clipboard` import. Only used by dead methods.
 - [ ] `ShareService` injection. Only used by dead methods.
-- [ ] `scroller`. Never used.
-- [ ] `wakeLock` injection. The code calls `appComponent.wakeLockService` instead.
-- [ ] `FormsModule`. Remove it if the template has no `ngModel`.
+- [x] `scroller`. Never used.
+- [x] `wakeLock` injection. The code calls `appComponent.wakeLockService` instead.
+- [x] `FormsModule`. Remove it if the template has no `ngModel`.
 
 ### 1.4 Dead statements and noise
-- [ ] `this.authservice.verseList;` (`read.page.ts:353`). It does nothing.
-- [ ] `const authservice = this.authservice;` in the constructor
-- [ ] Unused `resultData` variables
-- [ ] Leftover `' ' + ' '` string joins
-- [ ] `ngOnInit`, which only logs
-- [ ] Stale comments: `filepath: d:\vivcaptest11…`, "Remove the old progressVoiceOver…", "ADD THIS", "Fix 1–7" and "CRITICAL FIX"
+- [x] `this.authservice.verseList;` (`read.page.ts:353`). It does nothing.
+- [x] `const authservice = this.authservice;` in the constructor
+- [x] Unused `resultData` variables
+- [x] Leftover `' ' + ' '` string joins. None found in the current file.
+- [x] `ngOnInit`, which only logs
+- [x] Stale comments: `filepath: d:\vivcaptest11…`, "Remove the old progressVoiceOver…", "ADD THIS", "Fix 1–7" and "CRITICAL FIX"
 - [ ] Phase 1 check: `ionic build` and `npm run lint` pass, and on a device, reading and audio still work
 
 ---
