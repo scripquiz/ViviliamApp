@@ -76,6 +76,8 @@ export class ReadPage implements OnDestroy {
   private destroyRef = inject(DestroyRef);
 
   @ViewChild(IonContent, { static: false }) content: IonContent;
+  /** Height of the read page header; it moves up by this much when hidden. */
+  private static readonly HEADER_HEIGHT = 76;
   @ViewChild('header') header: HTMLElement;
   public selectedBook: any = '.';
   public database: DatabaseConnection;
@@ -181,14 +183,7 @@ export class ReadPage implements OnDestroy {
         .subscribe(() => {
         console.log('**** RESUME STARTED****');
         this.selectedBook = this.authservice.selectedBook;
-        if (this.screenorientation.type == 'landscape-primary') {
-          this.orientation = 'landscape';
-          this.authservice.orientation = this.orientation;
-        } else {
-          this.orientation = 'portrait';
-          this.authservice.orientation = this.orientation;
-          this.maximize_screen = 0;
-        }
+        this.updateOrientation();
       });
       this.pauseListener = this.platform.pause
         .pipe(takeUntilDestroyed(this.destroyRef))
@@ -196,6 +191,49 @@ export class ReadPage implements OnDestroy {
         console.log('**** MINIMIZE STARTED****');
       });
     });
+  }
+
+  /**
+   * Syncs `orientation` (page + authservice) with the device. In portrait the
+   * maximized reading mode is turned off. Returns true when portrait.
+   * By default only 'landscape-primary' counts as landscape; pass
+   * anyLandscape to also accept 'landscape-secondary'.
+   */
+  private updateOrientation(anyLandscape = false): boolean {
+    const type = this.screenorientation.type ?? '';
+    const isLandscape = anyLandscape
+      ? type.toUpperCase().indexOf('LANDSCAPE') != -1
+      : type == 'landscape-primary';
+    this.orientation = isLandscape ? 'landscape' : 'portrait';
+    this.authservice.orientation = this.orientation;
+    if (!isLandscape) this.maximize_screen = 0;
+    return !isLandscape;
+  }
+
+  /**
+   * Shows or hides the page header (slides it off the top) and the app tab bar.
+   * The tab bar lives in the tabslink page, outside this component, so it is
+   * looked up by id and skipped safely when it isn't in the DOM.
+   */
+  private setChromeVisible(
+    visible: boolean,
+    opts: { transition?: string } = {}
+  ): void {
+    const header = this.header?.['el'];
+    if (header) {
+      if (opts.transition !== undefined) {
+        this.renderer.setStyle(header, 'transition', opts.transition);
+      }
+      this.renderer.setStyle(
+        header,
+        'top',
+        visible ? '0px' : `-${ReadPage.HEADER_HEIGHT}px`
+      );
+    }
+    const tabBar = document.getElementById('myTabBar');
+    if (tabBar) {
+      this.renderer.setStyle(tabBar, 'display', visible ? 'flex' : 'none');
+    }
   }
 
   ionViewDidLeave() {
@@ -208,17 +246,8 @@ export class ReadPage implements OnDestroy {
     this.appComponent.hidedrawermenu();
     this.popovermenu = 'read-popovermenu-hide';
     this.show_notes_pop = false;
-    if (this.screenorientation.type == 'landscape-primary') {
-      this.orientation = 'landscape';
-      this.authservice.orientation = this.orientation;
-    } else {
-      this.orientation = 'portrait';
-      this.authservice.orientation = this.orientation;
-      this.maximize_screen = 0;
-    }
-    this.renderer.setStyle(this.header['el'], 'transition', 'none');
-    this.renderer.setStyle(this.header['el'], 'top', '0px');
-    document.getElementById('myTabBar').style.display = 'flex';
+    this.updateOrientation();
+    this.setChromeVisible(true, { transition: 'none' });
 
     // Reset compare page data flag so it reloads with current chapter when navigating to compare tab
     this.authservice.dataLoadedCompare = 0;
@@ -235,17 +264,14 @@ export class ReadPage implements OnDestroy {
     this.lastScrollTop = 0;
     this.isAutoScroll = true;
     this.suppressHeaderToggleUntil = Date.now() + 1500;
-    this.renderer.setStyle(this.header['el'], 'transition', 'none');
-    this.renderer.setStyle(this.header['el'], 'top', '0px');
-    document.getElementById('myTabBar').style.display = 'flex';
+    this.setChromeVisible(true, { transition: 'none' });
 
     setTimeout(() => {
       this.isAutoScroll = false;
-      this.renderer.setStyle(
-        this.header['el'],
-        'transition',
-        'top 0.3s ease-out'
-      );
+      const header = this.header?.['el'];
+      if (header) {
+        this.renderer.setStyle(header, 'transition', 'top 0.3s ease-out');
+      }
     }, 300);
   }
 
@@ -355,19 +381,7 @@ export class ReadPage implements OnDestroy {
           console.log('Audio element configured for metadata preloading');
 
           // Prepare the audio URL
-          const audioBaseUrl = 'https://api.viviliam.com/assets/voiceover/';
-          const newAudioUrl =
-            audioBaseUrl +
-            this.authservice.defaultBibleId +
-            '_' +
-            this.authservice.defaultBibleVersionText +
-            '/' +
-            this.authservice.defaultBibleId +
-            '_' +
-            this.authservice.defaultBookNumber +
-            '_' +
-            this.authservice.defaultChapterNumber +
-            '.mp3';
+          const newAudioUrl = this.buildVoiceoverUrl();
 
           const audioEl = this.appComponent.audio.nativeElement;
 
@@ -527,14 +541,7 @@ export class ReadPage implements OnDestroy {
       this.selectedVersion = this.authservice.selectedVersion;
     }
 
-    if (this.screenorientation.type == 'landscape-primary') {
-      this.orientation = 'landscape';
-      this.authservice.orientation = this.orientation;
-    } else {
-      this.orientation = 'portrait';
-      this.authservice.orientation = this.orientation;
-      this.maximize_screen = 0;
-    }
+    this.updateOrientation();
 
     if (
       !this.appComponent.readaloud_selected ||
@@ -576,98 +583,61 @@ export class ReadPage implements OnDestroy {
     console.log('========================');
   }
 
+  /** config table id → authservice field it is loaded into. */
+  private static readonly CONFIG_KEYS = new Map<number, string>([
+    [1, 'selectedTheme'],
+    [4, 'paragraphMode'],
+    [6, 'textSize'],
+    [8, 'versenumberShow'],
+    [9, 'verseNumberSize'],
+    [10, 'lineSpacing'],
+    [11, 'dailyVerse'],
+    [12, 'dailyQuiz'],
+    [13, 'dailyQuote'],
+    [14, 'verseSpacing'],
+    [15, 'lastread_bible'],
+    [16, 'lastread_book'],
+    [17, 'lastread_chapter'],
+    [18, 'lastread_versiontext'],
+    [19, 'lastread_versescroll'],
+    [20, 'lastread_versenumber'],
+    [25, 'BSINumberShow'],
+    [26, 'userId'],
+    [27, 'userName'],
+    [29, 'BSIRedLettersShow'],
+    [30, 'CompareShowLabel'],
+    [31, 'fullscreenMode'],
+    [32, 'TextHighlightShow'],
+    [33, 'readSpeed'],
+  ]);
+
+  private static readonly LINE_SPACING_TEXT: Record<string, string> = {
+    linespacing_1: '1x',
+    linespacing_2: '1.5x',
+    linespacing_3: '2x',
+  };
+
   // Load config values (ids, URLs) from the SQLite config table
   private async loadConfigFromDatabase(): Promise<void> {
     try {
       const data = await this.database.executeSql('select * from config', []);
 
-      for (var i = 0; i < data.rows.length; i++) {
-        const configItem = data.rows.item(i);
+      for (let i = 0; i < data.rows.length; i++) {
+        const { id, value } = data.rows.item(i);
 
-        switch (configItem.id) {
-          case 1:
-            this.authservice.selectedTheme = configItem.value;
-            break;
-          case 4:
-            this.authservice.paragraphMode = configItem.value;
-            break;
-          case 6:
-            this.authservice.textSize = configItem.value;
-            break;
-          case 8:
-            this.authservice.versenumberShow = configItem.value;
-            break;
-          case 9:
-            this.authservice.verseNumberSize = configItem.value;
-            break;
-          case 10:
-            this.authservice.lineSpacing = configItem.value;
-            if (configItem.value == 'linespacing_1')
-              this.authservice.lineSpacingText = '1x';
-            else if (configItem.value == 'linespacing_2')
-              this.authservice.lineSpacingText = '1.5x';
-            else if (configItem.value == 'linespacing_3')
-              this.authservice.lineSpacingText = '2x';
-            break;
-          case 11:
-            this.authservice.dailyVerse = configItem.value;
-            break;
-          case 12:
-            this.authservice.dailyQuiz = configItem.value;
-            break;
-          case 13:
-            this.authservice.dailyQuote = configItem.value;
-            break;
-          case 14:
-            this.authservice.verseSpacing = configItem.value;
-            break;
-          case 15:
-            this.authservice.lastread_bible = configItem.value;
-            break;
-          case 16:
-            this.authservice.lastread_book = configItem.value;
-            break;
-          case 17:
-            this.authservice.lastread_chapter = configItem.value;
-            break;
-          case 18:
-            this.authservice.lastread_versiontext = configItem.value;
-            break;
-          case 19:
-            // Only on app start: after that the in-memory value is newer
-            // than the DB copy (the debounced write may not have landed).
-            if (this.authservice.appstartesstae != '1') {
-              this.authservice.lastread_versescroll = configItem.value;
-            }
-            break;
-          case 20:
-            this.authservice.lastread_versenumber = configItem.value;
-            break;
-          case 25:
-            this.authservice.BSINumberShow = configItem.value;
-            break;
-          case 26:
-            this.authservice.userId = configItem.value;
-            break;
-          case 27:
-            this.authservice.userName = configItem.value;
-            break;
-          case 29:
-            this.authservice.BSIRedLettersShow = configItem.value;
-            break;
-          case 30:
-            this.authservice.CompareShowLabel = configItem.value;
-            break;
-          case 31:
-            this.authservice.fullscreenMode = configItem.value;
-            break;
-          case 32:
-            this.authservice.TextHighlightShow = configItem.value;
-            break;
-          case 33:
-            this.authservice.readSpeed = configItem.value;
-            this.appComponent.play_speed = configItem.value;
-            break;
+        // Only on app start: after that the in-memory value is newer
+        // than the DB copy (the debounced write may not have landed).
+        if (id === 19 && this.authservice.appstartesstae == '1') continue;
+
+        const key = ReadPage.CONFIG_KEYS.get(id);
+        if (!key) continue;
+        (this.authservice as any)[key] = value;
+
+        if (id === 10) {
+          const text = ReadPage.LINE_SPACING_TEXT[value];
+          if (text) this.authservice.lineSpacingText = text;
+        } else if (id === 33) {
+          this.appComponent.play_speed = value;
         }
       }
 
@@ -872,9 +842,7 @@ export class ReadPage implements OnDestroy {
         `Bible: ${this.authservice.defaultBibleId}, Book: ${this.authservice.defaultBookNumber}, Chapter: ${this.authservice.defaultChapterNumber}`
       );
 
-      const response = await fetch(
-        `https://api.viviliam.com/assets/voiceover/${this.authservice.defaultBibleId}_${this.authservice.defaultBibleVersionText}/${this.authservice.defaultBibleId}_${this.authservice.defaultBookNumber}_${this.authservice.defaultChapterNumber}.json`
-      );
+      const response = await fetch(this.buildVoiceoverUrl('json'));
 
       if (response.ok) {
         const timespanData = await response.json();
@@ -958,17 +926,7 @@ export class ReadPage implements OnDestroy {
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe(() => {
             console.log('Orientation changed to ' + this.screenorientation.type);
-            if (
-              this.screenorientation.type.toUpperCase().indexOf('LANDSCAPE') != -1
-            ) {
-              this.orientation = 'landscape';
-              this.authservice.orientation = this.orientation;
-            } else {
-              this.orientation = 'portrait';
-              this.authservice.orientation = this.orientation;
-              this.maximize_screen = 0;
-              this.minimizeScreen();
-            }
+            if (this.updateOrientation(true)) this.minimizeScreen();
           });
       }
 
@@ -1319,49 +1277,34 @@ export class ReadPage implements OnDestroy {
 
     this.authservice.dataLoaded = 1;
   }
+  /** Converts the markers in stored verse text to HTML. */
   formatVerseText(versetext) {
-    if (
-      this.authservice.defaultBibleId == 3 &&
-      this.authservice.BSIRedLettersShow == '1' // Keep as string comparison
-    ) {
-      versetext = versetext.split('ṟ').join('<span class=showred>');
-      versetext = versetext.split('Ṟ').join('</span>');
-    }
-    if (this.authservice.defaultBibleId == 2) {
+    const bibleId = this.authservice.defaultBibleId;
+    // BSI (bible 3) red letters: ṟ…Ṟ become a red span when enabled, otherwise they are stripped.
+    // Settings are stored as strings, so compare with '1'.
+    const redLetters = bibleId == 3 && this.authservice.BSIRedLettersShow == '1';
+
+    versetext = versetext
+      .replace(/ṟ/g, redLetters ? '<span class=showred>' : '')
+      .replace(/Ṟ/g, redLetters ? '</span>' : '');
+
+    if (bibleId == 2) {
+      // [ … ] is italic text
       versetext = versetext
-        .split('[')
-        .join('<span class=' + this.authservice.globalfont + 'Italic Italic>');
-      versetext = versetext.split(']').join('</span>');
-    }
-    if (this.authservice.defaultBibleId == 3) {
-      if (this.authservice.BSINumberShow == '1')
-        versetext = versetext.split('[').join('<span class=' + 'textgrey>[');
-      else
-        versetext = versetext
-          .split('[')
-          .join('<span class=' + 'textgrey-hide>[');
-      versetext = versetext.split(']').join(']</span>');
-    }
-    versetext = versetext.split('*').join('');
-    versetext = versetext.split('␢').join('');
-
-    // IMPORTANT: Only remove the Red Letter markers if Red Letters are NOT enabled
-    if (
-      this.authservice.defaultBibleId != 3 ||
-      this.authservice.BSIRedLettersShow != '1'
-    ) {
-      versetext = versetext.split('ṟ').join('');
-      versetext = versetext.split('Ṟ').join('');
+        .replace(/\[/g, '<span class=' + this.authservice.globalfont + 'Italic Italic>')
+        .replace(/\]/g, '</span>');
+    } else if (bibleId == 3) {
+      // [ … ] stays visible but grey, or is hidden
+      const cls = this.authservice.BSINumberShow == '1' ? 'textgrey' : 'textgrey-hide';
+      versetext = versetext
+        .replace(/\[/g, '<span class=' + cls + '>[')
+        .replace(/\]/g, ']</span>');
     }
 
-    versetext = versetext.split('§').join('');
-    versetext = versetext.split('⒫').join('');
-    versetext = versetext.split('⒯').join('');
-
-    versetext = versetext.split('ḇ').join("<span class='boldtext'>");
-    versetext = versetext.split('Ḇ').join('</span>');
-
-    return versetext;
+    return versetext
+      .replace(/[*␢§⒫⒯]/g, '')
+      .replace(/ḇ/g, "<span class='boldtext'>")
+      .replace(/Ḇ/g, '</span>');
   }
   loadPrevVerse() {
     if (
@@ -1401,45 +1344,20 @@ export class ReadPage implements OnDestroy {
     ) {
       if (this.authservice.paragraphMode == 0) {
         this.authservice.verseList[index].isSelected = !isSelected;
-        this.selection = false;
-        this.authservice.selection = false;
-        this.appComponent.colorshow1 = 'hide';
-        this.appComponent.colorshow2 = 'hide';
-        this.appComponent.colorshow3 = 'hide';
-        this.appComponent.colorshow4 = 'hide';
-        this.appComponent.colorshow5 = 'hide';
-        this.appComponent.colorshow6 = 'hide';
-        this.appComponent.colorshow7 = 'hide';
-        this.appComponent.colorshow8 = 'hide';
-        this.appComponent.colorshow9 = 'hide';
-        this.appComponent.colorshow10 = 'hide';
+        const selectedVerses = this.authservice.verseList.filter(
+          (v) => v.isSelected
+        );
+        this.selection = selectedVerses.length > 0;
+        this.authservice.selection = this.selection;
 
-        for (var i = 0; i < this.authservice.verseList.length; i++) {
-          if (this.authservice.verseList[i].isSelected) {
-            this.selection = true;
-            this.authservice.selection = true;
-            if (this.authservice.verseList[i].textHighlight == 'color1')
-              this.appComponent.colorshow1 = 'show';
-
-            if (this.authservice.verseList[i].textHighlight == 'color2')
-              this.appComponent.colorshow2 = 'show';
-            if (this.authservice.verseList[i].textHighlight == 'color3')
-              this.appComponent.colorshow3 = 'show';
-            if (this.authservice.verseList[i].textHighlight == 'color4')
-              this.appComponent.colorshow4 = 'show';
-            if (this.authservice.verseList[i].textHighlight == 'color5')
-              this.appComponent.colorshow5 = 'show';
-            if (this.authservice.verseList[i].textHighlight == 'color6')
-              this.appComponent.colorshow6 = 'show';
-            if (this.authservice.verseList[i].textHighlight == 'color7')
-              this.appComponent.colorshow7 = 'show';
-            if (this.authservice.verseList[i].textHighlight == 'color8')
-              this.appComponent.colorshow8 = 'show';
-            if (this.authservice.verseList[i].textHighlight == 'color9')
-              this.appComponent.colorshow9 = 'show';
-            if (this.authservice.verseList[i].textHighlight == 'color10')
-              this.appComponent.colorshow10 = 'show';
-          }
+        // Show colorshowN for each highlight colour used by a selected verse
+        const usedColors = new Set(selectedVerses.map((v) => v.textHighlight));
+        for (let n = 1; n <= 10; n++) {
+          (this.appComponent as any)['colorshow' + n] = usedColors.has(
+            'color' + n
+          )
+            ? 'show'
+            : 'hide';
         }
         if (this.authservice.selection) {
 
@@ -1452,11 +1370,7 @@ export class ReadPage implements OnDestroy {
           this.showBottomNav = 'opacityshow';
           this.appComponent.drawer = 'drawerhide';
         }
-        var selectedCount = 0;
-        for (var i = 0; i < this.authservice.verseList.length; i++) {
-          if (this.authservice.verseList[i].isSelected) selectedCount++;
-        }
-        if (selectedCount == 1) {
+        if (selectedVerses.length == 1) {
           this.appComponent.drawermenu_options_enabledstate =
             'enabled-drawermenu';
         } else {
@@ -1536,43 +1450,32 @@ export class ReadPage implements OnDestroy {
       }, 100);
     }
   }
-  async setTotalChapters(): Promise<void> {
+  /**
+   * Refreshes totalChapters for the current book.
+   * With gotoLast, also moves the reading position to verse 1 of the book's last chapter.
+   */
+  async setTotalChapters(gotoLast = false): Promise<void> {
     try {
       const data = await this.database.executeSql(
         'SELECT max(cnumber) totalchapters FROM vers where bibleid =? and booknumber=? ',
         [this.authservice.defaultBibleId, this.authservice.defaultBookNumber]
       );
       this.totalChapters = data.rows.item(0).totalchapters;
-      this.authservice.totalChapters = data.rows.item(0).totalchapters;
-      console.log(
-        'Total chapters updated for book',
-        this.authservice.defaultBookNumber,
-        ':',
-        this.totalChapters
-      );
-    } catch (e) {
-      console.log('Error in setTotalChapters: ' + JSON.stringify(e));
-    }
-  }
-  async setTotalChaptersGotoLast(): Promise<void> {
-    try {
-      const data = await this.database.executeSql(
-        'SELECT max(cnumber) totalchapters FROM vers where bibleid =? and booknumber=? ',
-        [this.authservice.defaultBibleId, this.authservice.defaultBookNumber]
-      );
-      this.totalChapters = data.rows.item(0).totalchapters;
-      this.authservice.defaultVersNumber = 1;
-      this.authservice.defaultChapterNumber = this.totalChapters;
-      this.currentChapter = this.totalChapters;
+      this.authservice.totalChapters = this.totalChapters;
+      if (gotoLast) {
+        this.authservice.defaultVersNumber = 1;
+        this.authservice.defaultChapterNumber = this.totalChapters;
+        this.currentChapter = this.totalChapters;
+      }
       console.log(
         'Total chapters updated for book',
         this.authservice.defaultBookNumber,
         ':',
         this.totalChapters,
-        '- navigating to last chapter'
+        gotoLast ? '- navigating to last chapter' : ''
       );
     } catch (e) {
-      console.log('Error in setTotalChaptersGotoLast: ' + JSON.stringify(e));
+      console.log('Error in setTotalChapters: ' + JSON.stringify(e));
     }
   }
   async setTotalBooks(): Promise<void> {
@@ -1646,423 +1549,182 @@ export class ReadPage implements OnDestroy {
     }
   }
 
-  // Update your gotoNextVers method to preserve highlight setting:
+  /** Voice-over file (mp3 audio or json verse timings) for the current chapter. */
+  private buildVoiceoverUrl(ext: 'mp3' | 'json' = 'mp3'): string {
+    const {
+      defaultBibleId,
+      defaultBibleVersionText,
+      defaultBookNumber,
+      defaultChapterNumber,
+    } = this.authservice;
+    return `https://api.viviliam.com/assets/voiceover/${defaultBibleId}_${defaultBibleVersionText}/${defaultBibleId}_${defaultBookNumber}_${defaultChapterNumber}.${ext}`;
+  }
+
+  /**
+   * Shared start of next/previous navigation. Returns the highlight setting to
+   * restore afterwards, or null when navigation is not allowed right now.
+   */
+  private beginNavigation(): { highlight: any } | null {
+    const allowed =
+      (this.showBottomNav != 'opacityhide' &&
+        this.appComponent.audio_panel != 'audio-panel-show') ||
+      this.appComponent.audio_panel == 'audio-panel-show';
+    if (!allowed) return null;
+
+    this.show_notes_pop = false;
+    this.isNavigated = true;
+    this.appComponent.navInprogress = 1;
+
+    // Store the current highlight preference before navigation
+    const highlight = this.appComponent.readaloud_selected;
+
+    // Clear the progress interval before navigation
+    if (this.progressInterval) {
+      clearInterval(this.progressInterval);
+      this.progressInterval = null;
+    }
+
+    if (this.appComponent.isAudioPlaying == 0) this.appComponent.stopAudio();
+
+    // Sync currentChapter and currentBook with authservice values first,
+    // so we work from the actual current position
+    this.currentChapter = this.authservice.defaultChapterNumber;
+    this.currentBook = this.authservice.defaultBookNumber;
+    console.log(
+      'Navigation start - Bible:',
+      this.authservice.defaultBibleId,
+      this.authservice.defaultBibleVersionText,
+      'Book:',
+      this.currentBook,
+      'Chapter:',
+      this.currentChapter,
+      'isAudioPlaying:',
+      this.appComponent.isAudioPlaying
+    );
+    return { highlight };
+  }
+
+  /** Used when there is nowhere to navigate: undo beginNavigation's side effects. */
+  private cancelNavigation(message: string): void {
+    this.appComponent.navInprogress = 0;
+    this.startProgressVoiceOver();
+    this.authservice.showAlert('', '', message);
+  }
+
+  /**
+   * Moves to verse 1 of the given chapter ('last' = the book's last chapter),
+   * switches the voice-over audio to it and reloads the verses.
+   */
+  private async navigateToChapter(
+    book: number,
+    chapter: number | 'last',
+    highlight: any
+  ): Promise<void> {
+    const bookChanged = book != this.authservice.defaultBookNumber;
+    this.currentBook = book;
+    this.authservice.defaultBookNumber = book;
+    this.authservice.defaultVersNumber = 1;
+
+    if (chapter === 'last') {
+      await this.setTotalChapters(true);
+    } else {
+      this.currentChapter = chapter;
+      this.authservice.defaultChapterNumber = chapter;
+      if (bookChanged) await this.setTotalChapters();
+    }
+
+    this.authservice.scrollmode = 'NEW';
+    this.appComponent.hidedrawermenu();
+
+    // Stop audio and update source BEFORE loading verses
+    const wasPlaying = this.appComponent.isAudioPlaying == 1;
+    if (wasPlaying) this.appComponent.audio.nativeElement.pause();
+
+    // Clear old timespan data immediately to prevent wrong verse highlighting
+    this.appComponent.timeSpan = [];
+    this.appComponent.timeSpanBook = null;
+    this.appComponent.timeSpanChapter = null;
+
+    const newAudioUrl = this.buildVoiceoverUrl();
+    console.log('Navigating to', book, this.authservice.defaultChapterNumber, newAudioUrl);
+    this.appComponent.audioid = newAudioUrl;
+    this.appComponent.audio.nativeElement.src = newAudioUrl;
+    this.appComponent.audio.nativeElement.load();
+    this.appComponent.audio.nativeElement.currentTime = 0;
+    this.appComponent.audioCurrentTimeSeconds = 0;
+    this.appComponent.audioCurrentTime = '0:00';
+    this.appComponent.audioState = 'NOTSTARTED';
+
+    // Load the verses only now, so getVers sees the new chapter and audio URL.
+    // getVers also sets showPrevNav/showNextNav.
+    await this.getVers();
+
+    if (wasPlaying) {
+      setTimeout(() => {
+        this.appComponent.StartAudio(1);
+        setTimeout(() => {
+          this.appComponent.ContinuePayAudio();
+        }, 600);
+      }, 300);
+    } else {
+      // Just initialize audio source without playing
+      this.appComponent.StartAudio(1);
+    }
+
+    // Restore the highlight preference after navigation
+    this.appComponent.readaloud_selected = highlight;
+    this.appComponent.navInprogress = 0;
+
+    // Restart the progress interval after a delay to ensure everything is loaded
+    setTimeout(() => {
+      this.startProgressVoiceOver();
+    }, 1000);
+  }
+
   async gotoNextVers() {
-    if (
-      (this.showBottomNav != 'opacityhide' &&
-        this.appComponent.audio_panel != 'audio-panel-show') ||
-      this.appComponent.audio_panel == 'audio-panel-show'
-    ) {
-      this.show_notes_pop = false;
-      this.isNavigated = true;
-      this.appComponent.navInprogress = 1;
+    const nav = this.beginNavigation();
+    if (!nav) return;
 
-      // Store the current highlight preference before navigation
-      const currentHighlightSetting = this.appComponent.readaloud_selected;
+    // Always refresh totalChapters so stale data can't cause wrong navigation
+    await this.setTotalChapters();
 
-      // Clear the progress interval before navigation
-      if (this.progressInterval) {
-        clearInterval(this.progressInterval);
-        this.progressInterval = null;
-      }
-
-      if (this.appComponent.isAudioPlaying == 0) this.appComponent.stopAudio();
-
-      console.log('=== NAVIGATION DEBUG ===');
-      console.log('Bible ID:', this.authservice.defaultBibleId);
-      console.log('Bible Version:', this.authservice.defaultBibleVersionText);
-      console.log(
-        'Current Book:',
+    if (Number(this.currentChapter) < Number(this.totalChapters)) {
+      await this.navigateToChapter(
         this.currentBook,
-        'Total Books:',
-        this.totalBooks
+        Number(this.currentChapter) + 1,
+        nav.highlight
       );
-      console.log(
-        'Current Chapter:',
-        this.currentChapter,
-        'Total Chapters:',
-        this.totalChapters
-      );
-      console.log('defaultBookNumber:', this.authservice.defaultBookNumber);
-      console.log(
-        'defaultChapterNumber:',
-        this.authservice.defaultChapterNumber
-      );
-      console.log('isAudioPlaying:', this.appComponent.isAudioPlaying);
-      console.log('navInprogress:', this.appComponent.navInprogress);
+      return;
+    }
 
-      // Sync currentChapter and currentBook with authservice values FIRST
-      // This ensures we're working with the actual current position
-      this.currentChapter = this.authservice.defaultChapterNumber;
-      this.currentBook = this.authservice.defaultBookNumber;
-      console.log(
-        'After sync - currentChapter:',
-        this.currentChapter,
-        'currentBook:',
-        this.currentBook
-      );
-
-      // Always refresh totalChapters before navigation decision
-      // This prevents stale data from causing incorrect navigation
-      await this.setTotalChapters();
-      console.log('Refreshed Total Chapters:', this.totalChapters);
-
-      if (this.currentChapter < this.totalChapters) {
-        console.log('✓ Navigating to next chapter within same book');
-        this.showPrevNav = 'showfull';
-        this.currentChapter++;
-        this.authservice.defaultChapterNumber = this.currentChapter;
-        // getVers() sets showNextNav/showPrevNav for the end of the Bible
-        this.authservice.defaultVersNumber = 1;
-
-        this.authservice.scrollmode = 'NEW';
-        this.appComponent.hidedrawermenu();
-
-        // Stop audio and update source BEFORE loading verses
-        const wasPlaying = this.appComponent.isAudioPlaying == 1;
-        if (wasPlaying) {
-          console.log('Stopping audio before chapter change');
-          this.appComponent.audio.nativeElement.pause();
-        }
-
-        // CRITICAL: Clear old timespan data immediately to prevent wrong verse highlighting
-        this.appComponent.timeSpan = [];
-        this.appComponent.timeSpanBook = null;
-        this.appComponent.timeSpanChapter = null;
-        console.log('Cleared old timespan data and tracking variables');
-
-        // Update audio source URL immediately for new chapter
-        const newAudioUrl = `https://api.viviliam.com/assets/voiceover/${this.authservice.defaultBibleId}_${this.authservice.defaultBibleVersionText}/${this.authservice.defaultBibleId}_${this.authservice.defaultBookNumber}_${this.authservice.defaultChapterNumber}.mp3`;
-        console.log('Updating audio URL to:', newAudioUrl);
-        this.appComponent.audioid = newAudioUrl;
-        this.appComponent.audio.nativeElement.src = newAudioUrl;
-        this.appComponent.audio.nativeElement.load();
-        this.appComponent.audio.nativeElement.currentTime = 0;
-        this.appComponent.audioCurrentTimeSeconds = 0;
-        this.appComponent.audioCurrentTime = '0:00';
-        this.appComponent.audioState = 'NOTSTARTED';
-
-        await this.getVers();
-
-        // Restart audio if it was playing
-        if (wasPlaying) {
-          console.log('Restarting audio with new chapter');
-          setTimeout(() => {
-            this.appComponent.StartAudio(1);
-            setTimeout(() => {
-              this.appComponent.ContinuePayAudio();
-            }, 600);
-          }, 300);
-        } else {
-          // Just initialize audio source without playing
-          this.appComponent.StartAudio(1);
-        }
-
-        // Restore the highlight preference after navigation
-        this.appComponent.readaloud_selected = currentHighlightSetting;
-
-        // Reset navigation flag
-        this.appComponent.navInprogress = 0;
-        console.log('✓ Navigation to next chapter complete');
-
-        // Restart the progress interval after a delay to ensure everything is loaded
-        setTimeout(() => {
-          this.startProgressVoiceOver();
-        }, 1000); // Increased delay to 1000ms
-      } else {
-        console.log('✓ At last chapter, checking for next book');
-        console.log(
-          'Current defaultBookNumber before query:',
-          this.authservice.defaultBookNumber
-        );
-
-        // Get the actual next book number from database
-        const nextBookNumber = await this.getNextBookNumber();
-        console.log('getNextBookNumber returned:', nextBookNumber);
-
-        if (nextBookNumber !== null) {
-          console.log(
-            '✓ Navigating to next book from',
-            this.authservice.defaultBookNumber,
-            'to',
-            nextBookNumber
-          );
-          this.currentBook = nextBookNumber;
-          this.authservice.defaultBookNumber = nextBookNumber;
-          this.currentChapter = 1;
-          this.authservice.defaultChapterNumber = 1;
-          this.authservice.defaultVersNumber = 1;
-
-          console.log(
-            'Updated values - Book:',
-            this.authservice.defaultBookNumber,
-            'Chapter:',
-            this.authservice.defaultChapterNumber
-          );
-
-          // Wait for total chapters to be updated before proceeding
-          await this.setTotalChapters();
-          console.log('Total chapters for new book:', this.totalChapters);
-
-          this.authservice.scrollmode = 'NEW';
-          this.appComponent.hidedrawermenu();
-
-          // Stop audio and update source BEFORE loading verses
-          const wasPlaying = this.appComponent.isAudioPlaying == 1;
-          if (wasPlaying) {
-            console.log('Stopping audio before book change');
-            this.appComponent.audio.nativeElement.pause();
-          }
-
-          // CRITICAL: Clear old timespan data immediately to prevent wrong verse highlighting
-          this.appComponent.timeSpan = [];
-          this.appComponent.timeSpanBook = null;
-          this.appComponent.timeSpanChapter = null;
-          console.log('Cleared old timespan data and tracking variables');
-
-          // Update audio source URL immediately for new book
-          const newAudioUrl = `https://api.viviliam.com/assets/voiceover/${this.authservice.defaultBibleId}_${this.authservice.defaultBibleVersionText}/${this.authservice.defaultBibleId}_${this.authservice.defaultBookNumber}_${this.authservice.defaultChapterNumber}.mp3`;
-          console.log('Updating audio URL to:', newAudioUrl);
-          this.appComponent.audioid = newAudioUrl;
-          this.appComponent.audio.nativeElement.src = newAudioUrl;
-          this.appComponent.audio.nativeElement.load();
-          this.appComponent.audio.nativeElement.currentTime = 0;
-          this.appComponent.audioCurrentTimeSeconds = 0;
-          this.appComponent.audioCurrentTime = '0:00';
-          this.appComponent.audioState = 'NOTSTARTED';
-
-          console.log(
-            'About to call getVers() with Book:',
-            this.authservice.defaultBookNumber,
-            'Chapter:',
-            this.authservice.defaultChapterNumber
-          );
-          await this.getVers();
-
-          // Restart audio if it was playing
-          if (wasPlaying) {
-            console.log('Restarting audio with new book');
-            setTimeout(() => {
-              this.appComponent.StartAudio(1);
-              setTimeout(() => {
-                this.appComponent.ContinuePayAudio();
-              }, 600);
-            }, 300);
-          } else {
-            // Just initialize audio source without playing
-            this.appComponent.StartAudio(1);
-          }
-
-          // Restore the highlight preference after navigation
-          this.appComponent.readaloud_selected = currentHighlightSetting;
-
-          // Reset navigation flag
-          this.appComponent.navInprogress = 0;
-          console.log('✓ Navigation to next book complete');
-
-          // Restart the progress interval after a delay to ensure everything is loaded
-          setTimeout(() => {
-            this.startProgressVoiceOver();
-          }, 1000); // Increased delay to 1000ms
-        } else {
-          console.log('✗ End of bible reached');
-          this.authservice.showAlert('', '', 'End of bible');
-        }
-      }
+    const nextBookNumber = await this.getNextBookNumber();
+    if (nextBookNumber !== null) {
+      await this.navigateToChapter(nextBookNumber, 1, nav.highlight);
+    } else {
+      this.cancelNavigation('End of bible');
     }
   }
 
-  // Update your gotoPrevVers method to preserve highlight setting:
   async gotoPrevVers() {
-    if (
-      (this.showBottomNav != 'opacityhide' &&
-        this.appComponent.audio_panel != 'audio-panel-show') ||
-      this.appComponent.audio_panel == 'audio-panel-show'
-    ) {
-      this.show_notes_pop = false;
-      this.isNavigated = true;
-      this.appComponent.navInprogress = 1;
+    const nav = this.beginNavigation();
+    if (!nav) return;
 
-      // Store the current highlight preference before navigation
-      const currentHighlightSetting = this.appComponent.readaloud_selected;
-
-      // Clear the progress interval before navigation
-      if (this.progressInterval) {
-        clearInterval(this.progressInterval);
-        this.progressInterval = null;
-      }
-
-      if (this.appComponent.isAudioPlaying == 0) this.appComponent.stopAudio();
-
-      console.log('=== PREVIOUS NAV DEBUG ===');
-      console.log('Bible ID:', this.authservice.defaultBibleId);
-      console.log(
-        'Before sync - currentChapter:',
-        this.currentChapter,
-        'currentBook:',
-        this.currentBook
+    if (Number(this.currentChapter) > 1) {
+      await this.navigateToChapter(
+        this.currentBook,
+        Number(this.currentChapter) - 1,
+        nav.highlight
       );
-      console.log('defaultBookNumber:', this.authservice.defaultBookNumber);
-      console.log(
-        'defaultChapterNumber:',
-        this.authservice.defaultChapterNumber
-      );
+      return;
+    }
 
-      // Sync currentChapter and currentBook with authservice values FIRST
-      this.currentChapter = this.authservice.defaultChapterNumber;
-      this.currentBook = this.authservice.defaultBookNumber;
-      console.log(
-        'After sync - currentChapter:',
-        this.currentChapter,
-        'currentBook:',
-        this.currentBook
-      );
-
-      if (this.currentChapter > 1) {
-        this.showPrevNav = 'showfull';
-        this.currentChapter--;
-        this.authservice.defaultChapterNumber = this.currentChapter;
-        if (this.currentChapter == 1) {
-          if (this.currentBook == 1) {
-            this.showPrevNav = 'showopacity';
-            this.showNextNav = 'showfull';
-          }
-        }
-        this.authservice.defaultVersNumber = 1;
-
-        this.authservice.scrollmode = 'NEW';
-        this.appComponent.hidedrawermenu();
-
-        // Stop audio and update source BEFORE loading verses
-        const wasPlaying = this.appComponent.isAudioPlaying == 1;
-        if (wasPlaying) {
-          console.log('Stopping audio before previous chapter');
-          this.appComponent.audio.nativeElement.pause();
-        }
-
-        // CRITICAL: Clear old timespan data immediately to prevent wrong verse highlighting
-        this.appComponent.timeSpan = [];
-        this.appComponent.timeSpanBook = null;
-        this.appComponent.timeSpanChapter = null;
-        console.log('Cleared old timespan data and tracking variables');
-
-        // Update audio source URL immediately for previous chapter
-        const newAudioUrl = `https://api.viviliam.com/assets/voiceover/${this.authservice.defaultBibleId}_${this.authservice.defaultBibleVersionText}/${this.authservice.defaultBibleId}_${this.authservice.defaultBookNumber}_${this.authservice.defaultChapterNumber}.mp3`;
-        console.log('Updating audio URL to:', newAudioUrl);
-        this.appComponent.audioid = newAudioUrl;
-        this.appComponent.audio.nativeElement.src = newAudioUrl;
-        this.appComponent.audio.nativeElement.load();
-        this.appComponent.audio.nativeElement.currentTime = 0;
-        this.appComponent.audioCurrentTimeSeconds = 0;
-        this.appComponent.audioCurrentTime = '0:00';
-        this.appComponent.audioState = 'NOTSTARTED';
-
-        await this.getVers();
-
-        // Restart audio if it was playing
-        if (wasPlaying) {
-          console.log('Restarting audio with previous chapter');
-          setTimeout(() => {
-            this.appComponent.StartAudio(1);
-            setTimeout(() => {
-              this.appComponent.ContinuePayAudio();
-            }, 600);
-          }, 300);
-        } else {
-          // Just initialize audio source without playing
-          this.appComponent.StartAudio(1);
-        }
-
-        // Restore the highlight preference after navigation
-        this.appComponent.readaloud_selected = currentHighlightSetting;
-
-        // Reset navigation flag
-        this.appComponent.navInprogress = 0;
-
-        // Restart the progress interval after a delay to ensure everything is loaded
-        setTimeout(() => {
-          this.startProgressVoiceOver();
-        }, 1000); // Increased delay to 1000ms
-      } else {
-        // Get the actual previous book number from database
-        const prevBookNumber = await this.getPreviousBookNumber();
-
-        if (prevBookNumber !== null) {
-          this.currentBook = prevBookNumber;
-          this.authservice.defaultBookNumber = prevBookNumber;
-
-          this.authservice.defaultVersNumber = 1;
-          this.authservice.scrollmode = 'NEW';
-
-          // Stop audio BEFORE loading verses
-          const wasPlaying = this.appComponent.isAudioPlaying == 1;
-          if (wasPlaying) {
-            console.log('Stopping audio before previous book');
-            this.appComponent.audio.nativeElement.pause();
-          }
-
-          // CRITICAL: Clear old timespan data immediately to prevent wrong verse highlighting
-          this.appComponent.timeSpan = [];
-          this.appComponent.timeSpanBook = null;
-          this.appComponent.timeSpanChapter = null;
-          console.log('Cleared old timespan data and tracking variables');
-
-          // First, get the total chapters and update chapter number to last chapter
-          await this.setTotalChaptersGotoLast();
-
-          // NOW construct the audio URL with the correct chapter number (last chapter)
-          const newAudioUrl = `https://api.viviliam.com/assets/voiceover/${this.authservice.defaultBibleId}_${this.authservice.defaultBibleVersionText}/${this.authservice.defaultBibleId}_${this.authservice.defaultBookNumber}_${this.authservice.defaultChapterNumber}.mp3`;
-          console.log('Updating audio URL to:', newAudioUrl);
-          console.log(
-            'Book:',
-            this.authservice.defaultBookNumber,
-            'Chapter:',
-            this.authservice.defaultChapterNumber
-          );
-          this.appComponent.audioid = newAudioUrl;
-          this.appComponent.audio.nativeElement.src = newAudioUrl;
-          this.appComponent.audio.nativeElement.load();
-          this.appComponent.audio.nativeElement.currentTime = 0;
-          this.appComponent.audioCurrentTimeSeconds = 0;
-          this.appComponent.audioCurrentTime = '0:00';
-          this.appComponent.audioState = 'NOTSTARTED';
-
-          this.appComponent.hidedrawermenu();
-
-          // Load the verses only now, so getVers sees the new chapter and audio URL
-          await this.getVers();
-
-          // Restart audio if it was playing
-          if (wasPlaying) {
-            console.log('Restarting audio with previous book');
-            setTimeout(() => {
-              this.appComponent.StartAudio(1);
-              setTimeout(() => {
-                this.appComponent.ContinuePayAudio();
-              }, 600);
-            }, 300);
-          } else {
-            // Just initialize audio source without playing
-            this.appComponent.StartAudio(1);
-          }
-
-          // Restore the highlight preference after navigation
-          this.appComponent.readaloud_selected = currentHighlightSetting;
-
-          // Reset navigation flag
-          this.appComponent.navInprogress = 0;
-
-          // Restart the progress interval after a delay to ensure everything is loaded
-          setTimeout(() => {
-            this.startProgressVoiceOver();
-          }, 1000); // Increased delay to 1000ms
-        } else {
-          this.authservice.showAlert('', '', 'Begining of the Bible');
-        }
-      }
+    const prevBookNumber = await this.getPreviousBookNumber();
+    if (prevBookNumber !== null) {
+      await this.navigateToChapter(prevBookNumber, 'last', nav.highlight);
+    } else {
+      this.cancelNavigation('Begining of the Bible');
     }
   }
-
 
   public handleScroll(event): void {
     const isRestoringScroll =
@@ -2075,8 +1737,7 @@ export class ReadPage implements OnDestroy {
     }
 
     if (isRestoringScroll || event.detail.scrollTop <= 2) {
-      this.renderer.setStyle(this.header['el'], 'top', '0px');
-      document.getElementById('myTabBar').style.display = 'flex';
+      this.setChromeVisible(true);
       this.showBottomNav = 'opacityshow';
       this.lastScrollTop = event.detail.scrollTop;
       return;
@@ -2099,32 +1760,12 @@ export class ReadPage implements OnDestroy {
       this.authservice.fullscreenMode == 1 &&
       !this.isAutoScroll
     ) {
-      const headerHeight = 76; // Explicit header height
-
-      if (this.lastScrollTop < event.detail.scrollTop) {
-        // Scrolling down - hide header
-        this.renderer.setStyle(this.header['el'], 'top', `-${headerHeight}px`);
-        this.renderer.setStyle(
-          this.header['el'],
-          'transition',
-          'top 0.3s ease-out'
-        );
-        document.getElementById('myTabBar').style.display = 'none';
-        this.showBottomNav = 'opacityhide';
-      } else {
-        // Scrolling up - show header
-        this.renderer.setStyle(this.header['el'], 'top', '0px');
-        this.renderer.setStyle(
-          this.header['el'],
-          'transition',
-          'top 0.3s ease-out'
-        );
-        document.getElementById('myTabBar').style.display = 'flex';
-        this.showBottomNav = 'opacityshow';
-      }
+      // Scrolling down hides the header and tab bar; scrolling up shows them
+      const visible = this.lastScrollTop >= event.detail.scrollTop;
+      this.setChromeVisible(visible, { transition: 'top 0.3s ease-out' });
+      this.showBottomNav = visible ? 'opacityshow' : 'opacityhide';
     } else if (this.maximize_screen == 0) {
-      this.renderer.setStyle(this.header['el'], 'top', '0px');
-      document.getElementById('myTabBar').style.display = 'flex';
+      this.setChromeVisible(true);
       this.showBottomNav = 'opacityshow';
     }
 
@@ -2204,14 +1845,12 @@ export class ReadPage implements OnDestroy {
   }
   maximizeScreen() {
     this.maximize_screen = 1;
-    this.renderer.setStyle(this.header['el'], 'top', '-76px');
-    document.getElementById('myTabBar').style.display = 'none';
+    this.setChromeVisible(false);
     this.showBottomNav = 'opacityhide';
   }
   minimizeScreen() {
     this.maximize_screen = 0;
-    this.renderer.setStyle(this.header['el'], 'top', '0px');
-    document.getElementById('myTabBar').style.display = 'flex';
+    this.setChromeVisible(true);
     this.showBottomNav = 'opacityshow';
   }
 

@@ -4,7 +4,7 @@
 
 How to use: change `- [ ]` to `- [x]` when a task is done. Work through the phases in order. Each candidate was checked against `read.page.html` and the rest of the codebase.
 
-**Progress:** 49 / 68 done
+**Progress:** 59 / 68 done
 
 ---
 
@@ -90,16 +90,16 @@ How to use: change `- [ ]` to `- [x]` when a task is done. Work through the phas
 - [x] Done with the shared `writeConfigValues()` helper, which `saveCurrentState` also uses. `getVers` last-read update (`read.page.ts:1230`, the `var qry`/`qry2`/`qry3`… block for config ids 15–17 and up): use `?` parameters and one `executeSet` transaction, like `saveCurrentState`. Better still, reuse a shared helper so both places write the reading position the same way.
 
 ### 3.2 Refactors
-- [ ] Extract `navigateToChapter(book, chapter, { gotoLast? })` to replace the 4 duplicate blocks in `gotoNextVers` (lines 1721–1957) and `gotoPrevVers` (lines 1960–2146). This saves about 300 lines.
-- [ ] Extract `buildVoiceoverUrl()` to replace the 6 places that build the URL.
-- [ ] Merge `setTotalChapters` and `setTotalChaptersGotoLast` using a flag.
-- [ ] Extract `updateOrientation()`, which is repeated about 4 times.
-- [ ] Add a `setChromeVisible(visible)` helper for the header and tab bar.
-- [ ] Replace the 6 calls to `document.getElementById('myTabBar')` with `ViewChild` or `Renderer2`, null-safe.
-- [ ] Replace the `colorshow1..10` if/else chain with a loop or array.
-- [ ] Use a regex or lookup map in `formatVerseText`. (`formatShareText` was removed in Phase 1.)
-- [ ] Use an id→key map in `loadConfigFromDatabase`.
-- [ ] Use `.filter(v => v.selected).length` for `selectedCount`.
+- [x] Extract `navigateToChapter(book, chapter, { gotoLast? })` to replace the 4 duplicate blocks in `gotoNextVers` (lines 1721–1957) and `gotoPrevVers` (lines 1960–2146). This saves about 300 lines. Done as `navigateToChapter(book, chapter | 'last', highlight)` plus `beginNavigation()` / `cancelNavigation()`. Also fixes `navInprogress` staying at 1 (and the progress interval never restarting) at the end and start of the Bible.
+- [x] Extract `buildVoiceoverUrl()` to replace the 6 places that build the URL. Takes `'mp3' | 'json'`; covers navigation, `ionViewDidEnter` and `loadAudioTimespan`.
+- [x] Merge `setTotalChapters` and `setTotalChaptersGotoLast` using a flag. Done as `setTotalChapters(gotoLast = false)`.
+- [x] Extract `updateOrientation()`, which is repeated about 4 times. Done as `updateOrientation(anyLandscape = false): boolean`.
+- [x] Add a `setChromeVisible(visible)` helper for the header and tab bar. Done as `setChromeVisible(visible, { transition? })` with `HEADER_HEIGHT = 76`.
+- [x] Replace the 6 calls to `document.getElementById('myTabBar')` with `ViewChild` or `Renderer2`, null-safe. The tab bar lives in `tabslink.page`, so `ViewChild` can't reach it; there is now one null-safe `getElementById` inside `setChromeVisible`, styled through `Renderer2`.
+- [x] Replace the `colorshow1..10` if/else chain with a loop or array. Uses a `Set` of highlight colours plus a 1..10 loop.
+- [x] Use a regex or lookup map in `formatVerseText`. (`formatShareText` was removed in Phase 1.)
+- [x] Use an id→key map in `loadConfigFromDatabase`. Done with `CONFIG_KEYS` (Map) and `LINE_SPACING_TEXT`; ids 10, 19 and 33 keep their extra handling.
+- [x] Use `.filter(v => v.selected).length` for `selectedCount`. The model field is `isSelected`.
 - [ ] Phase 3 check: next and previous work across a chapter boundary, a book boundary, Genesis 1 and Revelation 22
 
 ---
