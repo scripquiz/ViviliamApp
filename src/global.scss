@@ -33,12 +33,6 @@ body {
   padding-right: env(safe-area-inset-right);
 }
 
-/* Override for components that need full screen */
-.full-screen {
-  padding: 0 !important;
-  margin-top: calc(-1 * env(safe-area-inset-top)) !important;
-}
-
 /* Ensure Ionic content respects safe areas */
 ion-content {
   --padding-bottom: env(safe-area-inset-bottom);
@@ -94,8 +88,7 @@ body.dark-theme {
 /* Apply dark mode to all Ionic components */
 body.dark-theme,
 body.dark-theme ion-app,
-body.dark-theme ion-content,
-body.dark-theme ion-page {
+body.dark-theme ion-content {
   --ion-background-color: #1a1a1a !important;
   --ion-text-color: #e0e0e0 !important;
 }
@@ -111,11 +104,6 @@ body.dark-theme {
   ion-content {
     --background: var(--app-background) !important;
     --color: var(--app-text-primary) !important;
-    background: var(--app-background) !important;
-    color: var(--app-text-primary) !important;
-  }
-
-  ion-page {
     background: var(--app-background) !important;
     color: var(--app-text-primary) !important;
   }
@@ -257,8 +245,7 @@ body.dark-theme {
 
   /* Drawer menus */
   .drawer-font-show,
-  .drawer-read-show,
-  .drawer-colors-show {
+  .drawer-read-show {
     background-color: var(--app-card-background) !important;
     color: var(--app-text-primary) !important;
   }
@@ -609,12 +596,6 @@ ion-item {
     height: 48px;
   }
 
-  .custom-alert-with-header {
-    .alert-message {
-      color: #222222;
-    }
-  }
-
   button.alert-button:nth-child(2) {
     color: #006666;
     font-size: 14px;
@@ -622,6 +603,10 @@ ion-item {
     width: 100px;
     height: 48px;
   }
+}
+
+.custom-alert-with-header .alert-message {
+  color: #222222;
 }
 
 ion-range::part(tick-active) {
@@ -674,19 +659,6 @@ input {
 textarea {
   caret-color: #000 !important;
   padding-top: 0px !important;
-}
-
-ion-modal {
-  &.bottom-end {
-    align-items: flex-end;
-    --height: auto;
-
-    .ion-page {
-      position: relative;
-      display: block;
-      contain: content;
-    }
-  }
 }
 
 /* Audio slider styles - Global to prevent color change on navigation */
