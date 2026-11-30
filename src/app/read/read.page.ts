@@ -2,13 +2,16 @@ import {
   ViewEncapsulation,
   Renderer2,
   ChangeDetectionStrategy,
+  DestroyRef,
   inject,
 } from '@angular/core';
 import { Component, OnDestroy, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import {
   DatabaseService,
   DatabaseConnection,
+  SqlParam,
 } from 'src/app/services/database.service';
 import {
   Platform,
@@ -70,6 +73,7 @@ export class ReadPage implements OnDestroy {
   authservice = inject(AuthserviceProvider);
   navctrl = inject(NavController);
   private audioFocusService = inject(AudioFocusService);
+  private destroyRef = inject(DestroyRef);
 
   @ViewChild(IonContent, { static: false }) content: IonContent;
   @ViewChild('header') header: HTMLElement;
@@ -111,7 +115,7 @@ export class ReadPage implements OnDestroy {
   public pauseListener: any;
   public selected_verse_notes: any;
   public selected_verse_notes_id: any;
-  public show_notes_pop: any = 0;
+  public show_notes_pop = false;
   public is_audio_available: any = 0;
   public online: any = true;
   public isAutoScroll: any = false;
@@ -119,6 +123,11 @@ export class ReadPage implements OnDestroy {
   public maximize_screen: any = 0;
   private suppressHeaderToggleUntil = 0;
   private progressInterval: any;
+  private orientationSubscribed = false;
+  private scrollSaveTimer: ReturnType<typeof setTimeout> | null = null;
+  // Kept as fields so the same function reference can be removed later.
+  private metadataLoadHandler: (() => void) | null = null;
+  private audioEndedHandler: (() => void) | null = null;
 
   constructor() {
     addIcons({ arrowBack, bookmark, create, ellipsisVertical });
@@ -130,7 +139,9 @@ export class ReadPage implements OnDestroy {
     });
     this.platform.ready().then(() => {
       // watch network for a disconnection
-      this.network.disconnected$.subscribe(() => {
+      this.network.disconnected$
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => {
         console.log('network was disconnected :-(');
         this.appComponent.networkState = 0;
         this.online = false;
@@ -145,7 +156,9 @@ export class ReadPage implements OnDestroy {
       });
 
       // watch network for a connection
-      this.network.connected$.subscribe(() => {
+      this.network.connected$
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => {
         console.log('network connected!');
         this.appComponent.networkState = 1;
         this.online = true;
@@ -161,7 +174,9 @@ export class ReadPage implements OnDestroy {
         this.is_audio_available = 0;
       }
       console.log('Is audio available :' + this.is_audio_available);
-      this.resumeListener = this.platform.resume.subscribe(() => {
+      this.resumeListener = this.platform.resume
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => {
         console.log('**** RESUME STARTED****');
         this.selectedBook = this.authservice.selectedBook;
         if (this.screenorientation.type == 'landscape-primary') {
@@ -173,7 +188,9 @@ export class ReadPage implements OnDestroy {
           this.maximize_screen = 0;
         }
       });
-      this.pauseListener = this.platform.pause.subscribe(() => {
+      this.pauseListener = this.platform.pause
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => {
         console.log('**** MINIMIZE STARTED****');
       });
     });
@@ -184,7 +201,7 @@ export class ReadPage implements OnDestroy {
     this.appComponent.hideAudioPanel();
     this.appComponent.hidedrawermenu();
     this.popovermenu = 'read-popovermenu-hide';
-    this.show_notes_pop = '0';
+    this.show_notes_pop = false;
     if (this.screenorientation.type == 'landscape-primary') {
       this.orientation = 'landscape';
       this.authservice.orientation = this.orientation;
@@ -223,6 +240,31 @@ export class ReadPage implements OnDestroy {
   ngOnDestroy() {
     this.audioFocusService.releaseFocus('read');
     this.audioFocusService.unregisterOwner('read');
+
+    if (this.progressInterval) {
+      clearInterval(this.progressInterval);
+      this.progressInterval = null;
+    }
+    if (this.scrollSaveTimer) {
+      clearTimeout(this.scrollSaveTimer);
+      this.scrollSaveTimer = null;
+    }
+    this.removeAudioListeners();
+  }
+
+  private removeAudioListeners() {
+    const audio = this.appComponent.audio?.nativeElement;
+    if (!audio) {
+      return;
+    }
+    if (this.metadataLoadHandler) {
+      audio.removeEventListener('loadedmetadata', this.metadataLoadHandler);
+      this.metadataLoadHandler = null;
+    }
+    if (this.audioEndedHandler) {
+      audio.removeEventListener('ended', this.audioEndedHandler);
+      this.audioEndedHandler = null;
+    }
   }
 
   openSettings() {
@@ -319,8 +361,12 @@ export class ReadPage implements OnDestroy {
           // Set the source and load metadata to get duration
           this.appComponent.audio.nativeElement.src = this.appComponent.audioid;
 
+          // Remove handlers added on a previous visit before adding new ones
+          this.removeAudioListeners();
+
           // Add event listener to capture duration when metadata loads
-          const metadataLoadHandler = () => {
+          this.metadataLoadHandler = () => {
+            this.metadataLoadHandler = null; // registered with { once: true }
             const duration = this.appComponent.audio.nativeElement.duration;
             if (duration && !isNaN(duration) && isFinite(duration)) {
               // Set the duration in your app component
@@ -345,16 +391,9 @@ export class ReadPage implements OnDestroy {
             }
           };
 
-          // Remove any existing event listeners to prevent duplicates
-          this.appComponent.audio.nativeElement.removeEventListener(
-            'loadedmetadata',
-            metadataLoadHandler
-          );
-
-          // Add the event listener
           this.appComponent.audio.nativeElement.addEventListener(
             'loadedmetadata',
-            metadataLoadHandler,
+            this.metadataLoadHandler,
             { once: true }
           );
 
@@ -362,7 +401,7 @@ export class ReadPage implements OnDestroy {
           this.appComponent.audio.nativeElement.load();
 
           // Add audio ended event handler for reliable navigation
-          const audioEndedHandler = () => {
+          this.audioEndedHandler = () => {
             console.log('Audio ended event triggered - initiating navigation');
             if (this.appComponent.isAudioPlaying == 1) {
               // Handle repeat logic first
@@ -428,16 +467,9 @@ export class ReadPage implements OnDestroy {
             }
           };
 
-          // Remove any existing ended event listener
-          this.appComponent.audio.nativeElement.removeEventListener(
-            'ended',
-            audioEndedHandler
-          );
-
-          // Add the ended event listener
           this.appComponent.audio.nativeElement.addEventListener(
             'ended',
-            audioEndedHandler
+            this.audioEndedHandler
           );
 
           console.log(
@@ -882,20 +914,27 @@ export class ReadPage implements OnDestroy {
     this.platform.ready().then(() => {
       this.orientation = this.authservice.orientation;
 
-      this.screenorientation.onChange().subscribe(() => {
-        console.log('Orientation changed to ' + this.screenorientation.type);
-        if (
-          this.screenorientation.type.toUpperCase().indexOf('LANDSCAPE') != -1
-        ) {
-          this.orientation = 'landscape';
-          this.authservice.orientation = this.orientation;
-        } else {
-          this.orientation = 'portrait';
-          this.authservice.orientation = this.orientation;
-          this.maximize_screen = 0;
-          this.minimizeScreen();
-        }
-      });
+      // loadData runs on every page entry; subscribe only once.
+      if (!this.orientationSubscribed) {
+        this.orientationSubscribed = true;
+        this.screenorientation
+          .onChange()
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe(() => {
+            console.log('Orientation changed to ' + this.screenorientation.type);
+            if (
+              this.screenorientation.type.toUpperCase().indexOf('LANDSCAPE') != -1
+            ) {
+              this.orientation = 'landscape';
+              this.authservice.orientation = this.orientation;
+            } else {
+              this.orientation = 'portrait';
+              this.authservice.orientation = this.orientation;
+              this.maximize_screen = 0;
+              this.minimizeScreen();
+            }
+          });
+      }
 
       this.databaseService
         .create({
@@ -944,58 +983,31 @@ export class ReadPage implements OnDestroy {
     this.selection = false;
     this.authservice.selection = false;
     this.authservice.verseList = [];
-    var qry;
+    // Bible 5 uses its own book-name table.
+    const booksTable =
+      this.authservice.defaultBibleId == '5' ? 'books_etb' : 'books';
+    const isChapterMode =
+      this.authservice.readMode.toUpperCase() == 'CHAPTER';
 
-    if (this.authservice.defaultBibleId == '5') {
-      if (this.authservice.readMode.toUpperCase() == 'CHAPTER')
-        qry =
-          "SELECT a.*,ifnull(notes,'') notestext,c.language selectedlanguage, case c.language when 'Tamil' then fullname_tamil else fullname_english end bookname, case  c.language when 'Tamil' then fullname_tamil else fullname_english end fullbookname  FROM vers a, books_etb b, bibles c where a.bibleid = c.id and a.booknumber=b.bnumber and a.bibleid =" +
-          this.authservice.defaultBibleId +
-          ' and a.booknumber=' +
-          this.authservice.defaultBookNumber +
-          ' and a.cnumber=' +
-          this.authservice.defaultChapterNumber +
-          ' order by booknumber, cnumber, vnumber';
-      else
-        qry =
-          "SELECT a.*,ifnull(notes,'') notestext,c.language selectedlanguage, case  c.language when 'Tamil' then fullname_tamil else fullname_english end bookname, case  c.language when 'Tamil' then fullname_tamil else fullname_english end fullbookname  FROM vers a, books_etb b, bibles c where a.bibleid = c.id and a.booknumber=b.bnumber and a.bibleid =" +
-          this.authservice.defaultBibleId +
-          ' and a.booknumber=' +
-          this.authservice.defaultBookNumber +
-          ' and a.cnumber=' +
-          this.authservice.defaultChapterNumber +
-          ' and a.vnumber=' +
-          this.authservice.defaultVersNumber +
-          ' order by booknumber, cnumber, vnumber';
-    } else {
-      if (this.authservice.readMode.toUpperCase() == 'CHAPTER')
-        qry =
-          "SELECT a.*, ifnull(notes,'') notestext,c.language selectedlanguage, case  c.language when 'Tamil' then fullname_tamil else fullname_english end bookname, case  c.language when 'Tamil' then fullname_tamil else fullname_english end fullbookname  FROM vers a, books b, bibles c where a.bibleid = c.id and a.booknumber=b.bnumber and a.bibleid =" +
-          this.authservice.defaultBibleId +
-          ' and a.booknumber=' +
-          this.authservice.defaultBookNumber +
-          ' and a.cnumber=' +
-          this.authservice.defaultChapterNumber +
-          ' order by booknumber, cnumber, vnumber';
-      else
-        qry =
-          "SELECT a.*, ifnull(notes,'') notestext,c.language selectedlanguage, case  c.language when 'Tamil' then fullname_tamil else fullname_english end bookname, case  c.language when 'Tamil' then fullname_tamil else fullname_english end fullbookname  FROM vers a, books b, bibles c where a.bibleid = c.id and a.booknumber=b.bnumber and a.bibleid =" +
-          this.authservice.defaultBibleId +
-          ' and a.booknumber=' +
-          this.authservice.defaultBookNumber +
-          ' and a.cnumber=' +
-          this.authservice.defaultChapterNumber +
-          ' and a.vnumber=' +
-          this.authservice.defaultVersNumber +
-          ' order by booknumber, cnumber, vnumber';
+    let versQry =
+      "SELECT a.*, ifnull(notes,'') notestext, c.language selectedlanguage, case c.language when 'Tamil' then fullname_tamil else fullname_english end bookname, case c.language when 'Tamil' then fullname_tamil else fullname_english end fullbookname FROM vers a, " +
+      booksTable +
+      ' b, bibles c where a.bibleid = c.id and a.booknumber = b.bnumber and a.bibleid = ? and a.booknumber = ? and a.cnumber = ?';
+    const params: SqlParam[] = [
+      Number(this.authservice.defaultBibleId),
+      Number(this.authservice.defaultBookNumber),
+      Number(this.authservice.defaultChapterNumber),
+    ];
+    if (!isChapterMode) {
+      versQry += ' and a.vnumber = ?';
+      params.push(Number(this.authservice.defaultVersNumber));
     }
+    versQry += ' order by booknumber, cnumber, vnumber';
 
-    console.log(qry);
+    console.log(versQry, params);
 
     try {
-      const data = await new Promise<any>((resolve, reject) => {
-        this.database.executeSql(qry, []).then(resolve, reject);
-      });
+      const data = await this.database.executeSql(versQry, params);
 
       if (data.rows.length == 0) {
         console.error('===== NO VERSE DATA FOUND =====');
@@ -1572,7 +1584,7 @@ export class ReadPage implements OnDestroy {
         this.appComponent.audio_panel != 'audio-panel-show') ||
       this.appComponent.audio_panel == 'audio-panel-show'
     ) {
-      this.show_notes_pop = '0';
+      this.show_notes_pop = false;
       this.isNavigated = true;
       this.appComponent.navInprogress = 1;
 
@@ -1803,7 +1815,7 @@ export class ReadPage implements OnDestroy {
         this.appComponent.audio_panel != 'audio-panel-show') ||
       this.appComponent.audio_panel == 'audio-panel-show'
     ) {
-      this.show_notes_pop = '0';
+      this.show_notes_pop = false;
       this.isNavigated = true;
       this.appComponent.navInprogress = 1;
 
@@ -2003,20 +2015,22 @@ export class ReadPage implements OnDestroy {
     if (this.pageloaded == 'yes') {
       this.authservice.scrollmode = 'POSITION';
       this.authservice.lastread_versescroll = event.detail.scrollTop;
-      var qry =
-        "update config set value='" +
-        event.detail.scrollTop +
-        "' where id = 19;";
 
-      console.log('Last read scroll :' + qry);
-      this.database
-        .executeSql(qry, [])
-        .then((data) => {
-          console.log('Last read updated ');
-        })
-        .catch((e) =>
-          alert('Last read scroll update error: ' + JSON.stringify(e))
-        );
+      // Scroll fires many times a second; write only once scrolling settles.
+      if (this.scrollSaveTimer) {
+        clearTimeout(this.scrollSaveTimer);
+      }
+      const scrollTop = event.detail.scrollTop;
+      this.scrollSaveTimer = setTimeout(() => {
+        this.scrollSaveTimer = null;
+        this.database
+          ?.executeSql('update config set value = ? where id = 19', [
+            String(scrollTop),
+          ])
+          .catch((e) =>
+            console.error('Last read scroll update error:', JSON.stringify(e))
+          );
+      }, 400);
     }
     this.pageloaded = 'yes';
 
@@ -2074,24 +2088,25 @@ export class ReadPage implements OnDestroy {
   }
   showNotes(vid, vnumber) {
     this.database
-      .executeSql('select * from vers where vid=' + vid, [])
+      .executeSql('select * from vers where vid = ?', [Number(vid)])
       .then((data) => {
         if (data.rows.length > 0) {
           this.selected_verse_notes_id = vid;
           this.selected_verse_notes = data.rows.item(0).notes;
-          this.show_notes_pop = '1';
+          this.show_notes_pop = true;
         }
-      });
+      })
+      .catch((e) => console.error('Error loading notes:', JSON.stringify(e)));
   }
   hideNotesPop() {
-    this.show_notes_pop = '0';
+    this.show_notes_pop = false;
   }
   showNotesEdit() {
     this.authservice.pageMode = 'edit';
     this.authservice.selectedVID = this.selected_verse_notes_id;
 
     this.router.navigateByUrl('/addnotes');
-    this.show_notes_pop = '0';
+    this.show_notes_pop = false;
   }
   pauseReadAloud() {
     console.log('Pausing audio playback');
@@ -2175,41 +2190,25 @@ export class ReadPage implements OnDestroy {
   saveCurrentState() {
     // Save the current reading position to DatabaseService
     if (this.database) {
-      let qry1 =
-        "update config set value='" +
-        this.authservice.defaultBibleId +
-        "' where id = 15;";
-      let qry2 =
-        "update config set value='" +
-        this.authservice.defaultBookNumber +
-        "' where id = 16;";
-      let qry3 =
-        "update config set value='" +
-        this.authservice.defaultChapterNumber +
-        "' where id = 17;";
-      let qry4 =
-        "update config set value='" +
-        this.authservice.defaultBibleVersionText +
-        "' where id = 18;";
-      let qry5 =
-        "update config set value='" +
-        this.authservice.lastread_versescroll +
-        "' where id = 19;";
-      let qry6 =
-        "update config set value='" +
-        this.authservice.defaultVersNumber +
-        "' where id = 20;";
+      // config id -> value to save
+      const values: [number, unknown][] = [
+        [15, this.authservice.defaultBibleId],
+        [16, this.authservice.defaultBookNumber],
+        [17, this.authservice.defaultChapterNumber],
+        [18, this.authservice.defaultBibleVersionText],
+        [19, this.authservice.lastread_versescroll],
+        [20, this.authservice.defaultVersNumber],
+      ];
+      const set = values.map(([id, value]) => ({
+        statement: 'update config set value = ? where id = ?',
+        values: [String(value), id],
+      }));
 
       console.log('Saving reading state before app close/pause');
 
-      // Execute all queries to ensure state is fully saved
-      this.database
-        .executeSql(qry1, [])
-        .then(() => this.database.executeSql(qry2, []))
-        .then(() => this.database.executeSql(qry3, []))
-        .then(() => this.database.executeSql(qry4, []))
-        .then(() => this.database.executeSql(qry5, []))
-        .then(() => this.database.executeSql(qry6, []))
+      // One transaction: all six values are saved together or not at all.
+      this.database.connection
+        .executeSet(set, true)
         .then(() => console.log('Reading state successfully saved'))
         .catch((e) =>
           console.error('Error saving reading state:', JSON.stringify(e))

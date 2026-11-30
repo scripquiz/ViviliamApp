@@ -179,7 +179,7 @@
       <div
         id="notes_pop"
         class="notes-pop"
-        [ngStyle]="{'display': show_notes_pop==='1' && verseItem.vid === selected_verse_notes_id ? 'block' : 'none'}"
+        [ngStyle]="{'display': show_notes_pop && verseItem.vid === selected_verse_notes_id ? 'block' : 'none'}"
       >
         <ion-row>
           <ion-col class="notes-pop-title">Notes</ion-col>

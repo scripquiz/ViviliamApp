@@ -4,7 +4,7 @@
 
 How to use: change `- [ ]` to `- [x]` when a task is done. Work through the phases in order. Each candidate was checked against `read.page.html` and the rest of the codebase.
 
-**Progress:** 30 / 67 done
+**Progress:** 43 / 67 done
 
 ---
 
@@ -56,25 +56,25 @@ How to use: change `- [ ]` to `- [x]` when a task is done. Work through the phas
 ## Phase 2: Fix the cleanup and SQL bugs
 
 ### 2.1 Subscriptions are never cleaned up
-- [ ] Unsubscribe `network.disconnected$` and `connected$` with `takeUntilDestroyed(inject(DestroyRef))`.
-- [ ] Unsubscribe `platform.resume` and `pause`.
-- [ ] Stop `screenorientation.onChange()` from adding a new subscription every time `loadData` runs.
-- [ ] Clear `progressInterval` in `ngOnDestroy`.
+- [x] Unsubscribe `network.disconnected$` and `connected$` with `takeUntilDestroyed(inject(DestroyRef))`.
+- [x] Unsubscribe `platform.resume` and `pause`.
+- [x] Stop `screenorientation.onChange()` from adding a new subscription every time `loadData` runs.
+- [x] Clear `progressInterval` in `ngOnDestroy`.
 
 ### 2.2 `removeEventListener` removes nothing
-- [ ] Store each `appComponent.audio` handler in a field, or use an `AbortController` signal, so it can be removed. At the moment `ended` handlers stack up and the end-of-chapter logic can fire several times.
+- [x] Store each `appComponent.audio` handler in a field, or use an `AbortController` signal, so it can be removed. At the moment `ended` handlers stack up and the end-of-chapter logic can fire several times.
 
 ### 2.4 SQL injection and transactions
-- [ ] Use `?` parameters in `getVers`.
-- [ ] Use `?` parameters in `handleScroll`.
-- [ ] Use `?` parameters in `showNotes` (`'select * from vers where vid=' + vid`).
-- [ ] Use `?` parameters in `saveCurrentState`.
-- [ ] Put the 6 updates in `saveCurrentState` in one transaction.
+- [x] Use `?` parameters in `getVers`.
+- [x] Use `?` parameters in `handleScroll`.
+- [x] Use `?` parameters in `showNotes` (`'select * from vers where vid=' + vid`).
+- [x] Use `?` parameters in `saveCurrentState`.
+- [x] Put the 6 updates in `saveCurrentState` in one transaction.
 
 ### 2.5 and 2.6 Smaller bugs
-- [ ] Debounce the DB write in `handleScroll` (about 300–500 ms).
-- [ ] Replace the `alert()` in `handleScroll` with a log.
-- [ ] Make `show_notes_pop` a boolean. It's set to both `'0'`/`'1'` and `0`/`1` at the moment.
+- [x] Debounce the DB write in `handleScroll` (about 300–500 ms).
+- [x] Replace the `alert()` in `handleScroll` with a log.
+- [x] Make `show_notes_pop` a boolean. It's set to both `'0'`/`'1'` and `0`/`1` at the moment.
 - [ ] Phase 2 check: build and lint pass, and audio stays correct after several chapter changes and leaving and re-entering the page
 
 ---
