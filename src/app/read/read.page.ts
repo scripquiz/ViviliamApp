@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import { Component, OnDestroy, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subscription } from 'rxjs';
 import { Router } from '@angular/router';
 import {
   DatabaseService,
@@ -80,55 +81,60 @@ export class ReadPage implements OnDestroy {
   @ViewChild(IonContent, { static: false }) content: IonContent;
   /** Height of the read page header; it moves up by this much when hidden. */
   private static readonly HEADER_HEIGHT = 76;
+
+  /** Settings flags arrive from SQLite and defaults as '1', 1, true, '0', 0 or false. */
+  private static isOn(v: unknown): boolean {
+    return v === true || Number(v) === 1;
+  }
   @ViewChild('header') header: HTMLElement;
-  public selectedBook: any = '.';
+  public selectedBook: string = '.';
   public database: DatabaseConnection;
   public voiceOverLength: number;
   public voiceOverState: number = 0;
   public voiceOverReadingVerse: number = 0;
-  public showBottomNav: any = 'opacityshow'; //"opacityhide";
-  public lastScrollTop: any = 0;
-  public versData: any = '';
-  public totalChapters: any;
-  public totalBooks: any;
+  public showBottomNav: string = 'opacityshow';
+  public lastScrollTop: number = 0;
+  public versData: string = '';
+  public totalChapters: number = 0;
+  public totalBooks: number = 0;
   /** Highest book number in the current Bible (differs from totalBooks for partial Bibles, e.g. NT-only). */
   private lastBookNumber: number | null = null;
-  public currentBook: any = 1;
-  public currentChapter: any = 1;
-  public showPrevNav: any = 'showfull';
-  public showNextNav: any = 'showfull';
-  public selectedVersion: any;
+  public currentBook: number = 1;
+  public currentChapter: number = 1;
+  public showPrevNav: string = 'showfull';
+  public showNextNav: string = 'showfull';
+  public selectedVersion: string = '';
   public selection: boolean = false;
-  public selectedTheme: any = '';
-  public isAudioAvailable: any = 0;
-  public isBookLoaded: any = 0;
+  public selectedTheme: string = '';
+  public isAudioAvailable: number = 0;
+  public isBookLoaded: number = 0;
   public paragraphModeClass = 'normal';
-  public textSizeCSS: any;
-  public booktitlefont: any;
-  public orientation: any;
-  public readMode: any;
+  public textSizeCSS: string = '';
+  public booktitlefont: string = '';
+  public orientation: string = '';
+  public readMode: string = '';
 
-  public hideIfVerseMode: any = 'hideVerseNav';
-  public prevflag: any = 'disabled';
-  public nextflag: any = 'enabled';
+  public hideIfVerseMode: string = 'hideVerseNav';
+  public prevflag: string = 'disabled';
+  public nextflag: string = 'enabled';
   public pageloaded = 'no';
-  public popovermenu: any = 'read-popovermenu-hide';
-  public font: any = '';
+  public popovermenu: string = 'read-popovermenu-hide';
+  public font: string = '';
   public titlefont = '';
   public verseSpacing = '';
   public verseNumberSize = '';
-  public resumeListener: any;
-  public pauseListener: any;
-  public selected_verse_notes: any;
-  public selected_verse_notes_id: any;
+  public resumeListener: Subscription | null = null;
+  public pauseListener: Subscription | null = null;
+  public selected_verse_notes: string = '';
+  public selected_verse_notes_id: number | string = '';
   public show_notes_pop = false;
-  public is_audio_available: any = 0;
-  public online: any = true;
-  public isAutoScroll: any = false;
-  public isNavigated: any = false;
-  public maximize_screen: any = 0;
+  public is_audio_available: number = 0;
+  public online: boolean = true;
+  public isAutoScroll: boolean = false;
+  public isNavigated: boolean = false;
+  public maximize_screen: number = 0;
   private suppressHeaderToggleUntil = 0;
-  private progressInterval: any;
+  private progressInterval: ReturnType<typeof setInterval> | null = null;
   private timeUpdateHandler: (() => void) | null = null;
   private orientationSubscribed = false;
   private scrollSaveTimer: ReturnType<typeof setTimeout> | null = null;
@@ -344,7 +350,7 @@ export class ReadPage implements OnDestroy {
     this.textSizeCSS = 'zoom' + this.authservice.textSize;
     this.authservice.currentPage = 'READ';
     if (this.authservice.readMode === 'CHAPTER') {
-      this.showBottomNav = 'opacityshowe';
+      this.showBottomNav = 'opacityshow';
     }
 
     await this.platform.ready();
@@ -529,8 +535,8 @@ export class ReadPage implements OnDestroy {
       this.selectedVersion = '...';
       this.loadData();
     } else {
-      this.totalChapters = this.authservice.totalChapters;
-      this.totalBooks = this.authservice.totalBooks;
+      this.totalChapters = Number(this.authservice.totalChapters);
+      this.totalBooks = Number(this.authservice.totalBooks);
       this.selectedBook = this.authservice.selectedBook;
       this.selectedVersion = this.authservice.selectedVersion;
     }
@@ -541,7 +547,7 @@ export class ReadPage implements OnDestroy {
       !this.appComponent.readaloud_selected ||
       this.appComponent.readaloud_selected === ''
     ) {
-      if (this.authservice.TextHighlightShow == 1)
+      if (ReadPage.isOn(this.authservice.TextHighlightShow))
         this.appComponent.readaloud_selected = 'Highlight';
       else this.appComponent.readaloud_selected = 'Voice Only';
     }
@@ -599,11 +605,11 @@ export class ReadPage implements OnDestroy {
 
         // Only on app start: after that the in-memory value is newer
         // than the DB copy (the debounced write may not have landed).
-        if (id === 19 && this.authservice.appstartesstae == '1') continue;
+        if (id === 19 && this.authservice.appstartesstae === '1') continue;
 
         const key = ReadPage.CONFIG_KEYS.get(id);
         if (!key) continue;
-        (this.authservice as any)[key] = value;
+        (this.authservice as unknown as Record<string, unknown>)[key] = value;
 
         if (id === 10) {
           const text = ReadPage.LINE_SPACING_TEXT[value];
@@ -614,7 +620,7 @@ export class ReadPage implements OnDestroy {
       }
 
       // Set user status if user exists
-      if (this.authservice.userId != '') {
+      if (String(this.authservice.userId ?? '') !== '') {
         this.authservice.userSignedStatus = 1;
         this.authservice.userFirsletter = this.authservice.userName.charAt(0);
       }
@@ -717,7 +723,7 @@ export class ReadPage implements OnDestroy {
     const verseList = this.authservice.verseList;
     const target =
       span !== undefined
-        ? verseList.find((v) => v.vnumber == verseNumber)
+        ? verseList.find((v) => String(v.vnumber) === String(verseNumber))
         : undefined;
 
     // timeupdate fires several times a second: only touch the list and
@@ -880,7 +886,7 @@ export class ReadPage implements OnDestroy {
     this.showNextNav = 'showfull';
     this.showPrevNav = 'showopacity';
     if (this.authservice.appstartesstae === '0') {
-      if (this.authservice.lastread_bible != '') {
+      if (this.authservice.lastread_bible !== '') {
         this.authservice.defaultBibleId = this.authservice.lastread_bible;
         this.authservice.defaultChapterNumber = this.authservice.lastread_chapter;
         this.authservice.defaultBookNumber = this.authservice.lastread_book;
@@ -888,8 +894,8 @@ export class ReadPage implements OnDestroy {
           this.authservice.lastread_versiontext;
       }
     }
-    this.currentChapter = this.authservice.defaultChapterNumber;
-    this.currentBook = this.authservice.defaultBookNumber;
+    this.currentChapter = Number(this.authservice.defaultChapterNumber);
+    this.currentBook = Number(this.authservice.defaultBookNumber);
     this.selectedVersion = this.authservice.defaultBibleVersionText;
     this.authservice.selectedVersion = this.authservice.defaultBibleVersionText;
     // Wait for totalChapters and totalBooks to be set before loading verses
@@ -927,7 +933,7 @@ export class ReadPage implements OnDestroy {
     this.authservice.verseList = [];
     // Bible 5 uses its own book-name table.
     const booksTable =
-      this.authservice.defaultBibleId == '5' ? 'books_etb' : 'books';
+      Number(this.authservice.defaultBibleId) === 5 ? 'books_etb' : 'books';
     const isChapterMode =
       this.authservice.readMode.toUpperCase() === 'CHAPTER';
 
@@ -1008,11 +1014,11 @@ export class ReadPage implements OnDestroy {
 
         versetext = this.formatVerseText(versetext);
 
-        if (this.authservice.paragraphMode == 0) {
+        if (Number(this.authservice.paragraphMode) === 0) {
           this.verseSpacing = this.authservice.verseSpacing;
           this.verseNumberSize = this.authservice.verseNumberSize;
           this.paragraphModeClass = 'normal';
-          if (data.rows.item(i).vnumber == '0') {
+          if (String(data.rows.item(i).vnumber) === '0') {
             this.versData +=
               "<p class='vers  showtitle " +
               this.titlefont +
@@ -1047,14 +1053,14 @@ export class ReadPage implements OnDestroy {
             textHighlight: data.rows.item(i).textHighlight,
             bookMark: data.rows.item(i).bookMark,
             notes: data.rows.item(i).notestext,
-            voiceover: '0',
+            voiceover: 0,
           });
           this.isBookLoaded = 1;
         } else {
           this.verseSpacing = '';
           this.verseNumberSize = '';
           this.paragraphModeClass = 'paragraph';
-          if (data.rows.item(i).vnumber == '0') {
+          if (String(data.rows.item(i).vnumber) === '0') {
             verseParagraph +=
               "<span class='versParagraph  showtitle " +
               this.titlefont +
@@ -1076,7 +1082,7 @@ export class ReadPage implements OnDestroy {
               '&nbsp;&nbsp;</span>';
             vnumber = '';
           } else {
-            if (this.authservice.versenumberShow == 1)
+            if (ReadPage.isOn(this.authservice.versenumberShow))
               verseParagraph +=
                 "<span class='versParagraph " +
                 this.authservice.lineSpacing +
@@ -1139,17 +1145,17 @@ export class ReadPage implements OnDestroy {
       // Only sync currentChapter if not navigating (to prevent race conditions)
       // During navigation, currentChapter is already correctly set by navigation functions
       if (!this.isNavigated) {
-        this.currentChapter = this.authservice.defaultChapterNumber;
+        this.currentChapter = Number(this.authservice.defaultChapterNumber);
       }
-      this.currentBook = this.authservice.defaultBookNumber;
+      this.currentBook = Number(this.authservice.defaultBookNumber);
 
-      if (this.currentChapter == 1 && this.currentBook == 1)
+      if (this.currentChapter === 1 && this.currentBook === 1)
         this.showPrevNav = 'showopacity';
       else this.showPrevNav = 'showfull';
 
       if (
-        this.currentChapter == this.totalChapters &&
-        this.currentBook == (this.lastBookNumber ?? this.totalBooks)
+        this.currentChapter === this.totalChapters &&
+        this.currentBook === (this.lastBookNumber ?? this.totalBooks)
       )
         this.showNextNav = 'showopacity';
       else this.showNextNav = 'showfull';
@@ -1209,24 +1215,24 @@ export class ReadPage implements OnDestroy {
     this.authservice.dataLoaded = 1;
   }
   /** Converts the markers in stored verse text to HTML. */
-  formatVerseText(versetext) {
-    const bibleId = this.authservice.defaultBibleId;
+  formatVerseText(versetext: string): string {
+    const bibleId = Number(this.authservice.defaultBibleId);
     // BSI (bible 3) red letters: ṟ…Ṟ become a red span when enabled, otherwise they are stripped.
-    // Settings are stored as strings, so compare with '1'.
-    const redLetters = bibleId == 3 && this.authservice.BSIRedLettersShow == '1';
+    // Settings arrive as strings, numbers or booleans, so they are normalized first.
+    const redLetters = bibleId === 3 && ReadPage.isOn(this.authservice.BSIRedLettersShow);
 
     versetext = versetext
       .replace(/ṟ/g, redLetters ? '<span class=showred>' : '')
       .replace(/Ṟ/g, redLetters ? '</span>' : '');
 
-    if (bibleId == 2) {
+    if (bibleId === 2) {
       // [ … ] is italic text
       versetext = versetext
         .replace(/\[/g, '<span class=' + this.authservice.globalfont + 'Italic Italic>')
         .replace(/\]/g, '</span>');
-    } else if (bibleId == 3) {
+    } else if (bibleId === 3) {
       // [ … ] stays visible but grey, or is hidden
-      const cls = this.authservice.BSINumberShow == '1' ? 'textgrey' : 'textgrey-hide';
+      const cls = ReadPage.isOn(this.authservice.BSINumberShow) ? 'textgrey' : 'textgrey-hide';
       versetext = versetext
         .replace(/\[/g, '<span class=' + cls + '>[')
         .replace(/\]/g, ']</span>');
@@ -1268,12 +1274,12 @@ export class ReadPage implements OnDestroy {
     this.maximize_screen = 0;
     this.getVers();
   }
-  public selectItem(index, isSelected) {
+  public selectItem(index: number, isSelected: boolean) {
     if (
       this.authservice.verseList[index].vnumber > 0 &&
       this.authservice.verseList[index].vnumber.toString().indexOf('.') === -1
     ) {
-      if (this.authservice.paragraphMode == 0) {
+      if (Number(this.authservice.paragraphMode) === 0) {
         this.authservice.verseList[index].isSelected = !isSelected;
         const selectedVerses = this.authservice.verseList.filter(
           (v) => v.isSelected
@@ -1284,7 +1290,7 @@ export class ReadPage implements OnDestroy {
         // Show colorshowN for each highlight colour used by a selected verse
         const usedColors = new Set(selectedVerses.map((v) => v.textHighlight));
         for (let n = 1; n <= 10; n++) {
-          (this.appComponent as any)['colorshow' + n] = usedColors.has(
+          (this.appComponent as unknown as Record<string, string>)['colorshow' + n] = usedColors.has(
             'color' + n
           )
             ? 'show'
@@ -1391,7 +1397,7 @@ export class ReadPage implements OnDestroy {
         'SELECT max(cnumber) totalchapters FROM vers where bibleid =? and booknumber=? ',
         [this.authservice.defaultBibleId, this.authservice.defaultBookNumber]
       );
-      this.totalChapters = data.rows.item(0).totalchapters;
+      this.totalChapters = Number(data.rows.item(0).totalchapters);
       this.authservice.totalChapters = this.totalChapters;
       if (gotoLast) {
         this.authservice.defaultVersNumber = 1;
@@ -1482,7 +1488,7 @@ export class ReadPage implements OnDestroy {
    * Shared start of next/previous navigation. Returns the highlight setting to
    * restore afterwards, or null when navigation is not allowed right now.
    */
-  private beginNavigation(): { highlight: any } | null {
+  private beginNavigation(): { highlight: string } | null {
     const allowed =
       (this.showBottomNav !== 'opacityhide' &&
         this.appComponent.audio_panel !== 'audio-panel-show') ||
@@ -1503,8 +1509,8 @@ export class ReadPage implements OnDestroy {
 
     // Sync currentChapter and currentBook with authservice values first,
     // so we work from the actual current position
-    this.currentChapter = this.authservice.defaultChapterNumber;
-    this.currentBook = this.authservice.defaultBookNumber;
+    this.currentChapter = Number(this.authservice.defaultChapterNumber);
+    this.currentBook = Number(this.authservice.defaultBookNumber);
     this.logger.log(
       'Navigation start - Bible:',
       this.authservice.defaultBibleId,
@@ -1533,9 +1539,9 @@ export class ReadPage implements OnDestroy {
   private async navigateToChapter(
     book: number,
     chapter: number | 'last',
-    highlight: any
+    highlight: string
   ): Promise<void> {
-    const bookChanged = book != this.authservice.defaultBookNumber;
+    const bookChanged = book !== Number(this.authservice.defaultBookNumber);
     this.currentBook = book;
     this.authservice.defaultBookNumber = book;
     this.authservice.defaultVersNumber = 1;
@@ -1603,10 +1609,10 @@ export class ReadPage implements OnDestroy {
     // Always refresh totalChapters so stale data can't cause wrong navigation
     await this.setTotalChapters();
 
-    if (Number(this.currentChapter) < Number(this.totalChapters)) {
+    if (this.currentChapter < this.totalChapters) {
       await this.navigateToChapter(
         this.currentBook,
-        Number(this.currentChapter) + 1,
+        this.currentChapter + 1,
         nav.highlight
       );
       return;
@@ -1624,10 +1630,10 @@ export class ReadPage implements OnDestroy {
     const nav = this.beginNavigation();
     if (!nav) return;
 
-    if (Number(this.currentChapter) > 1) {
+    if (this.currentChapter > 1) {
       await this.navigateToChapter(
         this.currentBook,
-        Number(this.currentChapter) - 1,
+        this.currentChapter - 1,
         nav.highlight
       );
       return;
@@ -1672,7 +1678,7 @@ export class ReadPage implements OnDestroy {
     // Enhanced fix for header white space issue
     if (
       this.maximize_screen === 0 &&
-      this.authservice.fullscreenMode == 1 &&
+      ReadPage.isOn(this.authservice.fullscreenMode) &&
       !this.isAutoScroll
     ) {
       // Scrolling down hides the header and tab bar; scrolling up shows them
@@ -1692,7 +1698,7 @@ export class ReadPage implements OnDestroy {
     else this.appComponent.read_popovermenu = 'read-popovermenu-hide';
     this.appComponent.hideAudioPanel();
   }
-  async showNotes(vid, vnumber) {
+  async showNotes(vid: number | string, vnumber?: unknown) {
     try {
       const data = await this.database.executeSql(
         'select * from vers where vid = ?',
