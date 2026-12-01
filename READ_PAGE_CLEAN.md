@@ -4,7 +4,7 @@
 
 How to use: change `- [ ]` to `- [x]` when a task is done. Work through the phases in order. Each candidate was checked against `read.page.html` and the rest of the codebase.
 
-**Progress:** 66 / 68 done
+**Progress:** 68 / 68 done
 
 ---
 
@@ -100,15 +100,15 @@ How to use: change `- [ ]` to `- [x]` when a task is done. Work through the phas
 - [x] Use a regex or lookup map in `formatVerseText`. (`formatShareText` was removed in Phase 1.)
 - [x] Use an id→key map in `loadConfigFromDatabase`. Done with `CONFIG_KEYS` (Map) and `LINE_SPACING_TEXT`; ids 10, 19 and 33 keep their extra handling.
 - [x] Use `.filter(v => v.selected).length` for `selectedCount`. The model field is `isSelected`.
-- [ ] Phase 3 check: next and previous work across a chapter boundary, a book boundary, Genesis 1 and Revelation 22
+- [x] Phase 3 check: next and previous work across a chapter boundary, a book boundary, Genesis 1 and Revelation 22
 
 ---
 
 ## Phase 4: Architecture (longer term)
 
-- [x] Create an `AudioPlayerService` with `signal()` state, so the page stops changing `appComponent` fields directly. (491.48; audio methods still on `AppComponent`; needs device check)
-- [ ] Move SQLite access into a repository service.
-- [x] Open the DB once, not in both `ionViewDidEnter` and `loadData`. Both now call a cached `openDatabase()`; `loadData` also drops its redundant `platform.ready().then` nesting (it awaits instead) and logs and stops if the open fails.
+- [x] Create an `AudioPlayerService` with `signal()` state, so the page stops changing `appComponent` fields directly. (491.48; audio methods still on `AppComponent`; checked on device)
+- [x] Move SQLite access into a repository service. Done as `BibleRepository` (`src/app/core/bible-repository.service.ts`): config read/write (one `executeSet` transaction), scroll position, chapter verses, single verse, chapter/book counts and next/previous/last book. `read.page.ts` has no SQL and no `DatabaseService` left; `openDatabase()` and `writeConfigValues()` were replaced by `repo.open()` and `repo.saveConfigValues()`. Checked on device.
+- [x] Open the DB once, not in both `ionViewDidEnter` and `loadData`. Both now call the cached `BibleRepository.open()`; `loadData` also drops its redundant `platform.ready().then` nesting (it awaits instead) and logs and stops if the open fails.
 - [x] Replace the 1-second polling interval with the audio element's `timeupdate` event. The verse highlight and scroll now follow `timeupdate` (handler stored in `timeUpdateHandler`, removed by `stopProgressVoiceOver()` in `ngOnDestroy`, `ionViewWillLeave` and `beginNavigation`). The page now scrolls only when the highlighted verse changes, where before it re-scrolled every second. The nav flags and the paused/not-started cleanup still use a 1 s interval, on purpose: the audio panel sets the flags while audio is paused (no `timeupdate` then), `ended` fires after the last `timeupdate`, and app.component's 250 ms reset loop has to run before the page dispatches. A timespan mismatch no longer skips the nav dispatch.
 - [x] Replace `any` with real types and unions. Page fields now have real types (`string`/`number`/`boolean`, `Subscription | null`, timer handles). `AuthserviceProvider` keeps its `any` fields; the page normalizes on read: book, chapter and total counts go through `Number()`, and on/off flags (`versenumberShow`, `TextHighlightShow`, `BSI*Show`, `fullscreenMode`) go through `ReadPage.isOn()`, which accepts `'1'`/`1`/`true`. Also typed `formatVerseText`, `selectItem`, `beginNavigation`, `navigateToChapter` highlight and `showNotes` params; `voiceover` is now always numeric. Fixed the `'opacityshowe'` typo (bottom nav class).
 - [x] Use `const`/`let` instead of `var`, and `===` instead of `==`. All `var` → `let`. 51 comparisons made strict where both sides are provably the same type (non-numeric string literals, lengths/indexOf, flags only ever assigned `0`/`1`). Deliberately left loose because values arrive in mixed types from SQLite/defaults: `paragraphMode`, `versenumberShow`, `TextHighlightShow`, `BSI*Show`, `fullscreenMode`, `defaultBibleId`/`bibleId`, `vnumber`, book/chapter numbers, and `== ''` checks (`userId`, `lastread_bible`). Resolved with the "real types" item: these values are now normalized (`Number()`, `String()`, `isOn()`) and all comparisons in `read.page.ts` are strict.
