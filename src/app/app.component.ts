@@ -4,20 +4,6 @@ import {
 } from 'src/app/services/database.service';
 import { AuthserviceProvider } from '../providers/authservice/authservice';
 import {
-  LoadingController,
-  Platform,
-  NavController
-} from '@ionic/angular/standalone';
-// Import the new ScreenOrientationService
-import { ScreenOrientationService } from './services/screen-orientation.service';
-import { Router, RouterModule } from '@angular/router';
-import { FormsModule } from '@angular/forms';
-import { ChangeDetectionStrategy } from '@angular/core';
-
-import { ShareService } from './providers/share.service';
-// Replace Cordova Toast with Capacitor Toast
-import { Toast } from '@capacitor/toast';
-import {
   IonApp,
   IonContent,
   IonIcon,
@@ -29,7 +15,14 @@ import {
   IonRouterOutlet,
   IonSelect,
   IonSelectOption,
+  NavController,
+  Platform,
 } from '@ionic/angular/standalone';
+import { Router, RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+
+import { ShareService } from './providers/share.service';
+import { Toast } from '@capacitor/toast';
 import { addIcons } from 'ionicons';
 import {
   bookOutline,
@@ -52,21 +45,16 @@ import {
 } from 'ionicons/icons';
 import {
   AfterViewInit,
+  ChangeDetectionStrategy,
   Component,
-  OnInit,
   OnDestroy,
   ViewChild,
   inject,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonLoaderService } from '../app/ion-loader.service';
-// Import WakeLockService
 import { WakeLockService } from './services/wake-lock.service';
-// Replace Cordova Network import with our new Capacitor NetworkService
-import { NetworkService } from './services/network.service';
-// Capacitor imports
 import { App } from '@capacitor/app';
-// Replace Cordova Clipboard with Capacitor Clipboard
 import { Clipboard } from '@capacitor/clipboard';
 import { ThemeService } from './services/theme.service';
 import { AudioFocusService } from './services/audio-focus.service';
@@ -97,12 +85,10 @@ import { AudioPlayerService } from './services/audio-player.service';
 export class AppComponent implements AfterViewInit, OnDestroy {
   // Injected at startup so the theme follows the system from the first frame.
   private themeService = inject(ThemeService);
-  network = inject(NetworkService);
   wakeLockService = inject(WakeLockService);
   ionLoaderService = inject(IonLoaderService);
   socialSharing = inject(ShareService);
   router = inject(Router);
-  screenOrientation = inject(ScreenOrientationService);
   authservice = inject(AuthserviceProvider);
   platform = inject(Platform);
   databaseService = inject(DatabaseService);
@@ -119,9 +105,6 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   private lastReadingPositionRetryCount = 0;
   private readonly lastReadingPositionRetryLimit = 10;
 
-  // Network subscription properties
-  public networkConnectSubscription: any;
-  public networkDisconnectSubscription: any;
   public bibleList: Array<{ id: number; title: string; language: string }> = [];
   public categoryList: Array<{ id: number; title: string }> = [];
   public books: Array<{
@@ -265,7 +248,6 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   public interval: any;
   public timer_seconds: any;
   public timer_chapter: any;
-  public networkState: any = 0;
   public timer_audio_played: any = 0;
 
   // Player state lives in AudioPlayerService (signals). These accessors keep
@@ -347,7 +329,6 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     });
 
     this.platform.backButton.subscribeWithPriority(10, (processNextHandler) => {
-      console.log('Back press handler!' + this.constructor.name);
       if (this.authservice.currentPage == 'HOME') navigator['app'].exitApp();
       else this.navctrl.navigateRoot('tabslink/home');
     });
@@ -355,108 +336,31 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       // Initialize Capacitor plugins
       this.initializeCapacitor();
       this.connectDB();
-
-      // Set up network status monitoring with the new NetworkService
-      this.networkConnectSubscription = this.network.connected$.subscribe(
-        (isConnected) => {
-          console.log('NetworkService connection status changed:', isConnected);
-
-          if (isConnected) {
-            // Connected - but verify with an actual connectivity test
-            this.checkNetworkAndConnectivity().then((hasRealConnection) => {
-              if (hasRealConnection) {
-                this.networkState = 1;
-              }
-            });
-          } else {
-            // Disconnected
-            console.log('Network disconnected - updating app state');
-            this.networkState = 0;
-
-          }
-        }
-      );
-
-      // Also monitor connection type changes
-      this.networkDisconnectSubscription =
-        this.network.connectionType$.subscribe((connectionType) => {
-          console.log('Network connection type changed to:', connectionType);
-        });
     });
   }
 
   // Initialize Capacitor plugins
   async initializeCapacitor() {
-    try {
-      // Splash is hidden by HomePage (SplashService) once it has painted, so
-      // it doesn't fade out onto an empty white WebView.
+    // Splash is hidden by HomePage (SplashService) once it has painted, so
+    // it doesn't fade out onto an empty white WebView.
+    this.loadLastReadingPosition();
 
-      // Load last reading position
-      this.loadLastReadingPosition();
-    } catch (error) {
-      console.error('Error configuring status bar:', error);
-    }
-
-    // Set up hardware back button handling (in addition to your existing code)
+    // Set up hardware back button handling
     App.addListener('backButton', () => {
       if (this.authservice.currentPage == 'HOME') {
         App.exitApp();
       } else {
         this.navctrl.navigateRoot('tabslink/home');
       }
-    }); // Handle app state changes to ensure reading position is saved
+    });
+    // Handle app state changes to ensure reading position is saved
     App.addListener('appStateChange', (state) => {
-      console.log('App state changed. Is active:', state.isActive);
-
       // If app is going to background, save current reading state
       if (!state.isActive) {
         this.saveCurrentReadingState();
       }
     });
     // ThemeService re-applies the theme and system bars on resume.
-  }
-
-  checkNetworkAndConnectivity(): Promise<boolean> {
-    return new Promise((resolve) => {
-      // First use our improved NetworkService
-      if (!this.network.isConnected) {
-        console.log('Network service reports no connection');
-        this.networkState = 0;
-        resolve(false);
-        return;
-      }
-
-      // Use the NetworkService's actual connectivity check
-      this.network
-        .verifyConnectivity()
-        .then((isConnected) => {
-          this.networkState = isConnected ? 1 : 0;
-          console.log('Active connectivity test result:', isConnected);
-          resolve(isConnected);
-        })
-        .catch((error) => {
-          console.log('Active connectivity test failed:', error);
-          this.networkState = 0;
-          resolve(false);
-        });
-    });
-  }
-
-  ionViewDidEnter() {
-    this.platform.ready().then(() => {
-      this.orientation = this.authservice.orientation;
-      // Use the new ScreenOrientationService
-      this.screenOrientation.onChange().subscribe(() => {
-        console.log('Orientation changed to ' + this.screenOrientation.type);
-        if (this.screenOrientation.type == 'landscape-primary') {
-          this.orientation = 'landscape';
-          this.authservice.orientation = this.orientation;
-        } else {
-          this.orientation = 'portrait';
-          this.authservice.orientation = this.orientation;
-        }
-      });
-    });
   }
 
   setLanguage(selectedValue: any) {
@@ -466,7 +370,6 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.categoryRefreshed = false;
     this.selectedBibleId = bibleId;
     this.authservice.searchBible = this.selectedBibleId;
-    console.log('Selected bible ' + bibleId);
     this.categoryList = [];
     for (var i = 0; i < this.bibleList.length; i++) {
       if (this.bibleList[i].id == bibleId) {
@@ -515,7 +418,6 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       this.booksOldTestament = this.booksOldTestamentNonEtb;
       this.booksNewTestament = this.booksNewTestamentNonEtb;
     }
-    console.log('Selected book category ' + this.selectedCategory);
     if (this.selectedCategory == 2) {
       //Selected books
       this.booksFrom = this.books;
@@ -560,9 +462,6 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       this.booksFromRefreshed = true;
       this.booksToRefreshed = true;
     }, 300);
-    console.log(
-      'set book ' + this.selectedFromBook + ' - ' + this.selectedToBook
-    );
   }
   setSearchCategory(selectedValue: any) {
     this.selectedCategory = selectedValue.currentTarget.value;
@@ -578,9 +477,6 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     if (this.selectedCategory == 2) this.bookFromToShow = 'show';
     else this.bookFromToShow = 'hide';
     this.bindBooks();
-    console.log(
-      'Selected from ' + this.selectedFromBook + ' to ' + this.selectedToBook
-    );
     this.authservice.searchInfo =
       this.authservice.searchbibleInfo +
       ' - ' +
@@ -590,7 +486,6 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   }
   setSearchOption(selectedValue: any) {
     this.authservice.searchOption = selectedValue.currentTarget.value;
-    console.log('search option ' + this.authservice.searchOption);
     this.authservice.searchInfo =
       this.authservice.searchbibleInfo +
       ' - ' +
@@ -599,7 +494,6 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       this.authservice.searchOption;
   }
   setFromBookId(selectedValue: any) {
-    debugger;
     this.booksFromRefreshed = false;
     if (
       parseInt(selectedValue.currentTarget.value) >
@@ -608,19 +502,14 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       this.selectedToBook = selectedValue.currentTarget.value;
       this.authservice.SearchToBook = selectedValue.currentTarget.value;
     }
-    //else
-    {
-      this.authservice.SearchFromBook = selectedValue.currentTarget.value;
-      this.prevSelectedFromBook = selectedValue.currentTarget.value;
-      this.selectedFromBook = selectedValue.currentTarget.value;
-      console.log('search from  ' + this.authservice.SearchFromBook);
-    }
+    this.authservice.SearchFromBook = selectedValue.currentTarget.value;
+    this.prevSelectedFromBook = selectedValue.currentTarget.value;
+    this.selectedFromBook = selectedValue.currentTarget.value;
     setTimeout(() => {
       this.booksFromRefreshed = true;
     }, 300);
   }
   setToBookId(selectedValue: any) {
-    debugger;
     this.booksToRefreshed = false;
     if (
       parseInt(selectedValue.currentTarget.value) <
@@ -629,13 +518,9 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       this.selectedFromBook = selectedValue.currentTarget.value;
       this.authservice.SearchFromBook = selectedValue.currentTarget.value;
     }
-    //else
-    {
-      this.authservice.SearchToBook = selectedValue.currentTarget.value;
-      this.selectedToBook = selectedValue.currentTarget.value;
-      this.prevSelectedToBook = selectedValue.currentTarget.value;
-      console.log('search to  ' + this.authservice.SearchToBook);
-    }
+    this.authservice.SearchToBook = selectedValue.currentTarget.value;
+    this.selectedToBook = selectedValue.currentTarget.value;
+    this.prevSelectedToBook = selectedValue.currentTarget.value;
     setTimeout(() => {
       this.booksToRefreshed = true;
     }, 300);
@@ -647,7 +532,6 @@ export class AppComponent implements AfterViewInit, OnDestroy {
         location: 'default',
       })
       .then(async (db: DatabaseConnection) => {
-        console.log('DB created @ Search');
         this.database = db;
 
         try {
@@ -666,7 +550,6 @@ export class AppComponent implements AfterViewInit, OnDestroy {
           console.error('Database health check failed:', error);
         }
 
-        console.log('Search Initialize data called!');
         if (this.authservice.currentPage == 'SEARCH') {
           this.initializeData();
         }
@@ -715,7 +598,6 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.database.executeSql(qry, []).then(
       (data) => {
         for (var i = 0; i < data.rows.length; i++) {
-          console.log('Non ETB book count ' + data.rows.length);
           this.booksNonEtb.push({
             bnumber: data.rows.item(i).booknumber,
             fullname_tamil: data.rows.item(i).fullname_tamil,
@@ -743,7 +625,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
         this.books = this.booksNonEtb;
       },
       (e) => {
-        console.log('search non etb books bind select : ' + JSON.stringify(e));
+        console.error('search non etb books bind select : ' + JSON.stringify(e));
       }
     );
 
@@ -752,7 +634,6 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.database.executeSql(qry, []).then(
       (data) => {
         for (var i = 0; i < data.rows.length; i++) {
-          console.log('ETB book count ' + data.rows.length);
           this.booksEtb.push({
             bnumber: data.rows.item(i).booknumber,
             fullname_tamil: data.rows.item(i).fullname_tamil,
@@ -779,7 +660,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
         }
       },
       (e) => {
-        console.log('ETB books select : ' + JSON.stringify(e));
+        console.error('ETB books select : ' + JSON.stringify(e));
       }
     );
   }
@@ -817,8 +698,6 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.database
       .executeSql('SELECT * FROM fonts  order by id', [])
       .then((data) => {
-        console.log('Fonts count ' + data.rows.length);
-
         for (var j = 0; j < data.rows.length; j++) {
           if (data.rows.item(j).language == 'Tamil') {
             this.fontListTamil.push({
@@ -827,7 +706,6 @@ export class AppComponent implements AfterViewInit, OnDestroy {
               font_family: data.rows.item(j).font_family,
               font_text: data.rows.item(j).sample_text,
             });
-            console.log('data.rows.item(j).isset' + data.rows.item(j).isset);
             if (data.rows.item(j).isset == 1) {
               this.authservice.fontFamilyTamil = data.rows.item(j).font_family;
               selectedTamil = data.rows.item(j).id;
@@ -859,13 +737,11 @@ export class AppComponent implements AfterViewInit, OnDestroy {
           this.selectedFont = selectedEnglish;
           this.selectedFontName = selectedFontNameEnglish;
         }
-        console.log('Selected font : ' + this.selectedFont);
       });
 
     setTimeout(() => {
       this.selectedFontRefreshed = true;
     }, 400);
-    console.log('Set read font  ' + this.readSelectedFont);
   }
   setSelectedFont(selectedValue: any) {
     var selectedFont = selectedValue.currentTarget.value;
@@ -891,26 +767,18 @@ export class AppComponent implements AfterViewInit, OnDestroy {
                   this.authservice.fontFamilyTamil =
                     data.rows.item(0).font_family;
                   this.authservice.globalfont = data.rows.item(0).font_family;
-                  console.log(
-                    'Global font Tamil ' + this.authservice.fontFamilyTamil
-                  );
                 } else {
                   this.authservice.fontFamilyEnglish =
                     data.rows.item(0).font_family;
                   this.authservice.globalfont = data.rows.item(0).font_family;
-                  console.log(
-                    'Global font English ' + this.authservice.fontFamilyEnglish
-                  );
                 }
               });
           });
       });
   }
   onChangeSize(obj) {
-    console.log(obj + ' tex rsize');
     this.authservice.textSize = obj.currentTarget.value;
 
-    this; //.textSizeCSS = "zoom" + this.authservice.textSize;
     var qry =
       "update config set value = '" +
       obj.currentTarget.value +
@@ -1014,7 +882,6 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       }
     }
     this.authservice.dataLoaded = 0;
-
   }
   setBookMark() {
     if (this.drawermenu_options_enabledstate != 'disabled-drawermenu') {
@@ -1046,10 +913,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       "update config set value = '" +
       selectedValue.currentTarget.value +
       "' where id=10";
-    console.log(selectedValue.currentTarget.value + ' - ' + ' qry ' + qry);
-    this.database.executeSql(qry, []).then((data) => {
-      console.log('Versenumber size toggle updtaed');
-    });
+    this.database.executeSql(qry, []);
 
     this.authservice.lineSpacing = selectedValue.currentTarget.value;
   }
@@ -1058,10 +922,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       "update config set value = '" +
       selectedValue.currentTarget.value +
       "' where id=9";
-    console.log(selectedValue.currentTarget.value + ' - ' + ' qry ' + qry);
-    this.database.executeSql(qry, []).then((data) => {
-      console.log('Versenumber size toggle updtaed');
-    });
+    this.database.executeSql(qry, []);
 
     this.authservice.verseNumberSize = selectedValue.currentTarget.value;
   }
@@ -1070,10 +931,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       "update config set value = '" +
       selectedValue.currentTarget.value +
       "' where id=14";
-    console.log(selectedValue.currentTarget.value + ' - ' + ' qry ' + qry);
-    this.database.executeSql(qry, []).then((data) => {
-      console.log('Versenumber size toggle updtaed');
-    });
+    this.database.executeSql(qry, []);
 
     this.authservice.verseSpacing = selectedValue.currentTarget.value;
   }
@@ -1257,10 +1115,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       "update config set value = '" +
       selectedValue.currentTarget.value +
       "' where id=8";
-    console.log(selectedValue.currentTarget.value + ' - ' + ' qry ' + qry);
-    this.database.executeSql(qry, []).then((data) => {
-      console.log('Versenumber size toggle updtaed');
-    });
+    this.database.executeSql(qry, []);
 
     this.authservice.versenumberShow = selectedValue.currentTarget.value;
   }
@@ -1270,10 +1125,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       "update config set value = '" +
       selectedValue.currentTarget.value +
       "' where id=4";
-    console.log(selectedValue.currentTarget.value + ' - ' + ' qry ' + qry);
-    this.database.executeSql(qry, []).then((data) => {
-      console.log('Versenumber size toggle updtaed');
-    });
+    this.database.executeSql(qry, []);
 
     this.authservice.paragraphMode = selectedValue.currentTarget.value;
   }
@@ -1352,43 +1204,13 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       this.audioFocusService.requestFocus('app');
     }
 
-    console.log('Audio state: ' + this.audioState);
-    console.log(
-      'Audio URL: https://api.viviliam.com/assets/voiceover/' +
-        this.authservice.defaultBibleId +
-        '_' +
-        this.authservice.defaultBibleVersionText +
-        '/' +
-        this.authservice.defaultBibleId +
-        '_' +
-        this.authservice.defaultBookNumber +
-        '_' +
-        this.authservice.defaultChapterNumber +
-        '.json'
-    );
-    console.log(
-      'Audio MP3: https://api.viviliam.com/assets/voiceover/' +
-        this.authservice.defaultBibleId +
-        '_' +
-        this.authservice.defaultBibleVersionText +
-        '/' +
-        this.authservice.defaultBibleId +
-        '_' +
-        this.authservice.defaultBookNumber +
-        '_' +
-        this.authservice.defaultChapterNumber +
-        '.mp3'
-    );
-
     // Skip reinitialization if audio is already playing and not forced to restart
     if (this.audioState === 'PLAYING' && force === 0) {
-      console.log('Audio already playing, skipping initialization');
       return;
     }
 
     // Skip reinitialization if audio is paused (and not being forced) - this is key for the panel reopening issue
     if (this.audioState === 'PAUSE' && force === 0) {
-      console.log('Audio is paused, keeping current position');
       return;
     }
 
@@ -1401,14 +1223,6 @@ export class AppComponent implements AfterViewInit, OnDestroy {
         this.timeSpanChapter === this.authservice.defaultChapterNumber;
 
       if (timespanAlreadyLoaded) {
-        console.log(
-          'Timespan already loaded for Book',
-          this.timeSpanBook,
-          'Chapter',
-          this.timeSpanChapter,
-          '- Skipping fetch'
-        );
-
         // Set isTextSpanAvailable since we have valid timespan data
         this.voiceOverLength = this.timeSpan.length;
         this.isTextSpanAvailable = this.voiceOverLength > 0 ? 1 : 0;
@@ -1470,14 +1284,6 @@ export class AppComponent implements AfterViewInit, OnDestroy {
           this.timeSpan = json;
           this.timeSpanBook = this.authservice.defaultBookNumber;
           this.timeSpanChapter = this.authservice.defaultChapterNumber;
-          console.log(
-            'Timespan loaded in StartAudio for Book',
-            this.timeSpanBook,
-            'Chapter',
-            this.timeSpanChapter,
-            '- Length:',
-            this.timeSpan.length
-          );
           this.voiceOverLength = this.timeSpan.length;
           this.isTextSpanAvailable = this.voiceOverLength > 0 ? 1 : 0;
 
@@ -1518,7 +1324,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
           }, 500);
         })
         .catch((e) => {
-          console.log('Error loading JSON timespan data:', e);
+          console.error('Error loading JSON timespan data:', e);
           this.isTextSpanAvailable = 0;
           this.voiceOverStarted = 0;
           this.voiceOverState = 0;
@@ -1567,18 +1373,14 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.audioState = 'PAUSE';
     this.isAudioPlaying = 0;
     this.audioFocusService.releaseFocus('app');
-    // Replace Insomnia with WakeLockService
-    this.wakeLockService.allowSleepAgain().then(
-      () => console.log('success'),
-      () => console.log('error')
-    );
+    this.wakeLockService
+      .allowSleepAgain()
+      .catch((e) => console.error('Wake lock allowSleepAgain failed:', e));
   }
   ContinuePayAudio() {
-    // Replace Insomnia with WakeLockService
-    this.wakeLockService.keepAwake().then(
-      () => console.log('success'),
-      () => console.log('error')
-    );
+    this.wakeLockService
+      .keepAwake()
+      .catch((e) => console.error('Wake lock keepAwake failed:', e));
     this.audio.nativeElement.play();
     // Reset wake lock activity timer on audio play
     this.wakeLockService.resetActivity();
@@ -1712,7 +1514,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.repeat_state = 0;
   }
   resetAudioStateWithoutTimer() {
-    console.log('timer nav');
+    // Intentionally empty: navigation currently needs no extra reset here.
   }
   doNavigateNext() {
     if (this.navInprogress == 0) {
@@ -1871,23 +1673,12 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    console.log('AppComponent being destroyed, cleaning up subscriptions');
-
     this.audioFocusService.releaseFocus('app');
     this.audioFocusService.unregisterOwner('app');
-
-    if (this.networkConnectSubscription) {
-      this.networkConnectSubscription.unsubscribe();
-    }
-    if (this.networkDisconnectSubscription) {
-      this.networkDisconnectSubscription.unsubscribe();
-    }
   }
 
   // Load last reading position from database
   loadLastReadingPosition() {
-    console.log('Loading last reading position from database');
-
     if (
       this.authservice.bibleImportInProgress ||
       this.authservice._IS_UPDATE_BIBLE === 1 ||
@@ -1896,9 +1687,6 @@ export class AppComponent implements AfterViewInit, OnDestroy {
         this.lastReadingPositionRetryCount < this.lastReadingPositionRetryLimit)
     ) {
       this.lastReadingPositionRetryCount++;
-      console.log(
-        `Deferring last reading position load until startup completes (${this.lastReadingPositionRetryCount}/${this.lastReadingPositionRetryLimit})`
-      );
       setTimeout(() => this.loadLastReadingPosition(), 2000);
       return;
     }
@@ -1916,12 +1704,6 @@ export class AppComponent implements AfterViewInit, OnDestroy {
           // Now that we have the database, load the reading position
           this.authservice
             .loadLastReadingPosition(this.database)
-            .then((success) => {
-              console.log(
-                'Last reading position loaded successfully:',
-                success
-              );
-            })
             .catch((error) => {
               console.error('Error loading last reading position:', error);
             });
@@ -1934,9 +1716,6 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       this.lastReadingPositionRetryCount = 0;
       this.authservice
         .loadLastReadingPosition(this.database)
-        .then((success) => {
-          console.log('Last reading position loaded successfully:', success);
-        })
         .catch((error) => {
           console.error('Error loading last reading position:', error);
         });
@@ -1945,8 +1724,6 @@ export class AppComponent implements AfterViewInit, OnDestroy {
 
   // Save current reading state
   saveCurrentReadingState() {
-    console.log('Saving current reading state');
-
     if (!this.database) {
       console.error('Cannot save reading state: database not initialized');
       return;
@@ -1979,8 +1756,6 @@ export class AppComponent implements AfterViewInit, OnDestroy {
         this.authservice.defaultVersNumber +
         "' where id = 20;";
 
-      console.log('Saving reading state on app pause/background');
-
       // Execute all queries to ensure state is fully saved
       this.database
         .executeSql(qry1, [])
@@ -1989,12 +1764,9 @@ export class AppComponent implements AfterViewInit, OnDestroy {
         .then(() => this.database.executeSql(qry4, []))
         .then(() => this.database.executeSql(qry5, []))
         .then(() => this.database.executeSql(qry6, []))
-        .then(() => console.log('Reading state successfully saved'))
         .catch((e) =>
           console.error('Error saving reading state:', JSON.stringify(e))
         );
-    } else {
-      console.log('Not on read page, skipping reading state save');
     }
   }
 }

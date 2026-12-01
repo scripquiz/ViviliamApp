@@ -17,19 +17,19 @@ Line numbers refer to the commit above and will shift as you edit, so search by 
 
 ## Step 1: Remove safe leftovers
 
-- [ ] Remove `debugger;` (`:602`, `:623`)
-- [ ] Remove commented-out `else` blocks (`:601–642`)
-- [ ] Remove stray `this;` (`:913`)
-- [ ] Remove debug `console.log` calls (including those inside loops at `:718`, `:755`, and audio URLs at `:1355–1381`)
-- [ ] Remove unused `OnInit` import and stale "Replace Cordova…" comments (`:1–73`)
-- [ ] Merge duplicate `@angular/core` and `@ionic/angular/standalone` imports (`:1–73`)
+- [x] Remove `debugger;` (`:602`, `:623`)
+- [x] Remove commented-out `else` blocks (`:601–642`)
+- [x] Remove stray `this;` (`:913`)
+- [x] Remove debug `console.log` calls (including those inside loops at `:718`, `:755`, and audio URLs at `:1355–1381`)
+- [x] Remove unused `OnInit` import and stale "Replace Cordova…" comments (`:1–73`)
+- [x] Merge duplicate `@angular/core` and `@ionic/angular/standalone` imports (`:1–73`)
 
 ### Check first
 
-- [ ] `ionViewDidEnter` (`:445`) is probably never called on the root component. Confirm no page calls it, then remove it and the `ScreenOrientationService` injection if unused
+- [x] `ionViewDidEnter` (`:445`) is probably never called on the root component. Confirm no page calls it, then remove it and the `ScreenOrientationService` injection if unused
 - [ ] Two Android back-button handlers (`:349`, `:401`). Test on a device before removing one
-- [ ] Network-check code (`:380`, `:419`). Remove only if nothing reads `networkState`
-- [ ] `initializeCapacitor` (`:389`): remove the try/catch with the stale error message (the spec spies on this method, so keep the method)
+- [x] Network-check code (`:380`, `:419`). Remove only if nothing reads `networkState`
+- [x] `initializeCapacitor` (`:389`): remove the try/catch with the stale error message (the spec spies on this method, so keep the method)
 
 ## Step 2: Fix bugs (commit separately from the refactor)
 
@@ -87,7 +87,7 @@ Line numbers refer to the commit above and will shift as you edit, so search by 
 
 ## After each step
 
-- [ ] `npm run lint`
-- [ ] `npm test`
-- [ ] `ionic build`
+- [x] `npm run lint`
+- [x] `npm test`
+- [x] `ionic build`
 - [ ] Manual test on Android: audio, share/copy, highlight, search, back button
