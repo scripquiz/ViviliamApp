@@ -91,7 +91,6 @@ export class ReadPage implements OnDestroy {
   public voiceOverReadingVerse: number = 0;
   public showBottomNav: string = 'opacityshow';
   public lastScrollTop: number = 0;
-  public versData: string = '';
   public totalChapters: number = 0;
   public totalBooks: number = 0;
   /** Highest book number in the current Bible (differs from totalBooks for partial Bibles, e.g. NT-only). */
@@ -954,65 +953,41 @@ export class ReadPage implements OnDestroy {
       this.authservice.selected_language_for_bookselector_read =
         rows[0].selectedlanguage;
 
-      this.versData = '';
       this.authservice.defaultBibleId = rows[0].bibleid;
       this.authservice.defaultBibleLanguage =
         rows[0].selectedlanguage;
       let verseParagraph = '';
 
+      // Fonts depend only on the language; set them before formatVerseText reads globalfont.
+      if (this.authservice.defaultBibleLanguage === 'Tamil') {
+        this.titlefont = 'font14';
+        this.font = 'font16';
+        this.booktitlefont = 'font11';
+        this.authservice.globalfont = this.authservice.fontFamilyTamil;
+      } else {
+        this.titlefont = 'font16';
+        this.font = 'font18';
+        this.booktitlefont = 'font13';
+        this.authservice.globalfont = this.authservice.fontFamilyEnglish;
+      }
+
       // Process verses...
       for (let i = 0; i < rows.length; i++) {
-        this.versData = '';
-
-        if (this.authservice.defaultBibleLanguage === 'Tamil') {
-          this.titlefont = 'font14';
-          this.font = 'font16';
-          this.booktitlefont = 'font11';
-          this.authservice.globalfont = this.authservice.fontFamilyTamil;
-        } else {
-          this.titlefont = 'font16';
-          this.font = 'font18';
-          this.booktitlefont = 'font13';
-          this.authservice.globalfont = this.authservice.fontFamilyEnglish;
-        }
-
-        let versetext = rows[i].vers;
-        let vnumber = rows[i].vnumber;
-
-        versetext = this.formatVerseText(versetext);
+        const versetext = this.formatVerseText(rows[i].vers);
 
         if (Number(this.authservice.paragraphMode) === 0) {
           this.verseSpacing = this.authservice.verseSpacing;
           this.verseNumberSize = this.authservice.verseNumberSize;
           this.paragraphModeClass = 'normal';
-          if (String(rows[i].vnumber) === '0') {
-            this.versData +=
-              "<p class='vers  showtitle " +
-              this.titlefont +
-              ' ' +
-              ' ' +
-              "' id='" +
-              rows[i].vnumber +
-              "'>" +
-              versetext +
-              '</p>';
-          } else if (vnumber.toString().indexOf('.') !== -1) {
-            this.versData +=
-              "<span class='vers  showthebrew " +
-              this.font +
-              "' id='" +
-              rows[i].vnumber +
-              "'>" +
-              versetext +
-              '</span>';
+          const verseData = this.verseHtml(rows[i].vnumber, versetext, i, false);
+          // Dotted numbers are headings; the list treats them like titles.
+          if (String(rows[i].vnumber).includes('.')) {
             rows[i].vnumber = '0';
-          } else {
-            this.versData += '<span>' + versetext + '</span>';
           }
           this.authservice.verseList.push({
             index: i,
             vid: rows[i].vid,
-            verseData: this.versData,
+            verseData,
             verse: rows[i].vers,
             bookname: rows[i].bookname,
             vnumber: rows[i].vnumber,
@@ -1027,63 +1002,7 @@ export class ReadPage implements OnDestroy {
           this.verseSpacing = '';
           this.verseNumberSize = '';
           this.paragraphModeClass = 'paragraph';
-          if (String(rows[i].vnumber) === '0') {
-            verseParagraph +=
-              "<span class='versParagraph  showtitle " +
-              this.titlefont +
-              ' ' +
-              ' ' +
-              "' id='" +
-              rows[i].vnumber +
-              "'>" +
-              versetext +
-              '&nbsp;&nbsp;</span>';
-          } else if (vnumber.toString().indexOf('.') !== -1) {
-            verseParagraph +=
-              "<span class='versParagraph  showthebrew " +
-              this.font +
-              "' id='" +
-              rows[i].vnumber +
-              "'>" +
-              versetext +
-              '&nbsp;&nbsp;</span>';
-            vnumber = '';
-          } else {
-            if (ReadPage.isOn(this.authservice.versenumberShow))
-              verseParagraph +=
-                "<span class='versParagraph " +
-                this.authservice.lineSpacing +
-                ' ' +
-                this.font +
-                ' ' +
-                ' ' +
-                ' vers_' +
-                (i + 1) +
-                "' id='" +
-                rows[i].vnumber +
-                "'><span class='versno " +
-                this.authservice.verseNumberSize +
-                " '>" +
-                rows[i].vnumber +
-                '</span>' +
-                versetext +
-                '&nbsp;&nbsp;</span>';
-            else
-              verseParagraph +=
-                "<span class='versParagraph " +
-                this.authservice.lineSpacing +
-                ' ' +
-                this.font +
-                ' ' +
-                ' ' +
-                ' vers_' +
-                (i + 1) +
-                "' id='" +
-                rows[i].vnumber +
-                "'>" +
-                versetext +
-                '&nbsp;&nbsp;</span>';
-          }
+          verseParagraph += this.verseHtml(rows[i].vnumber, versetext, i, true);
           if (i === rows.length - 1)
             this.authservice.verseList.push({
               index: i,
@@ -1180,6 +1099,33 @@ export class ReadPage implements OnDestroy {
     }
 
     this.authservice.dataLoaded = 1;
+  }
+  /** Wraps one formatted verse in the HTML for normal or paragraph mode. */
+  private verseHtml(
+    vnumber: string | number,
+    text: string,
+    index: number,
+    paragraph: boolean
+  ): string {
+    const base = paragraph ? 'versParagraph' : 'vers';
+    const gap = paragraph ? '&nbsp;&nbsp;' : '';
+
+    if (String(vnumber) === '0') {
+      const tag = paragraph ? 'span' : 'p';
+      return `<${tag} class='${base} showtitle ${this.titlefont}' id='${vnumber}'>${text}${gap}</${tag}>`;
+    }
+    if (String(vnumber).includes('.')) {
+      return `<span class='${base} showthebrew ${this.font}' id='${vnumber}'>${text}${gap}</span>`;
+    }
+    if (!paragraph) {
+      return `<span>${text}</span>`;
+    }
+
+    const verseNumber = ReadPage.isOn(this.authservice.versenumberShow)
+      ? `<span class='versno ${this.authservice.verseNumberSize}'>${vnumber}</span>`
+      : '';
+    const classes = `${base} ${this.authservice.lineSpacing} ${this.font} vers_${index + 1}`;
+    return `<span class='${classes}' id='${vnumber}'>${verseNumber}${text}${gap}</span>`;
   }
   /** Converts the markers in stored verse text to HTML. */
   formatVerseText(versetext: string): string {
