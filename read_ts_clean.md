@@ -66,13 +66,13 @@ Search for each one before you delete it.
 - [x] the unused `vnumber` parameter in `showNotes()`
 
 ### 7. Remove the duplication in `dispatchNavigationFlags()` (lines 757–794, saves ~15 lines)
-- [ ] Merge the near-identical next and previous blocks into one helper that takes a direction.
+- [x] Merge the near-identical next and previous blocks into one helper that takes a direction.
 
 ### 8. Inline or merge `getNextBookNumber()` and `getPreviousBookNumber()` (lines 1360–1431, saves ~25 lines)
-- [ ] Call `this.repo` directly or merge the two methods into one.
+- [x] Call `this.repo` directly or merge the two methods into one.
 
 ### 9. Cut back on logging (saves ~30–40 lines)
-- [ ] Remove leftover debugging `console.log` calls or put them behind a debug flag.
+- [x] Remove leftover debugging `console.log` calls or put them behind a debug flag.
 
 ---
 
