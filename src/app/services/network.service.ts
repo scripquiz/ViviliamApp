@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Network } from '@capacitor/network';
 import { BehaviorSubject, Observable, map } from 'rxjs';
 
@@ -14,6 +15,8 @@ export class NetworkService {
     private _isWiFi6 = new BehaviorSubject<boolean>(false);
 
     public connected$: Observable<boolean> = this._connected.asObservable();
+    /** Same state as connected$, as a signal. */
+    readonly connected = toSignal(this.connected$, { requireSync: true });
     public disconnected$: Observable<boolean> = this._connected.asObservable().pipe(
         map(connected => !connected)
     );

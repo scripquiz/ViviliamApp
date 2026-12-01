@@ -1,40 +1,43 @@
 # Line Count Report
 
-_Generated: 2026-11-30 · Branch: `dark-mode` · Commit: `644add7`_
+_Generated: 2026-12-01 · Branch: `read-ts-clean` · Commit: `4b4a1c8`_
 
-Scope: all git-tracked `.html`, `.scss`, `.ts` files (137 files), excluding `android/`. Excludes `node_modules/` and build output. Counts are raw lines (blank lines included).
+Scope: all git-tracked `.html`, `.scss`, `.ts` files (139 files), excluding `android/`. Excludes `node_modules/` and build output. Counts are raw lines (blank lines included).
 
 ## Totals
 
 | Type | Files | Lines (all files) | Lines (app code only\*) |
 |---|---:|---:|---:|
-| TS | 85 | 430,947 | 16,389 |
+| TS | 87 | 430,085 | 15,527 |
 | HTML | 25 | 2,968 | 2,968 |
 | SCSS | 27 | 7,203 | 7,203 |
-| **Total** | **137** | **441,118** | **26,560** |
+| **Total** | **139** | **440,256** | **25,698** |
 
 \* "App code only" excludes the 15 data files in `src/assets/data/*.ts` (414,558 lines combined). `6.ts` alone is 249,127 lines; `1`, `2`, `3`, `4` and `13` are ~31K lines each. These appear to be Bible text data stored as TS modules, not hand-written code.
 
-## Changes since previous report (`2710643`, 2026-11-29)
+## Changes since previous report (`644add7`, 2026-11-30)
 
 | | Before | After | Change |
 |---|---:|---:|---:|
-| `src/index.html` | 2,328 | 40 | −2,288 |
-| `src/global.scss` | 811 | 802 | −9 |
-| `src/theme/legacy-global.scss` (new) | – | 1,304 | +1,304 |
-| **App code total** | **27,553** | **26,560** | **−993** |
+| `src/app/read/read.page.ts` | 2,657 | 1,521 | −1,136 |
+| `src/app/core/bible-repository.service.ts` (new) | – | 178 | +178 |
+| `src/app/services/audio-player.service.ts` (new) | – | 52 | +52 |
+| `src/app/app.component.ts` | 1,960 | 2,000 | +40 |
+| `src/app/services/network.service.ts` | 310 | 313 | +3 |
+| `src/testing/page-testing.providers.ts` | 77 | 78 | +1 |
+| **App code total** | **26,560** | **25,698** | **−862** |
 
-- Inline CSS moved out of `index.html` into `src/theme/legacy-global.scss`. That file was then consolidated, and the unused CSS was removed.
-- Unused selectors were removed from `global.scss`, and dark-mode rules were added for the verse-options drawer.
+- `read.page.ts` is 43% smaller. A new `bible-repository.service.ts` was added under `core/`.
+- The previous report listed "Other" as 616 lines; its correct value was 517.
 
 ## By feature folder
 
 | Folder | TS | HTML | SCSS | Total |
 |---|---:|---:|---:|---:|
-| read | 2,682 | 225 | 829 | 3,736 |
-| app.component (root) | 1,960 | 733 | 121 | 2,814 |
+| app.component (root) | 2,000 | 733 | 121 | 2,854 |
+| read | 1,546 | 225 | 829 | 2,600 |
 | home | 1,124 | 388 | 680 | 2,192 |
-| services | 1,965 | – | – | 1,965 |
+| services | 2,020 | – | – | 2,020 |
 | compare | 911 | 110 | 475 | 1,496 |
 | readmarklist | 768 | 368 | 326 | 1,462 |
 | settings | 749 | 150 | 475 | 1,374 |
@@ -57,12 +60,12 @@ Scope: all git-tracked `.html`, `.scss`, `.ts` files (137 files), excluding `and
 | tabslink | 85 | 26 | 24 | 135 |
 | startup-language | 55 | 19 | 0 | 74 |
 | Global files (`index.html`, `global.scss`, `theme/variables.scss`, `theme/legacy-global.scss`) | – | 40 | 2,318 | 2,358 |
-| Other (configs, routes, env, tests, core) | 616 | – | – | 616 |
+| Other (configs, routes, env, tests, core) | 696 | – | – | 696 |
 
 ## Largest hand-written files
 
-1. `src/app/read/read.page.ts`: 2,657 lines
-2. `src/app/app.component.ts`: 1,960 lines
+1. `src/app/app.component.ts`: 2,000 lines
+2. `src/app/read/read.page.ts`: 1,521 lines
 3. `src/theme/legacy-global.scss`: 1,304 lines (legacy global styles moved out of `index.html`)
 4. `src/app/home/home.page.ts`: 1,094 lines
 5. `src/app/startup/startup.page.ts`: 914 lines

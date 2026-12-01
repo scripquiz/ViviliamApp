@@ -34,6 +34,7 @@ function createNetworkService(): jasmine.SpyObj<NetworkService> {
     'NetworkService',
     ['verifyConnectivity'],
     {
+      connected: signal(true).asReadonly(),
       connected$: of(true),
       disconnected$: of(false),
       actualConnectivity$: of(true),
