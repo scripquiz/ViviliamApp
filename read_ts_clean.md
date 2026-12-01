@@ -48,22 +48,22 @@ Branch: `repository-service`
 
 ### 6. Remove unused fields and listeners (saves ~20–40 lines)
 Search for each one before you delete it.
-- [ ] `voiceOverLength`
-- [ ] `prevflag`, `nextflag`
+- [x] `voiceOverLength`
+- [x] `prevflag`, `nextflag`
 - [x] `versData` (removed with #1)
-- [ ] `popovermenu`
-- [ ] `isAudioAvailable` (the template uses `is_audio_available`)
-- [ ] `totalBooks`
-- [ ] `pageloaded`
-- [ ] `hideIfVerseMode`
-- [ ] `booktitlefont`, `titlefont`
-- [ ] `voiceOverReadingVerse`
-- [ ] `isBookLoaded`
-- [ ] `selection`
-- [ ] the page's own `readMode`, `verseSpacing` and `verseNumberSize` (the template uses the `authservice.*` versions)
-- [ ] `resumeListener` and `pauseListener` fields (`takeUntilDestroyed` already handles cleanup)
-- [ ] the pause listener, which only logs
-- [ ] the unused `vnumber` parameter in `showNotes()`
+- [x] `popovermenu`
+- [x] `isAudioAvailable` (the template uses `is_audio_available`)
+- [ ] `totalBooks` (in use as the last-book fallback, kept)
+- [x] `pageloaded`
+- [x] `hideIfVerseMode`
+- [x] `booktitlefont`, `titlefont` (only `booktitlefont` removed; `titlefont` is used by `verseHtml()`, kept)
+- [x] `voiceOverReadingVerse`
+- [x] `isBookLoaded`
+- [x] `selection`
+- [x] the page's own `readMode`, `verseSpacing` and `verseNumberSize` (the template uses the `authservice.*` versions)
+- [x] `resumeListener` and `pauseListener` fields (`takeUntilDestroyed` already handles cleanup)
+- [x] the pause listener, which only logs
+- [x] the unused `vnumber` parameter in `showNotes()`
 
 ### 7. Remove the duplication in `dispatchNavigationFlags()` (lines 757–794, saves ~15 lines)
 - [ ] Merge the near-identical next and previous blocks into one helper that takes a direction.

@@ -7,7 +7,6 @@ import {
 } from '@angular/core';
 import { Component, OnDestroy, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subscription } from 'rxjs';
 import { Router } from '@angular/router';
 import { BibleRepository } from 'src/app/core/bible-repository.service';
 import {
@@ -86,9 +85,7 @@ export class ReadPage implements OnDestroy {
   }
   @ViewChild('header') header: HTMLElement;
   public selectedBook: string = '.';
-  public voiceOverLength: number;
   public voiceOverState: number = 0;
-  public voiceOverReadingVerse: number = 0;
   public showBottomNav: string = 'opacityshow';
   public lastScrollTop: number = 0;
   public totalChapters: number = 0;
@@ -100,27 +97,13 @@ export class ReadPage implements OnDestroy {
   public showPrevNav: string = 'showfull';
   public showNextNav: string = 'showfull';
   public selectedVersion: string = '';
-  public selection: boolean = false;
   public selectedTheme: string = '';
-  public isAudioAvailable: number = 0;
-  public isBookLoaded: number = 0;
   public paragraphModeClass = 'normal';
   public textSizeCSS: string = '';
-  public booktitlefont: string = '';
   public orientation: string = '';
-  public readMode: string = '';
 
-  public hideIfVerseMode: string = 'hideVerseNav';
-  public prevflag: string = 'disabled';
-  public nextflag: string = 'enabled';
-  public pageloaded = 'no';
-  public popovermenu: string = 'read-popovermenu-hide';
   public font: string = '';
   public titlefont = '';
-  public verseSpacing = '';
-  public verseNumberSize = '';
-  public resumeListener: Subscription | null = null;
-  public pauseListener: Subscription | null = null;
   public selected_verse_notes: string = '';
   public selected_verse_notes_id: number | string = '';
   public show_notes_pop = false;
@@ -183,17 +166,12 @@ export class ReadPage implements OnDestroy {
         this.is_audio_available = 0;
       }
       this.logger.log('Is audio available :' + this.is_audio_available);
-      this.resumeListener = this.platform.resume
+      this.platform.resume
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe(() => {
         this.logger.log('**** RESUME STARTED****');
         this.selectedBook = this.authservice.selectedBook;
         this.updateOrientation();
-      });
-      this.pauseListener = this.platform.pause
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(() => {
-        this.logger.log('**** MINIMIZE STARTED****');
       });
     });
   }
@@ -249,7 +227,6 @@ export class ReadPage implements OnDestroy {
     }
     this.appComponent.hideAudioPanel();
     this.appComponent.hidedrawermenu();
-    this.popovermenu = 'read-popovermenu-hide';
     this.show_notes_pop = false;
     this.updateOrientation();
     this.setChromeVisible(true, { transition: 'none' });
@@ -342,7 +319,6 @@ export class ReadPage implements OnDestroy {
     this.authservice.pageName = 'READ';
     this.authservice.showsign = 0;
 
-    this.pageloaded = 'no';
     this.textSizeCSS = 'zoom' + this.authservice.textSize;
     this.authservice.currentPage = 'READ';
     if (this.authservice.readMode === 'CHAPTER') {
@@ -692,7 +668,6 @@ export class ReadPage implements OnDestroy {
 
     this.isAutoScroll = true;
     this.voiceOverState = 1;
-    this.voiceOverLength = this.audioPlayer.audioMaxLength();
 
     // Don't highlight with timespan data from another chapter
     // (it is cleared and reloaded while navigating).
@@ -741,7 +716,6 @@ export class ReadPage implements OnDestroy {
     if (!target) return;
 
     target.voiceover = 1;
-    this.voiceOverReadingVerse = verseNumber;
     setTimeout(() => {
       const element =
         document.getElementById('versenumber' + verseNumber) ??
@@ -864,7 +838,6 @@ export class ReadPage implements OnDestroy {
 
   async loadData() {
     this.appComponent.setFonts();
-    this.pageloaded = 'no';
     this.textSizeCSS = 'zoom' + this.authservice.textSize;
     this.authservice.currentPage = 'READ';
     this.authservice.verseList = [];
@@ -920,8 +893,6 @@ export class ReadPage implements OnDestroy {
     // Store the current highlight preference at the beginning
     const currentHighlightSetting = this.audioPlayer.readaloud_selected();
 
-    this.isBookLoaded = 0;
-    this.selection = false;
     this.authservice.selection = false;
     this.authservice.verseList = [];
     const isChapterMode =
@@ -975,12 +946,10 @@ export class ReadPage implements OnDestroy {
       if (this.authservice.defaultBibleLanguage === 'Tamil') {
         this.titlefont = 'font14';
         this.font = 'font16';
-        this.booktitlefont = 'font11';
         this.authservice.globalfont = this.authservice.fontFamilyTamil;
       } else {
         this.titlefont = 'font16';
         this.font = 'font18';
-        this.booktitlefont = 'font13';
         this.authservice.globalfont = this.authservice.fontFamilyEnglish;
       }
 
@@ -989,8 +958,6 @@ export class ReadPage implements OnDestroy {
         const versetext = this.formatVerseText(rows[i].vers);
 
         if (Number(this.authservice.paragraphMode) === 0) {
-          this.verseSpacing = this.authservice.verseSpacing;
-          this.verseNumberSize = this.authservice.verseNumberSize;
           this.paragraphModeClass = 'normal';
           const verseData = this.verseHtml(rows[i].vnumber, versetext, i, false);
           // Dotted numbers are headings; the list treats them like titles.
@@ -1010,10 +977,7 @@ export class ReadPage implements OnDestroy {
             notes: rows[i].notestext,
             voiceover: 0,
           });
-          this.isBookLoaded = 1;
         } else {
-          this.verseSpacing = '';
-          this.verseNumberSize = '';
           this.paragraphModeClass = 'paragraph';
           verseParagraph += this.verseHtml(rows[i].vnumber, versetext, i, true);
           if (i === rows.length - 1)
@@ -1029,15 +993,7 @@ export class ReadPage implements OnDestroy {
               bookMark: rows[i].bookMark,
               notes: rows[i].notestext,
             });
-          this.isBookLoaded = 1;
         }
-      }
-
-      this.readMode = this.authservice.readMode;
-      if (this.authservice.readMode.toUpperCase() === 'CHAPTER') {
-        this.hideIfVerseMode = 'hideVerseNav';
-      } else {
-        this.hideIfVerseMode = 'showVerseNav';
       }
 
       this.logger.log('Set vers in' + this.currentChapter);
@@ -1177,10 +1133,8 @@ export class ReadPage implements OnDestroy {
       if (this.authservice.defaultVersNumber > 1) {
         this.authservice.defaultVersNumber--;
         this.getVers();
-        this.prevflag = 'enabled';
       } else {
         this.gotoPrevVers();
-        this.prevflag = 'disabled';
       }
     }
   }
@@ -1210,8 +1164,7 @@ export class ReadPage implements OnDestroy {
         const selectedVerses = this.authservice.verseList.filter(
           (v) => v.isSelected
         );
-        this.selection = selectedVerses.length > 0;
-        this.authservice.selection = this.selection;
+        this.authservice.selection = selectedVerses.length > 0;
 
         // Show colorshowN for each highlight colour used by a selected verse
         const usedColors = new Set(selectedVerses.map((v) => v.textHighlight));
@@ -1580,8 +1533,6 @@ export class ReadPage implements OnDestroy {
       return;
     }
 
-    this.pageloaded = 'yes';
-
     if (this.maximize_screen === 0) {
       if (this.voiceOverState === 0)
         this.showBottomNav =
@@ -1614,7 +1565,7 @@ export class ReadPage implements OnDestroy {
     else this.appComponent.read_popovermenu = 'read-popovermenu-hide';
     this.appComponent.hideAudioPanel();
   }
-  async showNotes(vid: number | string, vnumber?: unknown) {
+  async showNotes(vid: number | string) {
     try {
       const verse = await this.repo.getVerse(Number(vid));
       if (verse) {
