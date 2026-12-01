@@ -33,8 +33,8 @@ Line numbers refer to the commit above and will shift as you edit, so search by 
 
 ## Step 2: Fix bugs (commit separately from the refactor)
 
-- [ ] Share in paragraph mode (`:1198`): cleanup appears to run on an empty string, then verse text is added uncleaned (that list also omits `␢ ⒫ ⒯`)
-- [ ] Audio slider (`:1653`): `removeEventListener` gets a new function each time, so listeners pile up. Use `{ once: true }`
+- [x] Share in paragraph mode (`:1198`): cleanup appears to run on an empty string, then verse text is added uncleaned (that list also omits `␢ ⒫ ⒯`)
+- [x] Audio slider (`:1653`): `removeEventListener` gets a new function each time, so listeners pile up. Use `{ once: true }`
 
 ## Step 3: Merge duplicated code
 

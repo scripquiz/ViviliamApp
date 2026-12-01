@@ -1052,21 +1052,28 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       }
       this.authservice.selection = false;
     } else {
-      // Paragraph mode logic remains the same
-      shareText = shareText.split('&quot;').join('"');
-      shareText = shareText.split('&apos;').join("'");
+      // Paragraph mode: verseData is the whole chapter as HTML, so extract the text first
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = this.authservice.verseList[0].verseData;
+      // Keep verse numbers apart from the verse text
+      tempDiv.querySelectorAll('.versno').forEach((el) => el.append(' '));
+      shareText = tempDiv.textContent || '';
+
       shareText = shareText.split('#').join('');
       shareText = shareText.split('$').join('');
+      shareText = shareText.split('␢').join('');
+      shareText = shareText.split('⒫').join('');
+      shareText = shareText.split('⒯').join('');
       shareText = shareText.split('ṟ').join('');
       shareText = shareText.split('Ṟ').join('');
       shareText = shareText.split('ḇ').join('');
       shareText = shareText.split('Ḇ').join('');
       shareText = shareText.split('[').join('');
       shareText = shareText.split(']').join('');
+      // The HTML pads verses with &nbsp;
+      shareText = shareText.replace(/[  ]+/g, ' ').trim();
 
-      shareText +=
-        this.authservice.verseList[0].verseData +
-        '\n\nShared via Viviliam\nhttps://app.viviliam.com';
+      shareText += '\n\nShared via Viviliam\nhttps://app.viviliam.com';
 
       if (mode == 'SHARE') {
         // Use Capacitor Share plugin instead of Cordova social sharing
@@ -1451,21 +1458,19 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   }
   onChangeAudioPosition(obj: any) {
     this.audio.nativeElement.pause();
-    // Remove any existing loadedmetadata listener to prevent duplicates
-    this.audio.nativeElement.removeEventListener('loadedmetadata', () => {
-      this.audio.nativeElement.currentTime = obj.target.value;
-      this.audioCurrentTimeSeconds =
-        (obj.target.value / this.audioMaxLengthDummy) * this.audioMaxLength;
-    });
-
-    // Add the loadedmetadata event listener to update the audio position and duration
-    this.audio.nativeElement.addEventListener('loadedmetadata', () => {
-      this.audio.nativeElement.currentTime =
-        (obj.target.value / this.audioMaxLengthDummy) * this.audioMaxLength;
-      this.audioCurrentTimeSeconds =
-        (this.audio.nativeElement.currentTime * this.audioMaxLengthDummy) /
-        this.audioMaxLength;
-    });
+    // Update the audio position once the reload below has the metadata.
+    // `once` stops listeners from piling up across slider changes.
+    this.audio.nativeElement.addEventListener(
+      'loadedmetadata',
+      () => {
+        this.audio.nativeElement.currentTime =
+          (obj.target.value / this.audioMaxLengthDummy) * this.audioMaxLength;
+        this.audioCurrentTimeSeconds =
+          (this.audio.nativeElement.currentTime * this.audioMaxLengthDummy) /
+          this.audioMaxLength;
+      },
+      { once: true }
+    );
 
     // Manually load the audio to trigger loadedmetadata after source change
     this.audio.nativeElement.load();
