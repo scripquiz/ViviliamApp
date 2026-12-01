@@ -83,16 +83,16 @@ Search for each one before you delete it.
 - [ ] Remove the direct `Toast` import from the page.
 
 ### 11. Merge the `open*` navigation methods (saves ~8 lines)
-- [ ] Combine `openSettings()`, `openBookSelector()` and `openSetBible()` into one `openPage(route)`.
+- [x] Combine `openSettings()`, `openBookSelector()` and `openSetBible()` into one `openPage(route)`.
 
 ### 12. Read network state from a service (saves ~15 lines)
-- [ ] Replace the constructor's network connected/disconnected subscriptions with a `NetworkService` that exposes the state as a signal.
+- [x] Replace the constructor's network connected/disconnected subscriptions with a `NetworkService` that exposes the state as a signal.
 
 ### 13. Tidy imports and comments (saves ~10–15 lines)
-- [ ] Remove the outdated "Replace Cordova" comments.
-- [ ] Keep only one of `router` and `navctrl`.
-- [ ] `ionViewWillLeave` and `ngOnDestroy` both clear `scrollSaveTimer`. Move that into one `clearTimers()` method.
-- [ ] Remove imports that are no longer used once the items above are done.
+- [x] Remove the outdated "Replace Cordova" comments.
+- [x] Keep only one of `router` and `navctrl`.
+- [x] `ionViewWillLeave` and `ngOnDestroy` both clear `scrollSaveTimer`. Move that into one `clearTimers()` method.
+- [x] Remove imports that are no longer used once the items above are done.
 
 ---
 

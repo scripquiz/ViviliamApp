@@ -15,11 +15,11 @@
       </button>
     </ion-buttons>
     <div [class]="'landscape' + '-header'">
-      <span class="bookTitle" (click)="openBookSelector()"
+      <span class="bookTitle" (click)="openPage('/bookselector')"
         >{{selectedBook}}</span
       >
 
-      <span class="versionSelector" (click)="openSetBible()"
+      <span class="versionSelector" (click)="openPage('/setdefaultbible')"
         >{{selectedVersion}}</span
       >
     </div>
@@ -57,9 +57,9 @@
     class="book-title-on-maximize"
     [ngStyle]="{'display': maximize_screen===1 && authservice.readMode==='VERSE' && orientation==='landscape'  ? 'inline-block' : 'none'}"
   >
-    <span class="bookTitle" (click)="openBookSelector()">{{selectedBook}}</span>
+    <span class="bookTitle" (click)="openPage('/bookselector')">{{selectedBook}}</span>
 
-    <span class="versionSelector" (click)="openSetBible()"
+    <span class="versionSelector" (click)="openPage('/setdefaultbible')"
       >{{selectedVersion}}</span
     >
   </div>

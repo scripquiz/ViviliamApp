@@ -4,10 +4,14 @@ import {
   ChangeDetectionStrategy,
   DestroyRef,
   inject,
+  effect,
+  untracked,
+  Component,
+  OnDestroy,
+  ViewChild,
+  WritableSignal,
 } from '@angular/core';
-import { Component, OnDestroy, ViewChild, WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
 import { BibleRepository } from 'src/app/core/bible-repository.service';
 import {
   Platform,
@@ -19,22 +23,19 @@ import {
   IonIcon,
   IonRow,
   IonToolbar,
+  MenuController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { arrowBack, bookmark, create, ellipsisVertical } from 'ionicons/icons';
 
 import { AuthserviceProvider } from '../../providers/authservice/authservice';
 
-import { MenuController } from '@ionic/angular/standalone';
-// Replace Cordova ScreenOrientation with our Capacitor service
 import { ScreenOrientationService } from '../services/screen-orientation.service';
 import { CommonModule } from '@angular/common';
 
 import { AppComponent } from '../../app/app.component';
 
-// Replace Cordova Network with NetworkService
 import { NetworkService } from '../services/network.service';
-// Replace Cordova Toast with Capacitor Toast
 import { Toast } from '@capacitor/toast';
 import { AudioFocusService } from '../services/audio-focus.service';
 import { AudioPlayerService } from '../services/audio-player.service';
@@ -65,7 +66,6 @@ export class ReadPage implements OnDestroy {
   audioPlayer = inject(AudioPlayerService);
   screenorientation = inject(ScreenOrientationService);
   menuCtrl = inject(MenuController);
-  router = inject(Router);
   private repo = inject(BibleRepository);
   platform = inject(Platform);
   authservice = inject(AuthserviceProvider);
@@ -107,7 +107,6 @@ export class ReadPage implements OnDestroy {
   public selected_verse_notes_id: number | string = '';
   public show_notes_pop = false;
   public is_audio_available: number = 0;
-  public online: boolean = true;
   public isAutoScroll: boolean = false;
   public isNavigated: boolean = false;
   public maximize_screen: number = 0;
@@ -127,31 +126,16 @@ export class ReadPage implements OnDestroy {
     this.audioFocusService.registerOwner('read', () => {
       this.stopReadAudioPlayback();
     });
+    effect(() => {
+      if (!this.network.connected() && untracked(() => this.audioPlayer.isAudioPlaying()) === 1) {
+        Toast.show({
+          text: 'Network disconnected!, Audio may be interrupted',
+          duration: 'short',
+          position: 'center',
+        });
+      }
+    });
     this.platform.ready().then(() => {
-      // watch network for a disconnection
-      this.network.disconnected$
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(() => {
-        this.appComponent.networkState = 0;
-        this.online = false;
-        if (this.audioPlayer.isAudioPlaying() === 1) {
-          // Updated to use Capacitor Toast
-          Toast.show({
-            text: 'Network disconnected!, Audio may be interrupted',
-            duration: 'short',
-            position: 'center',
-          });
-        }
-      });
-
-      // watch network for a connection
-      this.network.connected$
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(() => {
-        this.appComponent.networkState = 1;
-        this.online = true;
-      });
-
       if (
         this.authservice.audio_bibles.indexOf(
           this.authservice.defaultBibleId
@@ -250,15 +234,19 @@ export class ReadPage implements OnDestroy {
     }, 300);
   }
 
+  private clearTimers() {
+    if (this.scrollSaveTimer) {
+      clearTimeout(this.scrollSaveTimer);
+      this.scrollSaveTimer = null;
+    }
+  }
+
   ngOnDestroy() {
     this.audioFocusService.releaseFocus('read');
     this.audioFocusService.unregisterOwner('read');
 
     this.stopProgressVoiceOver();
-    if (this.scrollSaveTimer) {
-      clearTimeout(this.scrollSaveTimer);
-      this.scrollSaveTimer = null;
-    }
+    this.clearTimers();
     this.removeAudioListeners();
   }
 
@@ -277,27 +265,15 @@ export class ReadPage implements OnDestroy {
     }
   }
 
-  openSettings() {
-    this.appComponent.hidedrawermenu();
-    this.authservice.backToPage = 'read';
-    this.navctrl.navigateRoot('/settings');
-  }
-  openBookSelector() {
+  openPage(route: '/bookselector' | '/setdefaultbible') {
     this.appComponent.closeAudio();
     this.appComponent.hidedrawermenu();
     this.authservice.backToPage = 'read';
-    this.navctrl.navigateRoot('/bookselector');
-  }
-  openSetBible() {
-    this.appComponent.closeAudio();
-    this.appComponent.hidedrawermenu();
-    this.authservice.backToPage = 'read';
-    this.navctrl.navigateRoot('/setdefaultbible');
+    this.navctrl.navigateRoot(route);
   }
   async ionViewDidEnter() {
     this.isNavigated = false;
-    this.online = this.network.isConnected;
-    if (!this.online) {
+    if (!this.network.connected()) {
       Toast.show({
         text: 'No network connection. Audio features may be unavailable.',
         duration: 'short',
@@ -365,7 +341,7 @@ export class ReadPage implements OnDestroy {
 
   /** Loads the current chapter into the audio element and attaches its listeners. */
   private async prepareChapterAudio(): Promise<void> {
-    if (this.is_audio_available !== 1 || !this.online) {
+    if (this.is_audio_available !== 1 || !this.network.connected()) {
       return;
     }
 
@@ -948,7 +924,7 @@ export class ReadPage implements OnDestroy {
       }
 
       // Load timespan data immediately after verses are loaded
-      if (this.is_audio_available === 1 && this.online) {
+      if (this.is_audio_available === 1 && this.network.connected()) {
         await this.loadAudioTimespan();
       }
 
@@ -1446,7 +1422,7 @@ export class ReadPage implements OnDestroy {
     this.authservice.pageMode = 'edit';
     this.authservice.selectedVID = this.selected_verse_notes_id;
 
-    this.router.navigateByUrl('/addnotes');
+    this.navctrl.navigateForward('/addnotes');
     this.show_notes_pop = false;
   }
   pauseReadAloud() {
@@ -1466,9 +1442,7 @@ export class ReadPage implements OnDestroy {
     this.appComponent.hideAudioPanel();
   }
   showAudioPanel() {
-    this.online = this.network.isConnected;
-
-    if (this.online) {
+    if (this.network.connected()) {
       this.audioFocusService.requestFocus('read');
       this.audioPlayer.audio_panel.set('audio-panel-show');
 
@@ -1515,10 +1489,7 @@ export class ReadPage implements OnDestroy {
 
     // The pending debounced scroll write would be dropped by ngOnDestroy;
     // saveCurrentState below writes the latest position instead.
-    if (this.scrollSaveTimer) {
-      clearTimeout(this.scrollSaveTimer);
-      this.scrollSaveTimer = null;
-    }
+    this.clearTimers();
 
     // Save current reading state when leaving the page
     this.saveCurrentState();
