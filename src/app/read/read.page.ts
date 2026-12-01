@@ -362,160 +362,7 @@ export class ReadPage implements OnDestroy {
       this.showPrevNav = 'showopacity';
       this.logger.log('Vers data: ');
 
-      // Enhanced audio initialization with metadata preloading
-      if (this.is_audio_available === 1 && this.online) {
-        try {
-          await this.appComponent.wakeLockService.keepAwake();
-          this.logger.log('Wake lock acquired successfully');
-        } catch (err) {
-          this.logger.error('Error initializing wake lock:', err);
-        }
-
-        // Enhanced audio setup with metadata preloading
-        if (this.appComponent.audio && this.appComponent.audio.nativeElement) {
-          this.appComponent.audio.nativeElement.preload = 'metadata'; // Changed from "auto" to "metadata"
-          this.logger.log('Audio element configured for metadata preloading');
-
-          // Prepare the audio URL
-          const newAudioUrl = this.buildVoiceoverUrl();
-
-          const audioEl = this.appComponent.audio.nativeElement;
-
-          // Remove handlers added on a previous visit before adding new ones
-          this.removeAudioListeners();
-
-          // Same chapter still loaded and paused part-way (user left and came
-          // back): keep the position instead of reloading from 0:00.
-          const canResume =
-            this.audioPlayer.audioid() === newAudioUrl &&
-            audioEl.src === newAudioUrl &&
-            audioEl.currentTime > 0 &&
-            this.audioPlayer.audioState() !== 'NOTSTARTED';
-
-          if (canResume) {
-            this.audioPlayer.audioState.set('PAUSE');
-            this.logger.log('Resuming audio at', audioEl.currentTime, 's:', newAudioUrl);
-          } else {
-            this.audioPlayer.audioState.set('NOTSTARTED');
-            this.audioPlayer.audioid.set(newAudioUrl);
-
-            // Set the source and load metadata to get duration
-            audioEl.src = this.audioPlayer.audioid();
-
-            // Add event listener to capture duration when metadata loads
-            this.metadataLoadHandler = () => {
-              this.metadataLoadHandler = null; // registered with { once: true }
-              const duration = this.appComponent.audio.nativeElement.duration;
-              if (duration && !isNaN(duration) && isFinite(duration)) {
-                // Set the duration in your app component
-                this.audioPlayer.audioMaxLength.set(duration);
-                this.audioPlayer.audioMaxLengthDummy.set(duration);
-                this.audioPlayer.audioDuration.set(this.convertHMS(
-                  Math.floor(duration)
-                ));
-                this.logger.log(
-                  'Audio duration loaded on app start:',
-                  duration,
-                  'formatted:',
-                  this.audioPlayer.audioDuration()
-                );
-
-                // Also load the timespan data for audio synchronization
-                this.loadAudioTimespan();
-              } else {
-                this.logger.log(
-                  'Duration not available yet, will retry when audio starts'
-                );
-              }
-            };
-
-            this.appComponent.audio.nativeElement.addEventListener(
-              'loadedmetadata',
-              this.metadataLoadHandler,
-              { once: true }
-            );
-
-            // Load the metadata
-            this.appComponent.audio.nativeElement.load();
-          }
-
-          // Add audio ended event handler for reliable navigation
-          this.audioEndedHandler = () => {
-            this.logger.log('Audio ended event triggered - initiating navigation');
-            if (this.audioPlayer.isAudioPlaying() === 1) {
-              // Handle repeat logic first
-              if (this.audioPlayer.repeat_state() !== 0) {
-                const repeatLimit = Number(this.audioPlayer.repeat_state()) || 0;
-                if (this.audioPlayer.repeat_played_count() < repeatLimit) {
-                  // Repeat the current chapter
-                  this.logger.log(
-                    'Repeating chapter:',
-                    this.audioPlayer.repeat_played_count() + 1,
-                    'of',
-                    repeatLimit
-                  );
-                  this.audioPlayer.repeat_played_count.update((c) => c + 1);
-                  this.appComponent.audio.nativeElement.currentTime = 0;
-                  this.audioPlayer.audioCurrentTimeSeconds.set(0);
-                  this.audioPlayer.audioCurrentTime.set('0:00');
-                  this.appComponent.audio.nativeElement.play();
-                  return; // Don't navigate, just repeat
-                } else {
-                  // Completed all repeats
-                  this.logger.log('Repeat completed, stopping playback');
-                  this.audioPlayer.repeat_state.set(0);
-                  this.audioPlayer.repeat_played_count.set(0);
-                  this.audioPlayer.timer_selected.set('Off');
-                  this.appComponent.PauseAudio();
-                  this.appComponent.resetAudioState();
-                  return; // Don't navigate
-                }
-              }
-
-              // No repeat - proceed with normal chapter navigation
-              this.audioPlayer.audioState.set('NOTSTARTED');
-              this.appComponent.audio.nativeElement.currentTime = 0;
-              this.audioPlayer.audioid.set('');
-              this.audioPlayer.audioCurrentTimeSeconds.set(0);
-              this.audioPlayer.audioDuration.set('');
-              this.audioPlayer.audioCurrentTime.set('0:00');
-              this.voiceOverState = 0;
-              this.audioPlayer.chapterPlayed.update((c) => c + 1);
-
-              if (
-                this.audioPlayer.timer_selected() !== 'Off' &&
-                Number(this.audioPlayer.timer_selected_option()) > 0 &&
-                Number(this.audioPlayer.timer_counter_check()) > 0 &&
-                this.audioPlayer.chapterPlayed() >=
-                  this.audioPlayer.timer_counter_check()
-              ) {
-                const completedChapters = this.audioPlayer.timer_counter_check();
-                this.audioPlayer.navigateToNextVers.set(0);
-                this.appComponent.PauseAudio();
-                this.appComponent.resetAudioState();
-                void Toast.show({
-                  text: `Completed ${completedChapters} chapter${completedChapters > 1 ? 's' : ''
-                  }`,
-                  duration: 'short',
-                  position: 'bottom',
-                });
-              } else {
-                this.audioPlayer.navigateToNextVers.set(1);
-              }
-            }
-          };
-
-          this.appComponent.audio.nativeElement.addEventListener(
-            'ended',
-            this.audioEndedHandler
-          );
-
-          this.logger.log(
-            'Audio URL prepared and metadata loading initiated:',
-            this.audioPlayer.audioid()
-          );
-        }
-      }
+      await this.prepareChapterAudio();
     } catch (error) {
       this.logger.error('Database initialization error:', error);
       Toast.show({
@@ -554,6 +401,172 @@ export class ReadPage implements OnDestroy {
       defaultBibleId: this.authservice.defaultBibleId,
       audioBibles: this.authservice.audio_bibles,
     });
+  }
+
+  /** Loads the current chapter into the audio element and attaches its listeners. */
+  private async prepareChapterAudio(): Promise<void> {
+    if (this.is_audio_available !== 1 || !this.online) {
+      return;
+    }
+
+    try {
+      await this.appComponent.wakeLockService.keepAwake();
+      this.logger.log('Wake lock acquired successfully');
+    } catch (err) {
+      this.logger.error('Error initializing wake lock:', err);
+    }
+
+    if (!this.appComponent.audio?.nativeElement) {
+      return;
+    }
+
+    this.appComponent.audio.nativeElement.preload = 'metadata'; // Changed from "auto" to "metadata"
+    this.logger.log('Audio element configured for metadata preloading');
+
+    // Prepare the audio URL
+    const newAudioUrl = this.buildVoiceoverUrl();
+
+    const audioEl = this.appComponent.audio.nativeElement;
+
+    // Remove handlers added on a previous visit before adding new ones
+    this.removeAudioListeners();
+
+    // Same chapter still loaded and paused part-way (user left and came
+    // back): keep the position instead of reloading from 0:00.
+    const canResume =
+      this.audioPlayer.audioid() === newAudioUrl &&
+      audioEl.src === newAudioUrl &&
+      audioEl.currentTime > 0 &&
+      this.audioPlayer.audioState() !== 'NOTSTARTED';
+
+    if (canResume) {
+      this.audioPlayer.audioState.set('PAUSE');
+      this.logger.log('Resuming audio at', audioEl.currentTime, 's:', newAudioUrl);
+    } else {
+      this.audioPlayer.audioState.set('NOTSTARTED');
+      this.audioPlayer.audioid.set(newAudioUrl);
+
+      // Set the source and load metadata to get duration
+      audioEl.src = this.audioPlayer.audioid();
+
+      // Add event listener to capture duration when metadata loads
+      this.metadataLoadHandler = () => this.onMetadataLoaded();
+
+      this.appComponent.audio.nativeElement.addEventListener(
+        'loadedmetadata',
+        this.metadataLoadHandler,
+        { once: true }
+      );
+
+      // Load the metadata
+      this.appComponent.audio.nativeElement.load();
+    }
+
+    // Add audio ended event handler for reliable navigation
+    this.audioEndedHandler = () => this.onAudioEnded();
+
+    this.appComponent.audio.nativeElement.addEventListener(
+      'ended',
+      this.audioEndedHandler
+    );
+
+    this.logger.log(
+      'Audio URL prepared and metadata loading initiated:',
+      this.audioPlayer.audioid()
+    );
+  }
+
+  private onMetadataLoaded(): void {
+    this.metadataLoadHandler = null; // registered with { once: true }
+    const duration = this.appComponent.audio.nativeElement.duration;
+    if (duration && !isNaN(duration) && isFinite(duration)) {
+      // Set the duration in your app component
+      this.audioPlayer.audioMaxLength.set(duration);
+      this.audioPlayer.audioMaxLengthDummy.set(duration);
+      this.audioPlayer.audioDuration.set(this.convertHMS(
+        Math.floor(duration)
+      ));
+      this.logger.log(
+        'Audio duration loaded on app start:',
+        duration,
+        'formatted:',
+        this.audioPlayer.audioDuration()
+      );
+
+      // Also load the timespan data for audio synchronization
+      this.loadAudioTimespan();
+    } else {
+      this.logger.log(
+        'Duration not available yet, will retry when audio starts'
+      );
+    }
+  }
+
+  private onAudioEnded(): void {
+    this.logger.log('Audio ended event triggered - initiating navigation');
+    if (this.audioPlayer.isAudioPlaying() !== 1) {
+      return;
+    }
+
+    // Handle repeat logic first
+    if (this.audioPlayer.repeat_state() !== 0) {
+      const repeatLimit = Number(this.audioPlayer.repeat_state()) || 0;
+      if (this.audioPlayer.repeat_played_count() < repeatLimit) {
+        // Repeat the current chapter
+        this.logger.log(
+          'Repeating chapter:',
+          this.audioPlayer.repeat_played_count() + 1,
+          'of',
+          repeatLimit
+        );
+        this.audioPlayer.repeat_played_count.update((c) => c + 1);
+        this.appComponent.audio.nativeElement.currentTime = 0;
+        this.audioPlayer.audioCurrentTimeSeconds.set(0);
+        this.audioPlayer.audioCurrentTime.set('0:00');
+        this.appComponent.audio.nativeElement.play();
+        return; // Don't navigate, just repeat
+      } else {
+        // Completed all repeats
+        this.logger.log('Repeat completed, stopping playback');
+        this.audioPlayer.repeat_state.set(0);
+        this.audioPlayer.repeat_played_count.set(0);
+        this.audioPlayer.timer_selected.set('Off');
+        this.appComponent.PauseAudio();
+        this.appComponent.resetAudioState();
+        return; // Don't navigate
+      }
+    }
+
+    // No repeat - proceed with normal chapter navigation
+    this.audioPlayer.audioState.set('NOTSTARTED');
+    this.appComponent.audio.nativeElement.currentTime = 0;
+    this.audioPlayer.audioid.set('');
+    this.audioPlayer.audioCurrentTimeSeconds.set(0);
+    this.audioPlayer.audioDuration.set('');
+    this.audioPlayer.audioCurrentTime.set('0:00');
+    this.voiceOverState = 0;
+    this.audioPlayer.chapterPlayed.update((c) => c + 1);
+
+    if (
+      this.audioPlayer.timer_selected() !== 'Off' &&
+      Number(this.audioPlayer.timer_selected_option()) > 0 &&
+      Number(this.audioPlayer.timer_counter_check()) > 0 &&
+      this.audioPlayer.chapterPlayed() >=
+        this.audioPlayer.timer_counter_check()
+    ) {
+      const completedChapters = this.audioPlayer.timer_counter_check();
+      this.audioPlayer.navigateToNextVers.set(0);
+      this.appComponent.PauseAudio();
+      this.appComponent.resetAudioState();
+      void Toast.show({
+        text: `Completed ${completedChapters} chapter${completedChapters > 1 ? 's' : ''
+        }`,
+        duration: 'short',
+        position: 'bottom',
+      });
+    } else {
+      this.audioPlayer.navigateToNextVers.set(1);
+    }
   }
 
   /** config table id → authservice field it is loaded into. */

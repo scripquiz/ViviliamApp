@@ -19,9 +19,9 @@ Branch: `repository-service`
 - [ ] Optional: move this code and `formatVerseText()` (lines 1185–1212) into a `VerseFormatter` service or utility.
 
 ### 2. Take the audio setup out of `ionViewDidEnter()` (lines 366–519, saves ~100–130 lines)
-- [ ] Extract a `prepareChapterAudio()` method.
-- [ ] Extract `onMetadataLoaded()`.
-- [ ] Extract `onAudioEnded()`.
+- [x] Extract a `prepareChapterAudio()` method.
+- [x] Extract `onMetadataLoaded()`.
+- [x] Extract `onAudioEnded()`.
 - [ ] Move the repeat and sleep-timer logic into `AudioPlayerService`.
 
 ### 3. Move config loading and saving out of the page (lines 560–627 and others, saves ~70 lines)
