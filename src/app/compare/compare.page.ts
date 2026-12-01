@@ -814,16 +814,7 @@ export class ComparePage implements OnInit {
       this.authservice.selection = false;
 
       // Remove color panel visibility code
-      this.appComponent.colorshow1 = 'hide';
-      this.appComponent.colorshow2 = 'hide';
-      this.appComponent.colorshow3 = 'hide';
-      this.appComponent.colorshow4 = 'hide';
-      this.appComponent.colorshow5 = 'hide';
-      this.appComponent.colorshow6 = 'hide';
-      this.appComponent.colorshow7 = 'hide';
-      this.appComponent.colorshow8 = 'hide';
-      this.appComponent.colorshow9 = 'hide';
-      this.appComponent.colorshow10 = 'hide';
+      this.appComponent.colorshow = Array(10).fill('hide');
 
       // Check if any verse is selected (for copy/share)
       var selectedCount = 0;

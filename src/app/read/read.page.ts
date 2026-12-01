@@ -1048,13 +1048,9 @@ export class ReadPage implements OnDestroy {
 
         // Show colorshowN for each highlight colour used by a selected verse
         const usedColors = new Set(selectedVerses.map((v) => v.textHighlight));
-        for (let n = 1; n <= 10; n++) {
-          (this.appComponent as unknown as Record<string, string>)['colorshow' + n] = usedColors.has(
-            'color' + n
-          )
-            ? 'show'
-            : 'hide';
-        }
+        this.appComponent.colorshow = Array.from({ length: 10 }, (_, i) =>
+          usedColors.has('color' + (i + 1)) ? 'show' : 'hide'
+        );
         if (this.authservice.selection) {
 
           this.appComponent.drawer = 'drawershow';

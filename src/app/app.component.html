@@ -479,56 +479,13 @@
           padding-right: 10px;
         "
       >
-        <div class="color {{ colorshow1 }}" (click)="removeHighlight(1)">
-          <div class="color-circle color1">
-            <img src="../assets/images/remove.png" class="highlight-remove" />
+        @for (state of colorshow; track $index) {
+          <div class="color {{ state }}" (click)="removeHighlight($index + 1)">
+            <div class="color-circle color{{ $index + 1 }}">
+              <img src="../assets/images/remove.png" class="highlight-remove" />
+            </div>
           </div>
-        </div>
-        <div class="color {{ colorshow2 }}" (click)="removeHighlight(2)">
-          <div class="color-circle color2">
-            <img src="../assets/images/remove.png" class="highlight-remove" />
-          </div>
-        </div>
-        <div class="color {{ colorshow3 }}" (click)="removeHighlight(3)">
-          <div class="color-circle color3">
-            <img src="../assets/images/remove.png" class="highlight-remove" />
-          </div>
-        </div>
-        <div class="color {{ colorshow4 }}" (click)="removeHighlight(4)">
-          <div class="color-circle color4">
-            <img src="../assets/images/remove.png" class="highlight-remove" />
-          </div>
-        </div>
-        <div class="color {{ colorshow5 }}" (click)="removeHighlight(5)">
-          <div class="color-circle color5">
-            <img src="../assets/images/remove.png" class="highlight-remove" />
-          </div>
-        </div>
-        <div class="color {{ colorshow6 }}" (click)="removeHighlight(6)">
-          <div class="color-circle color6">
-            <img src="../assets/images/remove.png" class="highlight-remove" />
-          </div>
-        </div>
-        <div class="color {{ colorshow7 }}" (click)="removeHighlight(7)">
-          <div class="color-circle color7">
-            <img src="../assets/images/remove.png" class="highlight-remove" />
-          </div>
-        </div>
-        <div class="color {{ colorshow8 }}" (click)="removeHighlight(8)">
-          <div class="color-circle color8">
-            <img src="../assets/images/remove.png" class="highlight-remove" />
-          </div>
-        </div>
-        <div class="color {{ colorshow9 }}" (click)="removeHighlight(9)">
-          <div class="color-circle color9">
-            <img src="../assets/images/remove.png" class="highlight-remove" />
-          </div>
-        </div>
-        <div class="color {{ colorshow10 }}" (click)="removeHighlight(10)">
-          <div class="color-circle color10">
-            <img src="../assets/images/remove.png" class="highlight-remove" />
-          </div>
-        </div>
+        }
 
         <div class="color" (click)="setHighlight(1)">
           <div class="color-circle color1"></div>

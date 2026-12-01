@@ -38,27 +38,27 @@ Line numbers refer to the commit above and will shift as you edit, so search by 
 
 ## Step 3: Merge duplicated code
 
-- [ ] `StartAudio` (`:1350`): add `voiceoverUrl(ext)` and `applyAudioSource()` (~150 lines)
-- [ ] `shareContent` (`:1081`): add `cleanShareText()` and `deliverText(text, mode)`; reuse `hidedrawermenu()` for the tail, keeping `compare_popovermenu` behavior (~110 lines)
-- [ ] `initializeData` (`:676`): one `loadBooks(table)`, filter `<40` for OT/NT, move static `bibleList` to a constant (~65 lines)
-- [ ] Book arrays (`:125`): declare one `interface Book` (~60 lines)
-- [ ] `setHighlight` / `removeHighlight` (`:921`): pick the READ or COMPARE list once; keep `dataLoadedCompare = 0` for READ only (~50 lines)
-- [ ] `colorshow1..10` (`:242`): turn into an array and replace the if/else chains (`:975`, `:999`)
-- [ ] Config setters (`:1044`, `:1255`): add `saveConfig(id, value)` (~40 lines)
-- [ ] `saveCurrentReadingState` (`:1947`): loop over `[id, value]` pairs with one parameterized query (~35 lines)
-- [ ] Lookup loops (`:1814`): use `.find()` (~35 lines)
-- [ ] `bindBooks` (`:503`): merge the four branches (~30 lines)
-- [ ] `setFonts` (`:809`) and `setSelectedFont` (`:870`): merge Tamil/English branches, use async/await (~25–30 lines)
-- [ ] `searchInfo` string (`:475`, `:584`, `:594`): add a helper; make category lists constants
-- [ ] Drawer hide/show methods (`:786`): reduce repetition
-- [ ] `doNavigateNext` / `doNavigatePrevious` (`:1717`): combine into one method
-- [ ] Player reset sequence (`:1327–1813`): add `resetPlayerPosition()`
-- [ ] `readAloud` / `showTimer` / `playSpead` / `hideControls` (`:1284`): one toggle method
-- [ ] `convertHMS` (`:1678`): use `padStart`, keeping the same output
-- [ ] `skipForward` / `skipBackward` (`:1774`): use `Math.min` / `Math.max`
-- [ ] `ContinuePayAudio` chapter label (`:1622`): use a ternary
-- [ ] `loadLastReadingPosition` (`:1888`): ensure the DB is open, then load once (~20 lines)
-- [ ] `checkNetworkAndConnectivity` (`:419`): use async/await (if kept)
+- [x] `StartAudio` (`:1350`): add `voiceoverUrl(ext)` and `applyAudioSource()` (~150 lines)
+- [x] `shareContent` (`:1081`): add `cleanShareText()` and `deliverText(text, mode)`; reuse `hidedrawermenu()` for the tail, keeping `compare_popovermenu` behavior (~110 lines)
+- [x] `initializeData` (`:676`): one `loadBooks(table)`, filter `<40` for OT/NT, move static `bibleList` to a constant (~65 lines)
+- [x] Book arrays (`:125`): declare one `interface Book` (~60 lines)
+- [x] `setHighlight` / `removeHighlight` (`:921`): pick the READ or COMPARE list once; keep `dataLoadedCompare = 0` for READ only (~50 lines)
+- [x] `colorshow1..10` (`:242`): turn into an array and replace the if/else chains (`:975`, `:999`)
+- [x] Config setters (`:1044`, `:1255`): add `saveConfig(id, value)` (~40 lines)
+- [x] `saveCurrentReadingState` (`:1947`): loop over `[id, value]` pairs with one parameterized query (~35 lines)
+- [x] Lookup loops (`:1814`): use `.find()` (~35 lines)
+- [x] `bindBooks` (`:503`): merge the four branches (~30 lines)
+- [x] `setFonts` (`:809`) and `setSelectedFont` (`:870`): merge Tamil/English branches, use async/await (~25–30 lines)
+- [x] `searchInfo` string (`:475`, `:584`, `:594`): add a helper; make category lists constants
+- [x] Drawer hide/show methods (`:786`): reduce repetition
+- [x] `doNavigateNext` / `doNavigatePrevious` (`:1717`): combine into one method
+- [x] Player reset sequence (`:1327–1813`): add `resetPlayerPosition()`
+- [x] `readAloud` / `showTimer` / `playSpead` / `hideControls` (`:1284`): one toggle method
+- [x] `convertHMS` (`:1678`): use `padStart`, keeping the same output
+- [x] `skipForward` / `skipBackward` (`:1774`): use `Math.min` / `Math.max`
+- [x] `ContinuePayAudio` chapter label (`:1622`): use a ternary
+- [x] `loadLastReadingPosition` (`:1888`): ensure the DB is open, then load once (~20 lines)
+- [x] `checkNetworkAndConnectivity` (`:419`): use async/await (if kept): N/A, removed in step 1
 
 ## Step 4: Move voice-over and player
 
