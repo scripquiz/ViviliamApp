@@ -9,11 +9,7 @@ import { Component, OnDestroy, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
 import { Router } from '@angular/router';
-import {
-  DatabaseService,
-  DatabaseConnection,
-  SqlParam,
-} from 'src/app/services/database.service';
+import { BibleRepository } from 'src/app/core/bible-repository.service';
 import {
   Platform,
   NavController,
@@ -72,7 +68,7 @@ export class ReadPage implements OnDestroy {
   screenorientation = inject(ScreenOrientationService);
   menuCtrl = inject(MenuController);
   router = inject(Router);
-  databaseService = inject(DatabaseService);
+  private repo = inject(BibleRepository);
   platform = inject(Platform);
   authservice = inject(AuthserviceProvider);
   navctrl = inject(NavController);
@@ -90,7 +86,6 @@ export class ReadPage implements OnDestroy {
   }
   @ViewChild('header') header: HTMLElement;
   public selectedBook: string = '.';
-  public database: DatabaseConnection;
   public voiceOverLength: number;
   public voiceOverState: number = 0;
   public voiceOverReadingVerse: number = 0;
@@ -359,7 +354,7 @@ export class ReadPage implements OnDestroy {
     this.orientation = this.authservice.orientation;
 
     try {
-      await this.openDatabase();
+      await this.repo.open();
 
       // Load configuration values from database
       await this.loadConfigFromDatabase();
@@ -599,10 +594,9 @@ export class ReadPage implements OnDestroy {
   // Load config values (ids, URLs) from the SQLite config table
   private async loadConfigFromDatabase(): Promise<void> {
     try {
-      const data = await this.database.executeSql('select * from config', []);
+      const rows = await this.repo.getConfig();
 
-      for (let i = 0; i < data.rows.length; i++) {
-        const { id, value } = data.rows.item(i);
+      for (const { id, value } of rows) {
 
         // Only on app start: after that the in-memory value is newer
         // than the DB copy (the debounced write may not have landed).
@@ -880,7 +874,7 @@ export class ReadPage implements OnDestroy {
     }
 
     try {
-      await this.openDatabase();
+      await this.repo.open();
     } catch (error) {
       this.logger.error('Database open error in loadData:', error);
       return;
@@ -906,21 +900,6 @@ export class ReadPage implements OnDestroy {
     this.getVers();
   }
 
-  /**
-   * Opens viviliam.db once and reuses the connection on later page entries
-   * (ionViewDidEnter and loadData both need it).
-   */
-  private async openDatabase(): Promise<DatabaseConnection> {
-    if (!this.database) {
-      this.database = await this.databaseService.create({
-        name: 'viviliam.db',
-        location: 'default',
-      });
-      this.logger.log('DB opened');
-    }
-    return this.database;
-  }
-
   async getVers() {
     this.logger.log(
       'paragraph mode from getverse' + this.authservice.paragraphMode
@@ -933,40 +912,26 @@ export class ReadPage implements OnDestroy {
     this.selection = false;
     this.authservice.selection = false;
     this.authservice.verseList = [];
-    // Bible 5 uses its own book-name table.
-    const booksTable =
-      Number(this.authservice.defaultBibleId) === 5 ? 'books_etb' : 'books';
     const isChapterMode =
       this.authservice.readMode.toUpperCase() === 'CHAPTER';
 
-    let versQry =
-      "SELECT a.*, ifnull(notes,'') notestext, c.language selectedlanguage, case c.language when 'Tamil' then fullname_tamil else fullname_english end bookname, case c.language when 'Tamil' then fullname_tamil else fullname_english end fullbookname FROM vers a, " +
-      booksTable +
-      ' b, bibles c where a.bibleid = c.id and a.booknumber = b.bnumber and a.bibleid = ? and a.booknumber = ? and a.cnumber = ?';
-    const params: SqlParam[] = [
-      Number(this.authservice.defaultBibleId),
-      Number(this.authservice.defaultBookNumber),
-      Number(this.authservice.defaultChapterNumber),
-    ];
-    if (!isChapterMode) {
-      versQry += ' and a.vnumber = ?';
-      params.push(Number(this.authservice.defaultVersNumber));
-    }
-    versQry += ' order by booknumber, cnumber, vnumber';
-
-    this.logger.log(versQry, params);
-
     try {
-      const data = await this.database.executeSql(versQry, params);
+      const rows = await this.repo.getChapterVerses({
+        bibleId: Number(this.authservice.defaultBibleId),
+        book: Number(this.authservice.defaultBookNumber),
+        chapter: Number(this.authservice.defaultChapterNumber),
+        verse: isChapterMode
+          ? undefined
+          : Number(this.authservice.defaultVersNumber),
+      });
 
-      if (data.rows.length === 0) {
+      if (rows.length === 0) {
         this.logger.error('===== NO VERSE DATA FOUND =====');
         this.logger.error('Bible ID:', this.authservice.defaultBibleId);
         this.logger.error('Book Number:', this.authservice.defaultBookNumber);
         this.logger.error('Chapter Number:', this.authservice.defaultChapterNumber);
         this.logger.error('Verse Number:', this.authservice.defaultVersNumber);
         this.logger.error('Read Mode:', this.authservice.readMode);
-        this.logger.error('Query executed:', versQry);
         this.logger.error('================================');
         // Don't call gotoNextVers recursively - it causes chain navigation
         // Just show an error and stop
@@ -982,21 +947,21 @@ export class ReadPage implements OnDestroy {
       }
 
       this.selectedBook =
-        data.rows.item(0).bookname + ' ' + data.rows.item(0).cnumber;
+        rows[0].bookname + ' ' + rows[0].cnumber;
       this.authservice.selectedBook =
-        data.rows.item(0).bookname + ' ' + data.rows.item(0).cnumber;
-      this.authservice.defaultBookText = data.rows.item(0).fullbookname;
+        rows[0].bookname + ' ' + rows[0].cnumber;
+      this.authservice.defaultBookText = rows[0].fullbookname;
       this.authservice.selected_language_for_bookselector_read =
-        data.rows.item(0).selectedlanguage;
+        rows[0].selectedlanguage;
 
       this.versData = '';
-      this.authservice.defaultBibleId = data.rows.item(0).bibleid;
+      this.authservice.defaultBibleId = rows[0].bibleid;
       this.authservice.defaultBibleLanguage =
-        data.rows.item(0).selectedlanguage;
+        rows[0].selectedlanguage;
       let verseParagraph = '';
 
       // Process verses...
-      for (let i = 0; i < data.rows.length; i++) {
+      for (let i = 0; i < rows.length; i++) {
         this.versData = '';
 
         if (this.authservice.defaultBibleLanguage === 'Tamil') {
@@ -1011,8 +976,8 @@ export class ReadPage implements OnDestroy {
           this.authservice.globalfont = this.authservice.fontFamilyEnglish;
         }
 
-        let versetext = data.rows.item(i).vers;
-        let vnumber = data.rows.item(i).vnumber;
+        let versetext = rows[i].vers;
+        let vnumber = rows[i].vnumber;
 
         versetext = this.formatVerseText(versetext);
 
@@ -1020,14 +985,14 @@ export class ReadPage implements OnDestroy {
           this.verseSpacing = this.authservice.verseSpacing;
           this.verseNumberSize = this.authservice.verseNumberSize;
           this.paragraphModeClass = 'normal';
-          if (String(data.rows.item(i).vnumber) === '0') {
+          if (String(rows[i].vnumber) === '0') {
             this.versData +=
               "<p class='vers  showtitle " +
               this.titlefont +
               ' ' +
               ' ' +
               "' id='" +
-              data.rows.item(i).vnumber +
+              rows[i].vnumber +
               "'>" +
               versetext +
               '</p>';
@@ -1036,25 +1001,25 @@ export class ReadPage implements OnDestroy {
               "<span class='vers  showthebrew " +
               this.font +
               "' id='" +
-              data.rows.item(i).vnumber +
+              rows[i].vnumber +
               "'>" +
               versetext +
               '</span>';
-            data.rows.item(i).vnumber = '0';
+            rows[i].vnumber = '0';
           } else {
             this.versData += '<span>' + versetext + '</span>';
           }
           this.authservice.verseList.push({
             index: i,
-            vid: data.rows.item(i).vid,
+            vid: rows[i].vid,
             verseData: this.versData,
-            verse: data.rows.item(i).vers,
-            bookname: data.rows.item(i).bookname,
-            vnumber: data.rows.item(i).vnumber,
+            verse: rows[i].vers,
+            bookname: rows[i].bookname,
+            vnumber: rows[i].vnumber,
             isSelected: false,
-            textHighlight: data.rows.item(i).textHighlight,
-            bookMark: data.rows.item(i).bookMark,
-            notes: data.rows.item(i).notestext,
+            textHighlight: rows[i].textHighlight,
+            bookMark: rows[i].bookMark,
+            notes: rows[i].notestext,
             voiceover: 0,
           });
           this.isBookLoaded = 1;
@@ -1062,14 +1027,14 @@ export class ReadPage implements OnDestroy {
           this.verseSpacing = '';
           this.verseNumberSize = '';
           this.paragraphModeClass = 'paragraph';
-          if (String(data.rows.item(i).vnumber) === '0') {
+          if (String(rows[i].vnumber) === '0') {
             verseParagraph +=
               "<span class='versParagraph  showtitle " +
               this.titlefont +
               ' ' +
               ' ' +
               "' id='" +
-              data.rows.item(i).vnumber +
+              rows[i].vnumber +
               "'>" +
               versetext +
               '&nbsp;&nbsp;</span>';
@@ -1078,7 +1043,7 @@ export class ReadPage implements OnDestroy {
               "<span class='versParagraph  showthebrew " +
               this.font +
               "' id='" +
-              data.rows.item(i).vnumber +
+              rows[i].vnumber +
               "'>" +
               versetext +
               '&nbsp;&nbsp;</span>';
@@ -1095,11 +1060,11 @@ export class ReadPage implements OnDestroy {
                 ' vers_' +
                 (i + 1) +
                 "' id='" +
-                data.rows.item(i).vnumber +
+                rows[i].vnumber +
                 "'><span class='versno " +
                 this.authservice.verseNumberSize +
                 " '>" +
-                data.rows.item(i).vnumber +
+                rows[i].vnumber +
                 '</span>' +
                 versetext +
                 '&nbsp;&nbsp;</span>';
@@ -1114,23 +1079,23 @@ export class ReadPage implements OnDestroy {
                 ' vers_' +
                 (i + 1) +
                 "' id='" +
-                data.rows.item(i).vnumber +
+                rows[i].vnumber +
                 "'>" +
                 versetext +
                 '&nbsp;&nbsp;</span>';
           }
-          if (i === data.rows.length - 1)
+          if (i === rows.length - 1)
             this.authservice.verseList.push({
               index: i,
-              vid: data.rows.item(i).vid,
+              vid: rows[i].vid,
               verseData: verseParagraph,
               verse: '',
-              bookname: data.rows.item(i).bookname,
+              bookname: rows[i].bookname,
               vnumber: '',
               isSelected: false,
-              textHighlight: data.rows.item(i).textHighlight,
-              bookMark: data.rows.item(i).bookMark,
-              notes: data.rows.item(i).notestext,
+              textHighlight: rows[i].textHighlight,
+              bookMark: rows[i].bookMark,
+              notes: rows[i].notestext,
             });
           this.isBookLoaded = 1;
         }
@@ -1178,7 +1143,7 @@ export class ReadPage implements OnDestroy {
 
       // Update database (one parameterised transaction)
       try {
-        await this.writeConfigValues([
+        await this.repo.saveConfigValues([
           [15, this.authservice.lastread_bible],
           [16, this.authservice.lastread_book],
           [17, this.authservice.lastread_chapter],
@@ -1330,10 +1295,9 @@ export class ReadPage implements OnDestroy {
     }
     this.scrollSaveTimer = setTimeout(() => {
       this.scrollSaveTimer = null;
-      this.database
-        ?.executeSql('update config set value = ? where id = 19', [
-          String(scrollTop),
-        ])
+      if (!this.repo.isOpen) return;
+      this.repo
+        .saveScrollPosition(scrollTop)
         .catch((e) =>
           this.logger.error('Last read scroll update error:', JSON.stringify(e))
         );
@@ -1395,11 +1359,10 @@ export class ReadPage implements OnDestroy {
    */
   async setTotalChapters(gotoLast = false): Promise<void> {
     try {
-      const data = await this.database.executeSql(
-        'SELECT max(cnumber) totalchapters FROM vers where bibleid =? and booknumber=? ',
-        [this.authservice.defaultBibleId, this.authservice.defaultBookNumber]
+      this.totalChapters = await this.repo.getChapterCount(
+        Number(this.authservice.defaultBibleId),
+        Number(this.authservice.defaultBookNumber)
       );
-      this.totalChapters = Number(data.rows.item(0).totalchapters);
       this.authservice.totalChapters = this.totalChapters;
       if (gotoLast) {
         this.authservice.defaultVersNumber = 1;
@@ -1419,18 +1382,12 @@ export class ReadPage implements OnDestroy {
   }
   async setTotalBooks(): Promise<void> {
     try {
-      const data = await this.database.executeSql(
-        'SELECT distinct booknumber  FROM vers where bibleid =?',
-        [this.authservice.defaultBibleId]
-      );
-      this.totalBooks = data.rows.length;
-      this.authservice.totalBooks = data.rows.length;
+      const bibleId = Number(this.authservice.defaultBibleId);
+      const count = await this.repo.getBookCount(bibleId);
+      this.totalBooks = count;
+      this.authservice.totalBooks = count;
 
-      const last = await this.database.executeSql(
-        'SELECT MAX(booknumber) lastbook FROM vers where bibleid =?',
-        [this.authservice.defaultBibleId]
-      );
-      this.lastBookNumber = last.rows.item(0)?.lastbook ?? null;
+      this.lastBookNumber = await this.repo.getLastBookNumber(bibleId);
       this.logger.log('Total books updated:', this.totalBooks, 'last book:', this.lastBookNumber);
     } catch (e) {
       this.logger.error('Error in setTotalBooks: ' + JSON.stringify(e));
@@ -1439,12 +1396,11 @@ export class ReadPage implements OnDestroy {
 
   async getNextBookNumber(): Promise<number | null> {
     try {
-      const data = await this.database.executeSql(
-        'SELECT MIN(booknumber) as nextbook FROM vers WHERE bibleid = ? AND booknumber > ?',
-        [this.authservice.defaultBibleId, this.authservice.defaultBookNumber]
+      const nextBook = await this.repo.getNextBookNumber(
+        Number(this.authservice.defaultBibleId),
+        Number(this.authservice.defaultBookNumber)
       );
-      if (data.rows.length > 0 && data.rows.item(0).nextbook) {
-        const nextBook = data.rows.item(0).nextbook;
+      if (nextBook) {
         this.logger.debug('Next book number:', nextBook);
         return nextBook;
       }
@@ -1458,12 +1414,11 @@ export class ReadPage implements OnDestroy {
 
   async getPreviousBookNumber(): Promise<number | null> {
     try {
-      const data = await this.database.executeSql(
-        'SELECT MAX(booknumber) as prevbook FROM vers WHERE bibleid = ? AND booknumber < ?',
-        [this.authservice.defaultBibleId, this.authservice.defaultBookNumber]
+      const prevBook = await this.repo.getPreviousBookNumber(
+        Number(this.authservice.defaultBibleId),
+        Number(this.authservice.defaultBookNumber)
       );
-      if (data.rows.length > 0 && data.rows.item(0).prevbook) {
-        const prevBook = data.rows.item(0).prevbook;
+      if (prevBook) {
         this.logger.log('Previous book number:', prevBook);
         return prevBook;
       }
@@ -1702,13 +1657,10 @@ export class ReadPage implements OnDestroy {
   }
   async showNotes(vid: number | string, vnumber?: unknown) {
     try {
-      const data = await this.database.executeSql(
-        'select * from vers where vid = ?',
-        [Number(vid)]
-      );
-      if (data.rows.length > 0) {
+      const verse = await this.repo.getVerse(Number(vid));
+      if (verse) {
         this.selected_verse_notes_id = vid;
-        this.selected_verse_notes = data.rows.item(0).notes;
+        this.selected_verse_notes = verse.notes;
         this.show_notes_pop = true;
       }
     } catch (e) {
@@ -1809,13 +1761,13 @@ export class ReadPage implements OnDestroy {
   }
 
   saveCurrentState() {
-    // Save the current reading position to DatabaseService
-    if (this.database) {
+    // Save the current reading position via BibleRepository
+    if (this.repo.isOpen) {
       // config id -> value to save
       this.logger.log('Saving reading state before app close/pause');
 
       // One transaction: all six values are saved together or not at all.
-      this.writeConfigValues([
+      this.repo.saveConfigValues([
         [15, this.authservice.defaultBibleId],
         [16, this.authservice.defaultBookNumber],
         [17, this.authservice.defaultChapterNumber],
@@ -1828,15 +1780,5 @@ export class ReadPage implements OnDestroy {
           this.logger.error('Error saving reading state:', JSON.stringify(e))
         );
     }
-  }
-
-  /** Writes config rows (id -> value) in one parameterised transaction. */
-  private async writeConfigValues(values: [number, unknown][]): Promise<void> {
-    if (!this.database) return;
-    const set = values.map(([id, value]) => ({
-      statement: 'update config set value = ? where id = ?',
-      values: [String(value), id],
-    }));
-    await this.database.connection.executeSet(set, true);
   }
 }
