@@ -910,7 +910,13 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   private voiceoverUrl(ext: 'mp3' | 'json'): string {
     const { defaultBibleId, defaultBibleVersionText, defaultBookNumber, defaultChapterNumber } =
       this.authservice;
-    return `https://api.viviliam.com/assets/voiceover/${defaultBibleId}_${defaultBibleVersionText}/${defaultBibleId}_${defaultBookNumber}_${defaultChapterNumber}.${ext}`;
+    return this.authservice.voiceoverUrl(
+      defaultBibleId,
+      defaultBibleVersionText,
+      defaultBookNumber,
+      defaultChapterNumber,
+      ext
+    );
   }
 
   private applyAudioSource(force: number) {

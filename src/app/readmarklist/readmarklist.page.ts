@@ -584,17 +584,7 @@ export class ReadmarklistPage {
       this.readMarkList[i].audioState = 'PAUSE';
     }
     fetch(
-      'https://api.viviliam.com/assets/voiceover/' +
-        bibleid +
-        '_' +
-        version +
-        '/' +
-        bibleid +
-        '_' +
-        booknumber +
-        '_' +
-        chapternumber +
-        '.json'
+      this.authservice.voiceoverUrl(bibleid, version, booknumber, chapternumber, 'json')
     )
       .then((res) => res.json())
       .then((json) => {
@@ -607,18 +597,13 @@ export class ReadmarklistPage {
             this.endTime = this.timeSpan[i].end;
           }
         }
-        this.audioid =
-          'https://api.viviliam.com/assets/voiceover/' +
-          bibleid +
-          '_' +
-          version +
-          '/' +
-          bibleid +
-          '_' +
-          booknumber +
-          '_' +
-          chapternumber +
-          '.mp3';
+        this.audioid = this.authservice.voiceoverUrl(
+          bibleid,
+          version,
+          booknumber,
+          chapternumber,
+          'mp3'
+        );
         this.audio.nativeElement.load();
         this.readMarkList[rowid].audioState = 'PLAYING';
         this.audio.nativeElement.currentTime = this.startTime;

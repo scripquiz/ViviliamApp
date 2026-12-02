@@ -160,7 +160,7 @@ export class HomePage implements OnDestroy {
     this.platform
       .ready()
       .then(() => {
-        fetch('https://api.viviliam.com/assets/voiceover/audio_bibles.json')
+        fetch(`${this.authservice.VOICEOVER_URL}audio_bibles.json`)
           .then((res) => res.json())
           .then((json) => {
             this.authservice.audio_bibles = json[0].bibleids;
@@ -710,7 +710,7 @@ export class HomePage implements OnDestroy {
       this.logger.log('App version retrieved from Capacitor:', info.version);
     } catch (err) {
       this.logger.error('Error getting app version:', err);
-      this.appversionText = '4.9.1';
+      this.appversionText = ''; // App.getInfo() is unavailable in the browser
     }
   }
   private removeNetworkListeners() {
@@ -985,7 +985,7 @@ export class HomePage implements OnDestroy {
     this.audioLoadError = false;
     this.logger.log('Starting audio loading process...');
 
-    const apiUrl = `https://api.viviliam.com/api/audio?date=${dateStr}`;
+    const apiUrl = `${this.authservice.API_URL}audio?date=${dateStr}`;
 
     // Make API request; timeout() cancels it and raises an error after 15s
     this.http

@@ -1196,7 +1196,13 @@ export class ReadPage implements OnDestroy {
       defaultBookNumber,
       defaultChapterNumber,
     } = this.authservice;
-    return `https://api.viviliam.com/assets/voiceover/${defaultBibleId}_${defaultBibleVersionText}/${defaultBibleId}_${defaultBookNumber}_${defaultChapterNumber}.${ext}`;
+    return this.authservice.voiceoverUrl(
+      defaultBibleId,
+      defaultBibleVersionText,
+      defaultBookNumber,
+      defaultChapterNumber,
+      ext
+    );
   }
 
   /**
