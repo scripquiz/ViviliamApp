@@ -131,6 +131,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   public fromid: any = '2';
   public toid: any = '3';
   public database: DatabaseConnection;
+  private dbReady?: Promise<DatabaseConnection>;
 
   private lastReadingPositionRetryCount = 0;
   private readonly lastReadingPositionRetryLimit = 10;
@@ -284,9 +285,15 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       this.stopAppAudioPlayback();
     });
 
-    this.platform.backButton.subscribeWithPriority(10, (processNextHandler) => {
-      if (this.authservice.currentPage == 'HOME') navigator['app'].exitApp();
-      else this.navctrl.navigateRoot('tabslink/home');
+    // The only hardware back handler. On Home the app is sent to the
+    // background instead of exiting, so the next launch is a hot start
+    // (Play Vitals counts finished activities as cold/warm starts).
+    this.platform.backButton.subscribeWithPriority(10, () => {
+      if (this.authservice.currentPage == 'HOME') {
+        App.minimizeApp().catch(() => App.exitApp());
+      } else {
+        this.navctrl.navigateRoot('tabslink/home');
+      }
     });
     this.platform.ready().then(() => {
       // Initialize Capacitor plugins
@@ -301,14 +308,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     // it doesn't fade out onto an empty white WebView.
     this.loadLastReadingPosition();
 
-    // Set up hardware back button handling
-    App.addListener('backButton', () => {
-      if (this.authservice.currentPage == 'HOME') {
-        App.exitApp();
-      } else {
-        this.navctrl.navigateRoot('tabslink/home');
-      }
-    });
+    // Hardware back is handled once, by platform.backButton in the constructor.
     // Handle app state changes to ensure reading position is saved
     App.addListener('appStateChange', (state) => {
       // If app is going to background, save current reading state
@@ -427,35 +427,76 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       this.booksToRefreshed = true;
     }, 300);
   }
-  connectDB() {
-    this.databaseService
-      .create({
-        name: 'viviliam.db',
-        location: 'default',
-      })
-      .then(async (db: DatabaseConnection) => {
-        this.database = db;
+  /**
+   * The one start-up database open: connectDB() and loadLastReadingPosition()
+   * share this promise instead of each calling databaseService.create().
+   */
+  private getDatabase(): Promise<DatabaseConnection> {
+    if (!this.dbReady) {
+      this.dbReady = this.databaseService
+        .create({
+          name: 'viviliam.db',
+          location: 'default',
+        })
+        .then((db: DatabaseConnection) => {
+          this.database = db;
+          return db;
+        });
+      // Let a later call retry if the open failed.
+      this.dbReady.catch(() => (this.dbReady = undefined));
+    }
+    return this.dbReady;
+  }
 
-        try {
-          const health = await this.databaseService.verifyCoreSchema(db);
-          if (!health.isReady) {
-            console.warn(
-              'Database schema check failed. Missing tables:',
-              health.missingTables.join(', ')
-            );
-          } else if (!health.coreDataPresent) {
-            console.warn(
-              'Database schema is present, but core Bible data appears empty.'
-            );
-          }
-        } catch (error) {
-          console.error('Database health check failed:', error);
-        }
+  connectDB() {
+    this.getDatabase()
+      .then(async (db: DatabaseConnection) => {
+        await this.checkSchemaAfterInstallOrUpdate(db);
 
         if (this.authservice.currentPage == 'SEARCH') {
           this.initializeData();
         }
+      })
+      .catch((error) => {
+        console.error('Error creating database connection:', error);
       });
+  }
+
+  /**
+   * Runs the core schema check only on the first launch of each app build
+   * (after install or update), not on every start. The build is recorded only
+   * once the schema and core data are present, so a first launch that is still
+   * importing the Bible checks again next time.
+   */
+  private async checkSchemaAfterInstallOrUpdate(db: DatabaseConnection) {
+    const storageKey = 'schemaCheckedBuild';
+    let build: string | undefined;
+    try {
+      build = (await App.getInfo()).build;
+    } catch {
+      build = undefined; // Web: no build info, always check.
+    }
+    if (build && localStorage.getItem(storageKey) === build) {
+      return;
+    }
+
+    try {
+      const health = await this.databaseService.verifyCoreSchema(db);
+      if (!health.isReady) {
+        console.warn(
+          'Database schema check failed. Missing tables:',
+          health.missingTables.join(', ')
+        );
+      } else if (!health.coreDataPresent) {
+        console.warn(
+          'Database schema is present, but core Bible data appears empty.'
+        );
+      } else if (build) {
+        localStorage.setItem(storageKey, build);
+      }
+    } catch (error) {
+      console.error('Database health check failed:', error);
+    }
   }
 
   initializeData() {
@@ -1200,16 +1241,9 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       return;
     }
 
-    // Create database connection if it doesn't exist yet
-    this.databaseService
-      .create({
-        name: 'viviliam.db',
-        location: 'default',
-      })
-      .then((db: DatabaseConnection) => {
-        this.database = db;
-        load();
-      })
+    // Wait for the shared start-up open rather than opening a second time.
+    this.getDatabase()
+      .then(() => load())
       .catch((error) => {
         console.error('Error creating database connection:', error);
       });

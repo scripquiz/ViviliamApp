@@ -1,5 +1,7 @@
 package com.viviliam.app;
 
+import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;
 
@@ -16,5 +18,16 @@ public class MainActivity extends BridgeActivity {
         // bar-colour APIs that Play flags. Android 14 and below use the
         // classic layout with bar colours from styles.xml.
         super.onCreate(savedInstanceState);
+
+        // Android 12+: the system splash fades out before the WebView has
+        // painted. Show the same colour and logo in the window and keep the
+        // WebView transparent, so that gap shows the logo instead of a blank
+        // frame. The HTML splash and the app's body paint over it.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            getWindow().setBackgroundDrawableResource(R.drawable.splash_window);
+            if (getBridge() != null && getBridge().getWebView() != null) {
+                getBridge().getWebView().setBackgroundColor(Color.TRANSPARENT);
+            }
+        }
     }
 }

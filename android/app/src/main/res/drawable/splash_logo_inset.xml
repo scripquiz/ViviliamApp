@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12+ splash icon. The system masks the icon to a circle about 2/3
-     of its size; the 12.5% inset keeps the full logo + wordmark inside it. -->
+<!-- Android 12+ splash icon. With no icon background (values-v31/styles.xml)
+     the system draws it at 288dp and clips it to the launcher's icon shape
+     (circle, squircle, ...), which is at most 192dp wide but only guaranteed to contain the centre
+     ~176dp circle (66/108 of the icon). splash_logo_round is the logo already
+     cut to a circle; the 20% inset makes it ~173dp, so no shape clips it and it
+     looks the same on all devices. index.html's HTML splash and
+     splash_window.xml draw the same image at 173px/173dp
+     (src/assets/images/splash-logo-round.png). -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/splash_logo"
-    android:inset="12.5%" />
+    android:drawable="@drawable/splash_logo_round"
+    android:inset="20%" />

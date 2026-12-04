@@ -2,10 +2,15 @@ import { Injectable } from '@angular/core';
 import { SplashScreen } from '@capacitor/splash-screen';
 
 /**
- * Hides the native launch splash once, after the first page has painted.
- * Hiding earlier (e.g. on platform.ready) fades the splash out onto a WebView
- * that has not drawn yet, which shows as a white flash in light mode.
- * capacitor.config launchAutoHide stays on as a fallback.
+ * Hides the launch splash once, after the first page has painted.
+ *
+ * Two layers: the native splash (kept short in capacitor.config so it does not
+ * hold back the first frame Play Vitals measures) and the HTML splash
+ * (#app-splash in index.html, same colour and logo) that covers the WebView
+ * until a real page has drawn. Hiding earlier (e.g. on platform.ready) shows a
+ * WebView that has not drawn yet, a white flash in light mode.
+ * Fallbacks: launchAutoHide for the native splash, and a timeout in index.html
+ * for the HTML splash.
  */
 @Injectable({
   providedIn: 'root',
@@ -24,7 +29,21 @@ export class SplashService {
         SplashScreen.hide({ fadeOutDuration: 300 }).catch((error) =>
           console.error('Splash hide failed:', error)
         );
+        this.removeHtmlSplash();
       })
     );
+  }
+
+  /** Fades out and removes the HTML splash from index.html. */
+  private removeHtmlSplash(): void {
+    const splash = document.getElementById('app-splash');
+    if (!splash) {
+      return;
+    }
+    const remove = () => splash.remove();
+    splash.addEventListener('transitionend', remove, { once: true });
+    // transitionend does not fire if the transition is skipped.
+    setTimeout(remove, 400);
+    splash.classList.add('app-splash-hide');
   }
 }

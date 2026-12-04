@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ window background after the system splash (set in MainActivity).
+     Same colour and round logo at the same 173dp as splash_logo_inset and the
+     HTML splash in index.html, so nothing changes on screen while the
+     transparent WebView paints its first frame. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <color android:color="@color/splashBackground" />
+    </item>
+    <item
+        android:width="173dp"
+        android:height="173dp"
+        android:gravity="center">
+        <bitmap
+            android:src="@drawable/splash_logo_round"
+            android:gravity="fill" />
+    </item>
+</layer-list>
