@@ -76,8 +76,8 @@ export class MorePage {
       this.appversionText = info.version;
       console.log('Version loaded:', this.appversionText);
     } catch (error) {
-      // Fallback version in case the plugin fails
-      this.appversionText = '4.9.1';
+      // App.getInfo() is unavailable in the browser; the real version comes from build.gradle
+      this.appversionText = '';
       console.error('Error getting version:', error);
     }
   }

@@ -189,9 +189,22 @@ function importTableRows(db, tableName, rows) {
     return rows.length;
 }
 
+// Reads _DB_VERSION from authservice.ts so the prebuilt DB always matches the app.
+function readAppDbVersion() {
+    const servicePath = path.join(repoRoot, 'src', 'providers', 'authservice', 'authservice.ts');
+    const source = fs.readFileSync(servicePath, 'utf8');
+    const match = source.match(/_DB_VERSION\s*:\s*\w+\s*=\s*['"]([^'"]+)['"]/);
+    if (!match) {
+        throw new Error(`Could not find _DB_VERSION in ${servicePath}`);
+    }
+    return match[1];
+}
+
 function upsertDbVersion(db) {
+    const dbVersion = readAppDbVersion();
     db.run('DELETE FROM config WHERE id = 28');
-    db.run('INSERT INTO config (id, caption, value) VALUES (28, ?, ?)', ['DB_VERSION', '40804']);
+    db.run('INSERT INTO config (id, caption, value) VALUES (28, ?, ?)', ['DBVERSION', dbVersion]);
+    console.log(`DB version set to ${dbVersion}`);
 }
 
 function seedBibleCatalog(db, bibles) {

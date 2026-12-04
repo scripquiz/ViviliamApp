@@ -8,14 +8,33 @@ export class AuthserviceProvider {
   private http = inject(HttpClient);
   alertController = inject(AlertController);
 
-  API_URL = 'https://api.viviliam.com/api/';
+  // The only place the API server address is set. Change it here and every
+  // API call and voice-over audio URL in the app follows.
+  readonly API_SERVER = 'https://api.viviliam.com';
+  API_URL = `${this.API_SERVER}/api/`;
+  readonly VOICEOVER_URL = `${this.API_SERVER}/assets/voiceover/`;
+
+  /** Voice-over file (mp3 audio or json verse timings) for one chapter. */
+  voiceoverUrl(
+    bibleId: string | number,
+    version: string,
+    bookNumber: string | number,
+    chapterNumber: string | number,
+    ext: 'mp3' | 'json'
+  ): string {
+    return `${this.VOICEOVER_URL}${bibleId}_${version}/${bibleId}_${bookNumber}_${chapterNumber}.${ext}`;
+  }
 
   items: any;
   result: any;
   allData: any;
   api_status: any;
 
-  public _DB_VERSION: any = '40901'; // Changed to string to match what's stored in the DB
+  // Database schema/content version, stored in config row 28. This is NOT the
+  // app version (that comes from android/app/build.gradle). Bump it only when a
+  // release also ships migration code for existing users' databases.
+  // scripts/build-prebuilt-db.mjs reads this value for the prebuilt DB.
+  public _DB_VERSION: any = '40901';
   public _IS_UPDATE_BIBLE: any = 0;
   public bibleImportInProgress: boolean = false;
   public defaultBibleId: any = 3;
