@@ -2,4 +2,6 @@
 <resources>
     <!-- Dark window/splash background; matches body.dark-theme (#1a1a1a) -->
     <color name="splashBackground">#1a1a1a</color>
+    <color name="systemBarBackground">#1a1a1a</color>
+    <bool name="lightSystemBars">false</bool>
 </resources>

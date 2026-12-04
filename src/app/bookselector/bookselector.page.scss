@@ -37,7 +37,7 @@
 .book-selector-container
 {
     width:100%;
-    height:calc(100vh - 195px);
+    height:calc(100vh - 195px - var(--ion-safe-area-top, 0px) - var(--ion-safe-area-bottom, 0px));
     overflow:auto;
     position:relative;
     padding-bottom:100px;
@@ -75,7 +75,7 @@
     width:56px;
     height:56px;
     position: fixed;
-    bottom:15px;
+    bottom:calc(15px + var(--ion-safe-area-bottom, 0px));
     right:15px;
     border-radius: 50%;
 }

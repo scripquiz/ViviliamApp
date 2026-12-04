@@ -25,19 +25,30 @@
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
 
-/* Edge-to-edge display support */
-html,
-body {
-  padding-bottom: env(safe-area-inset-bottom);
-  padding-left: env(safe-area-inset-left);
-  padding-right: env(safe-area-inset-right);
+/*
+ * Edge-to-edge safe areas.
+ * Capacitor SystemBars (insetsHandling: 'css') injects --safe-area-inset-*
+ * on the root element (0 when it already padded the WebView). Ionic reads
+ * --ion-safe-area-*: ion-header, ion-footer, ion-menu and ion-content pad
+ * themselves from these, so do not add extra padding on html/body.
+ */
+:root {
+  --ion-safe-area-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --ion-safe-area-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --ion-safe-area-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+  --ion-safe-area-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
 }
 
-/* Ensure Ionic content respects safe areas */
-ion-content {
-  --padding-bottom: env(safe-area-inset-bottom);
-  --padding-start: env(safe-area-inset-left);
-  --padding-end: env(safe-area-inset-right);
+/* The area behind the transparent system bars follows the theme. */
+html,
+body,
+ion-app {
+  background: #ffffff;
+}
+
+body.dark-theme,
+body.dark-theme ion-app {
+  background: #1a1a1a;
 }
 
 ion-header {

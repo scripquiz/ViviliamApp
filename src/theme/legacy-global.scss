@@ -7,9 +7,16 @@
  */
 
 // ---------- Mixins for repeated declaration sets ----------
+// Edge-to-edge (Android 15+): bottom sheets extend under the navigation bar
+// and pad their content above it; top-anchored items sit below the status
+// bar. The safe-area vars are 0 where the system already insets the WebView.
+$safe-top: var(--ion-safe-area-top, 0px);
+$safe-bottom: var(--ion-safe-area-bottom, 0px);
+
 @mixin drawer($height, $bg, $bottom, $speed) {
   width: 100%;
-  height: $height;
+  height: calc(#{$height} + #{$safe-bottom});
+  padding-bottom: $safe-bottom;
   background-color: $bg;
   position: fixed;
   z-index: 999;
@@ -35,14 +42,14 @@
   z-index: 99;
   right: $right;
   position: absolute;
-  top: 60px;
+  top: calc(60px + #{$safe-top});
   transition: all .5s ease-in-out;
   border-radius: $radius;
 }
 
 @mixin audio-panel($bottom, $color) {
   width: 100%;
-  height: 245px;
+  height: calc(245px + #{$safe-bottom});
   padding: 10px;
   background-color: #fff;
   z-index: 99;
@@ -51,7 +58,7 @@
   bottom: $bottom;
   transition: all .5s ease-in-out;
   border-radius: 5px;
-  padding-bottom: 5px;
+  padding-bottom: calc(5px + #{$safe-bottom});
   color: $color;
   border-top-left-radius: 25px;
   border-top-right-radius: 25px;
@@ -63,7 +70,7 @@
   width: 100px;
   border: 1px solid #fff;
   left: $left;
-  bottom: 190px;
+  bottom: calc(190px + #{$safe-bottom});
   background-color: transparent;
   padding: 5px;
   animation: fadeOut 5s;
@@ -179,7 +186,7 @@ $zoom-levels: .85, .95, 1.05, 1.15, 1.25, 1.4;
 .page_nav_arrow-left_ {
   display: inline-block;
   position: fixed;
-  top: calc(100vh - 105px);
+  top: calc(100vh - 105px - #{$safe-bottom});
   text-align: center;
   left: 15px;
   z-index: 999;
@@ -192,7 +199,7 @@ $zoom-levels: .85, .95, 1.05, 1.15, 1.25, 1.4;
   position: fixed !important;
   left: 50% !important;
   transform: translateX(-50%) !important;
-  top: calc(100vh - 103px) !important;
+  top: calc(100vh - 103px - #{$safe-bottom}) !important;
   z-index: 999 !important;
 }
 
@@ -202,7 +209,7 @@ $zoom-levels: .85, .95, 1.05, 1.15, 1.25, 1.4;
   text-align: center;
   position: fixed;
   left: calc(25% - -3px);
-  top: calc(100vh - 113px);
+  top: calc(100vh - 113px - #{$safe-bottom});
   z-index: 999;
 }
 
@@ -212,7 +219,7 @@ $zoom-levels: .85, .95, 1.05, 1.15, 1.25, 1.4;
   text-align: center;
   position: fixed;
   left: calc(75% - 46px);
-  top: calc(100vh - 113px);
+  top: calc(100vh - 113px - #{$safe-bottom});
   z-index: 999;
 }
 
@@ -221,7 +228,7 @@ $zoom-levels: .85, .95, 1.05, 1.15, 1.25, 1.4;
   position: fixed;
   text-align: center;
   right: 15px;
-  top: calc(100vh - 105px);
+  top: calc(100vh - 105px - #{$safe-bottom});
   z-index: 999;
 }
 
@@ -460,6 +467,8 @@ button {
   top: 0px;
   left: 0px;
   padding: 10px;
+  padding-top: calc(10px + var(--ion-safe-area-top, 0px));
+  padding-bottom: calc(10px + var(--ion-safe-area-bottom, 0px));
 }
 
 .content-title {
@@ -1020,7 +1029,7 @@ button:focus {
 }
 
 .audio-panel-hide {
-  @include audio-panel(-245px, #000);
+  @include audio-panel(calc(-245px - #{$safe-bottom}), #000);
 }
 
 /* Menu button and icon styles */
@@ -1142,7 +1151,7 @@ button:focus {
   width: 140px;
   border: 1px solid #ccc;
   left: calc(33% + 33.3% / 2 - 70px);
-  bottom: 200px;
+  bottom: calc(200px + #{$safe-bottom});
   border-radius: 5px;
   padding-bottom: 5px;
   background-color: #f9f9f9;
@@ -1162,7 +1171,7 @@ button:focus {
   position: absolute;
   width: 140px;
   left: calc(33.3% / 2 - 70px);
-  bottom: 200px;
+  bottom: calc(200px + #{$safe-bottom});
   background-color: #f9f9f9;
   padding: 10px;
   border-radius: 5px;
@@ -1181,7 +1190,7 @@ button:focus {
   position: absolute;
   width: 100px;
   left: calc(33% + 33% + 33.3% / 2 - 50px);
-  bottom: 200px;
+  bottom: calc(200px + #{$safe-bottom});
   border-radius: 5px;
   padding-bottom: 5px;
   background-color: #f9f9f9;
@@ -1221,7 +1230,7 @@ ion-card-content {
 .left-nav-chapter,
 .right-nav-chapter {
   position: fixed !important;
-  top: calc(100vh - 105px) !important;
+  top: calc(100vh - 105px - #{$safe-bottom}) !important;
   z-index: 999 !important;
   display: flex !important;
   align-items: center !important;
@@ -1239,7 +1248,7 @@ ion-card-content {
 .left-nav-verse-portrait,
 .right-nav-verse-portrait {
   position: fixed !important;
-  top: calc(100vh - 103px) !important;
+  top: calc(100vh - 103px - #{$safe-bottom}) !important;
   z-index: 999 !important;
   width: 27px !important;
   display: flex !important;

@@ -6,7 +6,9 @@ const config: CapacitorConfig = {
   webDir: 'www/browser',
   plugins: {
     SystemBars: {
-      insetsHandling: 'disable',
+      // Pads the WebView on old WebViews (< 140); on newer ones passes the
+      // real insets through and injects --safe-area-inset-* CSS variables.
+      insetsHandling: 'css',
     },
     SplashScreen: {
       launchShowDuration: 3000,
@@ -26,13 +28,6 @@ const config: CapacitorConfig = {
       splashFullScreen: false,
       splashImmersive: false,
       useDialog: false,
-    },
-    // Updated EdgeToEdge configuration for Android 15 compatibility
-    EdgeToEdgeSupport: {
-      enabled: true,
-      navigationBarMode: 'default',
-      statusBarMode: 'insetsByTopMargin',
-      statusBarOverlay: false,
     },
     // Remove or minimize StatusBar plugin to avoid deprecated APIs
     // StatusBar: {

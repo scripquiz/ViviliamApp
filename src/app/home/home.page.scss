@@ -4,7 +4,8 @@ body {
 
 .home-container {
   background-color: #edefee;
-  height: calc(100vh - 56px);
+  height: calc(100vh - 56px - var(--ion-safe-area-bottom, 0px));
+  padding-top: var(--ion-safe-area-top, 0px);
   width: 100%;
 }
 
@@ -52,9 +53,9 @@ body {
   position: absolute;
   left: 0px;
   width: 100%;
-  height: calc(100vh - 110px);
+  height: calc(100vh - 110px - var(--ion-safe-area-top, 0px) - var(--ion-safe-area-bottom, 0px));
   overflow: auto;
-  top: 50px;
+  top: calc(50px + var(--ion-safe-area-top, 0px));
   overflow-x: hidden;
 }
 

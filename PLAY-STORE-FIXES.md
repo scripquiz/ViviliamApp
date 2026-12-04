@@ -1,0 +1,100 @@
+# Play Store Warnings — Analysis & Fix Plan
+
+Four Play Console warnings: deprecated edge-to-edge APIs, R8 not enabled, slow warm start (71.17% on 3–4 GB devices vs 25.40% overall), slow cold start (14.12% vs 6.83%).
+
+---
+
+## 1. Deprecated edge-to-edge APIs
+
+### Where the calls come from
+| Source | What it does |
+|---|---|
+| `src/app/services/theme.service.ts` | Loads the capawesome plugin and calls `EdgeToEdge.setNavigationBarColor`, `setStatusBarColor`, `setBackgroundColor`. Play names these exact calls. |
+| `@capawesome/capacitor-android-edge-to-edge-support` (`capacitor.config.ts` `EdgeToEdgeSupport` block) | Its `enable()` calls `Window.setStatusBarColor` / `setNavigationBarColor` internally. |
+| `MainActivity.java` → `WindowCompat.enableEdgeToEdge(getWindow())` | The androidx fallback path below API 35 sets bar colours, so Play flags it too. |
+
+### Why they are no longer needed
+- `targetSdk` is 36. On Android 15+ the app is always edge-to-edge and bar colours set through these APIs are ignored.
+- Capacitor 8's built-in `SystemBars` replaces this with non-deprecated APIs.
+- `SystemBars.setStyle()` in `theme.service.ts` is already correct and stays.
+
+### Fix
+1. Uninstall `@capawesome/capacitor-android-edge-to-edge-support`; delete the `EdgeToEdgeSupport` config block and the colour calls in `theme.service.ts`.
+2. Remove `WindowCompat.enableEdgeToEdge(getWindow())` from `MainActivity`. With targetSdk 36, Android 15+ is always edge-to-edge, and the androidx helpers call the deprecated bar-colour APIs on older versions. Android 14 and below keep the classic layout, with bar colours set in `styles.xml` (`systemBarBackground` / `lightSystemBars` in `values` and `values-night`).
+3. Change `SystemBars.insetsHandling` from `'disable'` to `'css'` (injects `--safe-area-inset-*`, works on old WebViews where `env()` reports 0).
+4. Handle insets in the web layer: `ion-header`/`ion-footer` already pad; check custom fixed elements (audio panel, drawers) and use `var(--ion-safe-area-bottom)` etc.
+5. Paint `body`/`ion-app` with the theme background for the area behind transparent bars; keep `SystemBars.setStyle(Light/Dark)` for icon contrast.
+
+A residual warning from androidx code guarded by an SDK check (< API 35 only) is harmless.
+
+---
+
+## 2. Enable R8 (minify + resource shrinking)
+
+`android/app/build.gradle` release has `minifyEnabled false`, `shrinkResources false`.
+
+### Fix
+```gradle
+release {
+    signingConfig signingConfigs.release
+    minifyEnabled true
+    shrinkResources true
+    proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+}
+```
+Ensure `proguard-rules.pro` also has:
+```
+-keep class com.getcapacitor.community.database.** { *; }
+-keep class net.zetetic.** { *; }
+-keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }
+```
+
+### Roll-out
+- Build a release APK and test every plugin on a real device: SQLite, share, clipboard, toast, browser, filesystem, network, screen orientation, keyboard. Stripped classes show as "plugin not implemented" or `ClassNotFoundException` in logcat.
+- The AAB includes `mapping.txt` automatically, so Play crash traces stay readable.
+
+### Related cleanup
+- `android/gradle.properties`: remove stale `android.suppressUnsupportedCompileSdk=34`.
+- `build.gradle`: remove forced Room 2.5.2 / sqlite 2.3.1 ("SDK 33" workaround) if nothing uses Room directly.
+- Upgrade `@capacitor-community/sqlite` (`^7.0.3`) to a Capacitor 8 release when available.
+
+---
+
+## 3 & 4. Slow warm start (71%) and slow cold start (14%)
+
+Vitals: cold start slow at ≥ 5 s, warm start slow at ≥ 2 s, measured to the activity's **first frame**.
+
+### A. Native splash holds the first frame (main cause)
+- `launchShowDuration: 3000`, `useDialog: false`, splash hidden from `HomePage`. On Android 12+ the plugin keeps the system splash on screen, so the first frame isn't reported until it goes away — 3 s alone exceeds the 2 s warm threshold.
+- **Fix:** `launchShowDuration` 0–300 ms; inline HTML splash/skeleton in `index.html` until Angular is ready; remove `showSpinner`.
+
+### B. Back button "exit" turns every relaunch into a full start
+- `app.component.ts` calls `navigator.app.exitApp()` / `App.exitApp()` on home → activity finished → next launch rebuilds WebView, Angular, DB, splash.
+- Back button handled twice (`platform.backButton.subscribeWithPriority` and `App.addListener('backButton')`).
+- **Fix:** `App.minimizeApp()` instead of `exitApp()` (next launch = hot start); keep one handler.
+
+### C. Duplicate database opens at start-up
+- `initializeCapacitor()` → `loadLastReadingPosition()` runs before `connectDB()` finishes and calls `databaseService.create()` a second time. `verifyCoreSchema()` runs every launch; `loadLastReadingPosition` retries every 2 s up to 10×.
+- **Fix:** single cached `ready()` promise in `DatabaseService`; everyone awaits it; schema check only after install/update (stored version compare).
+
+### D. Other start-up and memory costs
+- `webContentsDebuggingEnabled: true` in release → set `false` for Play builds.
+- Ensure `SelectivePreloadingStrategy` doesn't preload big routes at start-up; check bundle size.
+- Fonts: `font-display: swap`, preload only the first-screen font.
+- Lower memory use (big verse lists, heavy DOM) → fewer process kills → more hot starts.
+- Later: `androidx.profileinstaller` + Baseline Profile (~15–30% faster cold start).
+
+### Measure
+```
+adb shell am force-stop com.fredfrank.viviliam
+adb shell am start -W -n com.fredfrank.viviliam/com.viviliam.app.MainActivity
+```
+Check `TotalTime` on a 3–4 GB device, cold and after back-on-home. Vitals update over ~7–28 days.
+
+---
+
+## Order & status
+1. [x] **Edge-to-edge** — remove capawesome + colour calls, remove `WindowCompat.enableEdgeToEdge`, `insetsHandling: 'css'`, safe-area padding. *Code done; `ionic build`, `cap sync`, `assembleDebug` pass. Round 2 after device test: header-less pages (home, search, getstarted, startup-language via `.content-center`), search panels/results, read/compare bottom-anchored controls and fullscreen title, bookselector FAB + list, more `.buttons-bottom`, search-settings menu shell now use `--ion-safe-area-*`. Re-test pending (Android 15+ and ≤14, light and dark).*
+2. [ ] **Start-up quick wins** — short native splash + HTML splash, `minimizeApp()`, one back handler, single DB promise, `webContentsDebuggingEnabled: false`.
+3. [ ] **R8** — enable, keep rules, full release APK test.
+4. [ ] **Later** — Baseline Profile, SQLite plugin upgrade, Room removal, bundle/memory audit.

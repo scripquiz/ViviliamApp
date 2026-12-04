@@ -428,7 +428,7 @@
   </div>
   <div
     class="{{ drawer }}"
-    [style.height]="authservice.currentPage === 'COMPARE' ? '140px' : ''"
+    [style.height]="authservice.currentPage === 'COMPARE' ? 'calc(140px + var(--ion-safe-area-bottom, 0px))' : ''"
   >
     <div class="drawermenu-options">
       <div
@@ -532,7 +532,7 @@
     <ion-content>
       <div
         class="search-settings-shell"
-        style="width: 100%; height: calc(100vh); background-color: #ffffff"
+        style="width: 100%; min-height: 100%; padding-top: var(--ion-safe-area-top, 0px); padding-bottom: var(--ion-safe-area-bottom, 0px); background-color: #ffffff"
       >
         <div
           class="search-settings-logo"

@@ -16,6 +16,13 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- Android 14 and below (not edge-to-edge): bars match the app
+             background. Ignored on Android 15+, where the WebView draws
+             behind the bars. -->
+        <item name="android:statusBarColor">@color/systemBarBackground</item>
+        <item name="android:navigationBarColor">@color/systemBarBackground</item>
+        <item name="android:windowLightStatusBar">@bool/lightSystemBars</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">@bool/lightSystemBars</item>
     </style>
 
     <style name="AppTheme.NoActionBarLaunch" parent="AppTheme.NoActionBar">
