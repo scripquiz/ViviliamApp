@@ -25,6 +25,19 @@
   <!-- add to homescreen for ios -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+
+  <!--
+    Android 14 and below (API < 35) lay the WebView out between the system bars,
+    but Capacitor still reports the bar sizes as insets, which would double the
+    space. Mark those versions so global.scss zeroes the safe areas. Android
+    WebView keeps the full OS version in its user agent.
+  -->
+  <script>
+    (function () {
+      var m = /Android (\d+)/.exec(navigator.userAgent);
+      if (m && parseInt(m[1], 10) < 15) document.documentElement.classList.add('legacy-system-bars');
+    })();
+  </script>
 </head>
 
 <body>

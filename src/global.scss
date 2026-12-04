@@ -39,6 +39,14 @@
   --ion-safe-area-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
 }
 
+/* Android 14 and below: the system already keeps the WebView clear of the bars (see index.html). */
+html.legacy-system-bars {
+  --ion-safe-area-top: 0px;
+  --ion-safe-area-bottom: 0px;
+  --ion-safe-area-left: 0px;
+  --ion-safe-area-right: 0px;
+}
+
 /* The area behind the transparent system bars follows the theme. */
 html,
 body,
@@ -49,6 +57,33 @@ ion-app {
 body.dark-theme,
 body.dark-theme ion-app {
   background: #1a1a1a;
+}
+
+/*
+ * Solid strips behind the transparent system bars, so content scrolling under
+ * them (Read/Compare hide the header and tab bar on scroll) stays hidden and
+ * header-less pages (Home) don't show their page colour there. They sit above
+ * page content but below Ionic overlays (modals, alerts, popovers: z 20000+).
+ */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 10000;
+  pointer-events: none;
+  background: var(--app-toolbar-background, #ffffff);
+}
+
+body::before {
+  top: 0;
+  height: var(--ion-safe-area-top, 0px);
+}
+
+body::after {
+  bottom: 0;
+  height: var(--ion-safe-area-bottom, 0px);
 }
 
 ion-header {
