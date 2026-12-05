@@ -397,7 +397,7 @@
           (ionChange)="setSelectedFont($event)"
         >
           @for (item of fontList; track item) {
-          <ion-select-option [value]="item.id">{{
+          <ion-select-option [value]="item.id" [class]="item.font_family">{{
             item.font_text
           }}</ion-select-option>
           }
