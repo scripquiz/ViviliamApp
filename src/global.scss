@@ -735,17 +735,49 @@ ion-range::part(tick) {
   border-radius: 50%;
 }
 
-/* Keep the Read page font slider knob/ticks centered in its track */
+/* Read page font drawer slider: let Ionic center the knob; 42px track keeps ticks (top:16px) centered */
 .font-size-slider {
+  --height: 42px;
   --bar-height: 4px;
-  --knob-size: 18px;
-  --knob-top: 0px;
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
+  --knob-size: 20px;
+  --knob-handle-size: 42px; /* handle = track height, so its center is the bar's center */
+  width: 100%;
 }
 
 .font-size-slider::part(knob) {
-  top: 0 !important;
+  top: calc(50% - (var(--knob-size) / 2)) !important;
+  width: var(--knob-size);
+  height: var(--knob-size);
+  margin: 0;
+}
+
+/* Font drawer slider colors: neutral dark in light mode, neutral light in dark mode */
+.font-size-slider {
+  --bar-background: #d0d0d0;
+  --bar-background-active: #333333;
+  --knob-background: #333333;
+}
+
+.font-size-slider::part(tick) {
+  background: #999999;
+}
+
+.font-size-slider::part(tick-active) {
+  background: #333333;
+}
+
+body.dark-theme .font-size-slider {
+  --bar-background: #666666;
+  --bar-background-active: #e0e0e0;
+  --knob-background: #e0e0e0;
+}
+
+body.dark-theme .font-size-slider::part(tick) {
+  background: #888888;
+}
+
+body.dark-theme .font-size-slider::part(tick-active) {
+  background: #e0e0e0;
 }
 
 ion-segment-button {
