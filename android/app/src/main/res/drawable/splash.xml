@@ -1,16 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Launch windowBackground (AppTheme.NoActionBarLaunch) and the Capacitor
+     SplashScreen image on Android 11 and below. Same colour and round logo at
+     the same 173dp as splash_logo_inset (Android 12+ system splash),
+     splash_window.xml and the HTML splash in index.html, so one logo stays on
+     screen from launch to Home. No drawable-port/land/night splash.png may
+     exist: they would override this file. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Background color matching the splash artwork -->
     <item>
         <color android:color="@color/splashBackground" />
     </item>
-    <!-- Centered logo with proper sizing to prevent stretching -->
     <item
-        android:width="240dp"
-        android:height="240dp"
+        android:width="173dp"
+        android:height="173dp"
         android:gravity="center">
-        <bitmap 
-            android:src="@drawable/splash_logo"
+        <bitmap
+            android:src="@drawable/splash_logo_round"
             android:gravity="fill" />
     </item>
 </layer-list>

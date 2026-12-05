@@ -1,4 +1,3 @@
-app\proguard-rules.pro
 # Add project specific ProGuard rules here.
 # You can control the set of applied configuration files using the
 # proguardFiles setting in build.gradle.
@@ -14,6 +13,14 @@ app\proguard-rules.pro
 # Keep Capacitor and Cordova plugins
 -keep class com.getcapacitor.** { *; }
 -keep class org.apache.cordova.** { *; }
+-keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }
+
+# @capacitor-community/sqlite and its SQLCipher (JNI) backend
+-keep class com.getcapacitor.community.database.** { *; }
+-keep class net.zetetic.** { *; }
+# Tink (via androidx.security-crypto) references compile-only annotations
+-dontwarn com.google.errorprone.annotations.**
+-dontwarn javax.annotation.**
 
 # Keep SQLite related classes
 -keep class org.sqlite.** { *; }

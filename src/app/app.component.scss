@@ -59,21 +59,6 @@ ion-select-option {
   top: 7px;
 }
 
-:host {
-  /* Add padding for the status bar */
-  --ion-safe-area-top: env(safe-area-inset-top);
-}
-
-.has-status-bar {
-  padding-top: var(--ion-safe-area-top, 20px);
-}
-
-/* For content that should go under the navigation bar */
-.extend-to-bottom {
-  --ion-safe-area-bottom: env(safe-area-inset-bottom);
-  padding-bottom: var(--ion-safe-area-bottom, 0);
-}
-
 body:not(.dark-theme) ion-menu.search-settings-menu {
   ion-content {
     --background: #ffffff !important;

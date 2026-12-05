@@ -6,4 +6,7 @@
     <color name="ic_launcher_background">#2196F3</color>
     <!-- Logo flame red, so the white logo tile stands out (dark uses #1a1a1a). -->
     <color name="splashBackground">#E51D25</color>
+    <!-- Status/navigation bar on Android 14 and below; matches the web theme. -->
+    <color name="systemBarBackground">#ffffff</color>
+    <bool name="lightSystemBars">true</bool>
 </resources>

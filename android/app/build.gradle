@@ -67,8 +67,8 @@ android {
     buildTypes {
         release {
             signingConfig signingConfigs.release
-            minifyEnabled false
-            shrinkResources false
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
@@ -77,15 +77,6 @@ android {
 repositories {
     flatDir{
         dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
-    }
-}
-
-// Add configuration for resolving dependency conflicts
-configurations.all {
-    resolutionStrategy {
-        force "androidx.room:room-runtime:2.5.2"
-        force "androidx.sqlite:sqlite:2.3.1"
-        force "androidx.sqlite:sqlite-framework:2.3.1"
     }
 }
 
@@ -99,11 +90,9 @@ dependencies {
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
     implementation project(':capacitor-cordova-android-plugins')
-    
-    // Downgraded dependencies compatible with SDK 33
-    implementation "androidx.room:room-runtime:2.5.2"
-    implementation "androidx.sqlite:sqlite:2.3.1"
-    implementation "androidx.sqlite:sqlite-framework:2.3.1"
+
+    // Installs the AndroidX libraries' bundled Baseline Profiles at install time (faster cold start).
+    implementation "androidx.profileinstaller:profileinstaller:1.4.1"
 }
 
 apply from: 'capacitor.build.gradle'

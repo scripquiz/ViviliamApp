@@ -397,7 +397,7 @@
           (ionChange)="setSelectedFont($event)"
         >
           @for (item of fontList; track item) {
-          <ion-select-option [value]="item.id">{{
+          <ion-select-option [value]="item.id" [class]="item.font_family">{{
             item.font_text
           }}</ion-select-option>
           }
@@ -406,20 +406,20 @@
       </ion-item>
     </div>
     <div class="tab-content" style="margin-top: 5px; padding: 0px !important">
-      <div style="color: #000; padding-right: 20px !important">
-        <ion-item>
+      <div style="color: #000">
+        <ion-item lines="none" style="--padding-start: 16px; --padding-end: 16px; --inner-padding-end: 0px">
           <ion-range
             class="font-size-slider"
-            min="1"
-            max="5"
-            color="secondary"
-            snaps="true"
-            step="1"
-            ticks="true"
-            style="--pin-color: red"
-            value="{{ textSize }}"
+            [min]="1"
+            [max]="5"
+            [snaps]="true"
+            [step]="1"
+            [ticks]="true"
+            [value]="textSize ? +textSize : 3"
             (ionChange)="onChangeSize($event)"
           >
+            <span slot="start" style="font-size: 14px; margin-right: 8px">A</span>
+            <span slot="end" style="font-size: 22px; margin-left: 8px">A</span>
           </ion-range>
         </ion-item>
       </div>
@@ -428,7 +428,7 @@
   </div>
   <div
     class="{{ drawer }}"
-    [style.height]="authservice.currentPage === 'COMPARE' ? '140px' : ''"
+    [style.height]="authservice.currentPage === 'COMPARE' ? 'calc(140px + var(--ion-safe-area-bottom, 0px))' : ''"
   >
     <div class="drawermenu-options">
       <div
@@ -532,7 +532,7 @@
     <ion-content>
       <div
         class="search-settings-shell"
-        style="width: 100%; height: calc(100vh); background-color: #ffffff"
+        style="width: 100%; min-height: 100%; padding-top: var(--ion-safe-area-top, 0px); padding-bottom: var(--ion-safe-area-bottom, 0px); background-color: #ffffff"
       >
         <div
           class="search-settings-logo"

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Resource shrinking: the SplashScreen plugin looks up its drawable by name
+     (androidSplashResourceName in capacitor.config.ts), so keep the splash set. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/splash*,@drawable/ic_splash" />

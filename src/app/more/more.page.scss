@@ -29,7 +29,7 @@
   }
   .buttons-bottom
   {
-    width:100%;bottom:0px;position:absolute;text-align: right;
+    width:100%;bottom:var(--ion-safe-area-bottom, 0px);position:absolute;text-align: right;
   }
   .btn-start
 {

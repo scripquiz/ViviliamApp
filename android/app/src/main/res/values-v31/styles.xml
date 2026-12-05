@@ -3,7 +3,9 @@
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:windowSplashScreenBackground">@color/splashBackground</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo_inset</item>
-        <item name="android:windowSplashScreenIconBackgroundColor">@color/splashBackground</item>
+        <!-- No windowSplashScreenIconBackgroundColor: without an icon background
+             the system draws the icon at 288dp (~176dp circle safe in every icon shape), and
+             splash_logo_inset / index.html are sized for that. -->
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>

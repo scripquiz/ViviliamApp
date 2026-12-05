@@ -57,20 +57,9 @@ export class ThemeService {
       await SystemBars.setStyle({
         style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light,
       });
-
-      const color = dark ? DARK_BG : LIGHT_BG;
-      const { EdgeToEdge } = await import(
-        '@capawesome/capacitor-android-edge-to-edge-support'
-      );
-      if (typeof EdgeToEdge.setNavigationBarColor === 'function') {
-        await EdgeToEdge.setNavigationBarColor({ color });
-      }
-      if (typeof EdgeToEdge.setStatusBarColor === 'function') {
-        await EdgeToEdge.setStatusBarColor({ color });
-      }
-      if (typeof EdgeToEdge.setBackgroundColor === 'function') {
-        await EdgeToEdge.setBackgroundColor({ color });
-      }
+      // Bar colours are not set from code: those Window APIs are deprecated on
+      // Android 15+. The web layer paints behind the bars, and the native
+      // theme (values / values-night) colours them on Android 14 and below.
     } catch (error) {
       console.error('Error updating system bars:', error);
     }

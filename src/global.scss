@@ -25,19 +25,65 @@
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
 
-/* Edge-to-edge display support */
-html,
-body {
-  padding-bottom: env(safe-area-inset-bottom);
-  padding-left: env(safe-area-inset-left);
-  padding-right: env(safe-area-inset-right);
+/*
+ * Edge-to-edge safe areas.
+ * Capacitor SystemBars (insetsHandling: 'css') injects --safe-area-inset-*
+ * on the root element (0 when it already padded the WebView). Ionic reads
+ * --ion-safe-area-*: ion-header, ion-footer, ion-menu and ion-content pad
+ * themselves from these, so do not add extra padding on html/body.
+ */
+:root {
+  --ion-safe-area-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --ion-safe-area-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --ion-safe-area-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+  --ion-safe-area-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
 }
 
-/* Ensure Ionic content respects safe areas */
-ion-content {
-  --padding-bottom: env(safe-area-inset-bottom);
-  --padding-start: env(safe-area-inset-left);
-  --padding-end: env(safe-area-inset-right);
+/* Android 14 and below: the system already keeps the WebView clear of the bars (see index.html). */
+html.legacy-system-bars {
+  --ion-safe-area-top: 0px;
+  --ion-safe-area-bottom: 0px;
+  --ion-safe-area-left: 0px;
+  --ion-safe-area-right: 0px;
+}
+
+/* The area behind the transparent system bars follows the theme. */
+html,
+body,
+ion-app {
+  background: #ffffff;
+}
+
+body.dark-theme,
+body.dark-theme ion-app {
+  background: #1a1a1a;
+}
+
+/*
+ * Solid strips behind the transparent system bars, so content scrolling under
+ * them (Read/Compare hide the header and tab bar on scroll) stays hidden and
+ * header-less pages (Home) don't show their page colour there. They sit above
+ * page content but below Ionic overlays (modals, alerts, popovers: z 20000+).
+ */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 10000;
+  pointer-events: none;
+  background: var(--app-toolbar-background, #ffffff);
+}
+
+body::before {
+  top: 0;
+  height: var(--ion-safe-area-top, 0px);
+}
+
+body::after {
+  bottom: 0;
+  height: var(--ion-safe-area-bottom, 0px);
 }
 
 ion-header {
@@ -689,17 +735,49 @@ ion-range::part(tick) {
   border-radius: 50%;
 }
 
-/* Keep the Read page font slider knob/ticks centered in its track */
+/* Read page font drawer slider: let Ionic center the knob; 42px track keeps ticks (top:16px) centered */
 .font-size-slider {
+  --height: 42px;
   --bar-height: 4px;
-  --knob-size: 18px;
-  --knob-top: 0px;
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
+  --knob-size: 20px;
+  --knob-handle-size: 42px; /* handle = track height, so its center is the bar's center */
+  width: 100%;
 }
 
 .font-size-slider::part(knob) {
-  top: 0 !important;
+  top: calc(50% - (var(--knob-size) / 2)) !important;
+  width: var(--knob-size);
+  height: var(--knob-size);
+  margin: 0;
+}
+
+/* Font drawer slider colors: neutral dark in light mode, neutral light in dark mode */
+.font-size-slider {
+  --bar-background: #d0d0d0;
+  --bar-background-active: #333333;
+  --knob-background: #333333;
+}
+
+.font-size-slider::part(tick) {
+  background: #999999;
+}
+
+.font-size-slider::part(tick-active) {
+  background: #333333;
+}
+
+body.dark-theme .font-size-slider {
+  --bar-background: #666666;
+  --bar-background-active: #e0e0e0;
+  --knob-background: #e0e0e0;
+}
+
+body.dark-theme .font-size-slider::part(tick) {
+  background: #888888;
+}
+
+body.dark-theme .font-size-slider::part(tick-active) {
+  background: #e0e0e0;
 }
 
 ion-segment-button {
