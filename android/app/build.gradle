@@ -80,15 +80,6 @@ repositories {
     }
 }
 
-// Add configuration for resolving dependency conflicts
-configurations.all {
-    resolutionStrategy {
-        force "androidx.room:room-runtime:2.5.2"
-        force "androidx.sqlite:sqlite:2.3.1"
-        force "androidx.sqlite:sqlite-framework:2.3.1"
-    }
-}
-
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
@@ -99,11 +90,9 @@ dependencies {
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
     implementation project(':capacitor-cordova-android-plugins')
-    
-    // Downgraded dependencies compatible with SDK 33
-    implementation "androidx.room:room-runtime:2.5.2"
-    implementation "androidx.sqlite:sqlite:2.3.1"
-    implementation "androidx.sqlite:sqlite-framework:2.3.1"
+
+    // Installs the AndroidX libraries' bundled Baseline Profiles at install time (faster cold start).
+    implementation "androidx.profileinstaller:profileinstaller:1.4.1"
 }
 
 apply from: 'capacitor.build.gradle'

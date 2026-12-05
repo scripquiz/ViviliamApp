@@ -25,7 +25,7 @@
     "@angular/platform-browser": "22.2.6",
     "@angular/platform-browser-dynamic": "22.2.6",
     "@angular/router": "22.2.6",
-    "@capacitor-community/sqlite": "^7.0.3",
+    "@capacitor-community/sqlite": "^8.1.1",
     "@capacitor/app": "^8.1.2",
     "@capacitor/browser": "^8.0.5",
     "@capacitor/clipboard": "^8.0.0",
