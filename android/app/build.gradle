@@ -37,12 +37,15 @@ android {
     }
 
     // Generate per-ABI APKs so each device installs a smaller binary.
+    // Disabled for AAB builds: Play splits bundles per ABI itself, and AGP fails
+    // (shrinkResources + ABI splits -> "Multiple shrunk-resources files found").
+    def isBundleBuild = gradle.startParameter.taskNames.any { it.toLowerCase().contains("bundle") }
     splits {
         abi {
-            enable true
+            enable = !isBundleBuild
             reset()
             include "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
-            universalApk false
+            universalApk = false
         }
     }
     
