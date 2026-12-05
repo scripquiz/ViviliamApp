@@ -22,9 +22,11 @@ const config: CapacitorConfig = {
       // Android 12+: useDialog false keeps the native Theme.SplashScreen
       // (values-v31), with no handoff to a second image, which caused the
       // flicker. Android 11 and below: the plugin shows the same 'splash'
-      // drawable as the launch windowBackground.
+      // drawable as the launch windowBackground. FIT_XY fills the screen with
+      // the layer-list colour and keeps the logo at its fixed 173dp
+      // (CENTER_CROP scaled the logo up).
       androidSplashResourceName: 'splash',
-      androidScaleType: 'CENTER_CROP',
+      androidScaleType: 'FIT_XY',
       showSpinner: false,
       splashFullScreen: false,
       splashImmersive: false,

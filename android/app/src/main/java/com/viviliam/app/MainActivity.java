@@ -4,6 +4,8 @@ import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.CapConfig;
+import org.json.JSONException;
 
 public class MainActivity extends BridgeActivity {
     @Override
@@ -17,17 +19,34 @@ public class MainActivity extends BridgeActivity {
         // edge-to-edge, and the androidx enable helpers call the deprecated
         // bar-colour APIs that Play flags. Android 14 and below use the
         // classic layout with bar colours from styles.xml.
+        //
+        // Android 11 and below: the plugin's own splash is a second window
+        // added between the system bars, so its logo sits higher than the
+        // launch window's full-screen-centred logo (a visible upward shift),
+        // and its fade-out cross-fades the two (a flicker). Skip it there:
+        // launchShowDuration 0 makes the plugin show nothing at launch. The
+        // launch window, then splash_window below, keep the same logo in the
+        // same place. Android 12+ keeps the plugin's system splash unchanged.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            try {
+                config = CapConfig.loadDefault(this);
+                config.getPluginConfiguration("SplashScreen")
+                    .getConfigJSON()
+                    .put("launchShowDuration", 0);
+            } catch (JSONException e) {
+                config = null;
+            }
+        }
         super.onCreate(savedInstanceState);
 
-        // Android 12+: the system splash fades out before the WebView has
-        // painted. Show the same colour and logo in the window and keep the
-        // WebView transparent, so that gap shows the logo instead of a blank
-        // frame. The HTML splash and the app's body paint over it.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            getWindow().setBackgroundDrawableResource(R.drawable.splash_window);
-            if (getBridge() != null && getBridge().getWebView() != null) {
-                getBridge().getWebView().setBackgroundColor(Color.TRANSPARENT);
-            }
+        // All Android versions: BridgeActivity switches to the app theme, so
+        // the window background would drop the splash colour and logo before
+        // the WebView has painted. Show the same colour and logo in the window
+        // and keep the WebView transparent, so that gap shows the logo instead
+        // of a blank frame. The HTML splash and the app's body paint over it.
+        getWindow().setBackgroundDrawableResource(R.drawable.splash_window);
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().setBackgroundColor(Color.TRANSPARENT);
         }
     }
 }
