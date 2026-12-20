@@ -189,13 +189,13 @@ function importTableRows(db, tableName, rows) {
     return rows.length;
 }
 
-// Reads _DB_VERSION from authservice.ts so the prebuilt DB always matches the app.
+// Reads DB_VERSION from src/app/core/db-version.ts so the prebuilt DB always matches the app.
 function readAppDbVersion() {
-    const servicePath = path.join(repoRoot, 'src', 'providers', 'authservice', 'authservice.ts');
-    const source = fs.readFileSync(servicePath, 'utf8');
-    const match = source.match(/_DB_VERSION\s*:\s*\w+\s*=\s*['"]([^'"]+)['"]/);
+    const versionPath = path.join(repoRoot, 'src', 'app', 'core', 'db-version.ts');
+    const source = fs.readFileSync(versionPath, 'utf8');
+    const match = source.match(/DB_VERSION\s*=\s*['"]([^'"]+)['"]/);
     if (!match) {
-        throw new Error(`Could not find _DB_VERSION in ${servicePath}`);
+        throw new Error(`Could not find DB_VERSION in ${versionPath}`);
     }
     return match[1];
 }

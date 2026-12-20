@@ -4,6 +4,11 @@ import {
     SQLiteConnection,
     SQLiteDBConnection,
 } from '@capacitor-community/sqlite';
+import { Capacitor } from '@capacitor/core';
+import { DB_VERSION } from '../core/db-version';
+
+/** The app's database; the plugin stores it on the device as viviliamSQLite.db. */
+export const APP_DATABASE_NAME = 'viviliam.db';
 
 export type SqlParam = string | number | boolean | null;
 
@@ -136,19 +141,118 @@ export class DatabaseService {
     private async ensurePrebuiltDatabaseCopied(): Promise<void> {
         if (!this.prebuiltCopyPromise) {
             this.prebuiltCopyPromise = (async () => {
+                const sqliteAny = this.sqlite as any;
+                if (typeof sqliteAny.copyFromAssets !== 'function') {
+                    return;
+                }
+
                 try {
-                    const sqliteAny = this.sqlite as any;
-                    if (typeof sqliteAny.copyFromAssets === 'function') {
-                        await sqliteAny.copyFromAssets(false);
-                    }
+                    // Fresh install: copies the prebuilt DB. Existing DB: left alone.
+                    await sqliteAny.copyFromAssets(false);
                 } catch (error) {
                     // Ignore copy failures and fall back to runtime import path.
                     console.warn('Prebuilt database copy skipped:', error);
+                    return;
+                }
+
+                if (Capacitor.getPlatform() !== 'web') {
+                    await this.replaceDatabaseOnVersionMismatch();
                 }
             })();
         }
 
         await this.prebuiltCopyPromise;
+    }
+
+    /**
+     * Replaces the device database with the prebuilt one when its config row 28
+     * (DBVERSION) differs from DB_VERSION. Runs before any connection is handed
+     * out, so no page holds a connection to the old file. The replace discards
+     * everything in the old database, user settings included.
+     */
+    private async replaceDatabaseOnVersionMismatch(): Promise<void> {
+        const dbName = APP_DATABASE_NAME;
+
+        try {
+            const deviceVersion = await this.readDatabaseVersion(dbName);
+            if (deviceVersion === DB_VERSION) {
+                return;
+            }
+
+            console.info(
+                `Database version ${deviceVersion ?? '(none)'} differs from ${DB_VERSION}; replacing with prebuilt database.`
+            );
+            await (this.sqlite as any).copyFromAssets(true);
+
+            // If the shipped prebuilt DB carries a different version, stamp the
+            // expected one so the replace does not repeat on every launch.
+            const copiedVersion = await this.readDatabaseVersion(dbName);
+            if (copiedVersion !== DB_VERSION) {
+                console.warn(
+                    `Prebuilt database version is ${copiedVersion ?? '(none)'}, expected ${DB_VERSION}; updating it.`
+                );
+                await this.writeDatabaseVersion(dbName);
+            }
+        } catch (error) {
+            console.warn('Database version check/replace failed:', error);
+        } finally {
+            await this.closeDatabase(dbName);
+        }
+    }
+
+    private async readDatabaseVersion(dbName: string): Promise<string | null> {
+        const connection = await this.openTemporaryConnection(dbName);
+        try {
+            const result = await connection.query(
+                "SELECT value FROM config WHERE id = 28 OR caption = 'DBVERSION' ORDER BY id = 28 DESC LIMIT 1",
+                []
+            );
+            const value = result.values?.[0]?.value;
+            return value === undefined || value === null ? null : String(value);
+        } catch {
+            // No config table: treat as an unknown (mismatched) version.
+            return null;
+        } finally {
+            await this.closeDatabase(dbName);
+        }
+    }
+
+    private async writeDatabaseVersion(dbName: string): Promise<void> {
+        const connection = await this.openTemporaryConnection(dbName);
+        try {
+            await connection.run('DELETE FROM config WHERE id = 28', []);
+            await connection.run(
+                "INSERT INTO config (id, caption, value) VALUES (28, 'DBVERSION', ?)",
+                [DB_VERSION]
+            );
+        } finally {
+            await this.closeDatabase(dbName);
+        }
+    }
+
+    private async openTemporaryConnection(dbName: string): Promise<SQLiteDBConnection> {
+        const hasConnection = await this.sqlite.isConnection(dbName, false);
+        const connection = hasConnection.result
+            ? await this.sqlite.retrieveConnection(dbName, false)
+            : await this.sqlite.createConnection(dbName, false, 'no-encryption', 1, false);
+
+        const isOpen = await connection.isDBOpen();
+        if (!isOpen.result) {
+            await connection.open();
+        }
+        return connection;
+    }
+
+    private async closeDatabase(dbName: string): Promise<void> {
+        try {
+            const hasConnection = await this.sqlite.isConnection(dbName, false);
+            if (hasConnection.result) {
+                await this.sqlite.closeConnection(dbName, false);
+            }
+        } catch (error) {
+            console.warn('Closing database connection failed:', error);
+        }
+        this.openedConnections.delete(dbName);
     }
 
     async verifyCoreSchema(connection: DatabaseConnection): Promise<DatabaseHealthReport> {

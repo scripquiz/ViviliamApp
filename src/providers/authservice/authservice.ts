@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { AlertController } from '@ionic/angular/standalone';
 import { timeout } from 'rxjs/operators';
+import { DB_VERSION } from '../../app/core/db-version';
 
 @Injectable({ providedIn: 'root' })
 export class AuthserviceProvider {
@@ -30,11 +31,9 @@ export class AuthserviceProvider {
   allData: any;
   api_status: any;
 
-  // Database schema/content version, stored in config row 28. This is NOT the
-  // app version (that comes from android/app/build.gradle). Bump it only when a
-  // release also ships migration code for existing users' databases.
-  // scripts/build-prebuilt-db.mjs reads this value for the prebuilt DB.
-  public _DB_VERSION: any = '40901';
+  // Database schema/content version, stored in config row 28. Set it in
+  // src/app/core/db-version.ts, not here.
+  public _DB_VERSION: any = DB_VERSION;
   public _IS_UPDATE_BIBLE: any = 0;
   public bibleImportInProgress: boolean = false;
   public defaultBibleId: any = 3;
