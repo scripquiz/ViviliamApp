@@ -91,7 +91,7 @@
 
               <div class="audio-heading">
                 <span class="audio-title-center">Daily Audio</span>
-                <span class="audio-subtitle">Hear God Every Day 41000.7</span>
+                <span class="audio-subtitle">Hear God Every Day 41000.8</span>
               </div>
 
               <div class="audio-right-control" [class.repeat-on]="repeat_state_all > 0">
@@ -234,6 +234,20 @@
                   <h4 class="title card-item-daiy-header">
                     <ion-icon name="add-circle-outline"></ion-icon>&nbsp;&nbsp;Word Search&nbsp;&nbsp;<ion-icon
                       name="add-circle-outline"></ion-icon>
+                  </h4>
+                </ion-card>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+
+          <!-- Viviliam Games Card (opens in the device's external browser) -->
+          <ion-grid class="ion-no-padding">
+            <ion-row class="ion-align-items-center ion-justify-content-center">
+              <ion-col size="12">
+                <ion-card class="card simple-card" (click)="openInExternalBrowser('https://games.viviliam.com')">
+                  <h4 class="title card-item-daiy-header">
+                    <ion-icon name="game-controller-outline"></ion-icon>&nbsp;&nbsp;Viviliam Games&nbsp;&nbsp;<ion-icon
+                      name="game-controller-outline"></ion-icon>
                   </h4>
                 </ion-card>
               </ion-col>

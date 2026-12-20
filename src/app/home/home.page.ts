@@ -35,6 +35,7 @@ import {
   bookOutline,
   discOutline,
   extensionPuzzleOutline,
+  gameControllerOutline,
   helpCircleOutline,
   imagesOutline,
   medical,
@@ -59,6 +60,7 @@ import { NetworkService } from '../services/network.service';
 import { Browser } from '@capacitor/browser';
 import { LoggerService } from '../services/logger.service';
 import { AudioFocusService } from '../services/audio-focus.service';
+import { ExternalLinkService } from '../core/external-link.service';
 @Component({
   selector: 'app-home',
   templateUrl: 'home.page.html',
@@ -99,6 +101,7 @@ export class HomePage implements OnDestroy {
   private logger = inject(LoggerService);
   private audioFocusService = inject(AudioFocusService);
   private navctrl = inject(NavController);
+  private externalLink = inject(ExternalLinkService);
 
   @ViewChild('audioPlayer') audio: any;
   private lastConnectivityResult: boolean = false;
@@ -139,6 +142,7 @@ export class HomePage implements OnDestroy {
       bookOutline,
       discOutline,
       extensionPuzzleOutline,
+      gameControllerOutline,
       helpCircleOutline,
       imagesOutline,
       medical,
@@ -693,6 +697,24 @@ export class HomePage implements OnDestroy {
           'Failed to open the page. Please check your connection.'
         );
       }
+    }
+  }
+  // Opens the link in the device's default browser app (outside this app)
+  async openInExternalBrowser(url: string) {
+    if (!url) return;
+    if (!this.network.isConnected) {
+      this.authservice.showAlert('', '', this.authservice.noNetWorkMessage);
+      return;
+    }
+    try {
+      await this.externalLink.open(url);
+    } catch (error) {
+      this.logger.error('Error opening URL in external browser:', error);
+      this.authservice.showAlert(
+        'Error',
+        '',
+        'Failed to open the page. Please try again.'
+      );
     }
   }
   setStableErrorState(isError: boolean, message: string) {
