@@ -11,12 +11,15 @@ import {
 import {
   IonButtons,
   IonContent,
+  IonDatetime,
   IonHeader,
   IonIcon,
+  IonItem,
   IonLabel,
+  IonList,
+  IonModal,
+  IonPopover,
   IonRange,
-  IonSegment,
-  IonSegmentButton,
   IonSpinner,
   IonTitle,
   IonToolbar,
@@ -26,6 +29,10 @@ import { addIcons } from 'ionicons';
 import {
   arrowBackOutline,
   bookOutline,
+  calendarOutline,
+  checkmark,
+  chevronBackOutline,
+  chevronForwardOutline,
   headsetOutline,
   pause,
   play,
@@ -39,7 +46,6 @@ import { BiblePlanService, PlanDay } from 'src/app/core/bible-plan.service';
 import { BibleRepository } from 'src/app/core/bible-repository.service';
 import { AuthserviceProvider } from 'src/providers/authservice/authservice';
 
-type DayOffset = -1 | 0 | 1;
 type PlanLang = 'ta' | 'en';
 /** listen: audio + chapter list, read: text only, both: text with audio. */
 type PlanMode = 'listen' | 'read' | 'both';
@@ -57,6 +63,15 @@ const MODE_KEY = 'biblePlan.mode';
 const KJV: AudioBible = { id: 2, version: 'KJV' };
 /** Tamil fallback when the reader's default bible is not Tamil or has no audio. */
 const BSI: AudioBible = { id: 3, version: 'BSI' };
+/** How far the day arrows and the date picker reach from today, in days. */
+const MAX_OFFSET = 365;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const MODES: { value: PlanMode; icon: string; ta: string; en: string }[] = [
+  { value: 'listen', icon: 'headset-outline', ta: 'கேட்க', en: 'Listen' },
+  { value: 'read', icon: 'book-outline', ta: 'வாசிக்க', en: 'Read' },
+  { value: 'both', icon: 'reader-outline', ta: 'வாசித்து கேட்க', en: 'Read & listen' },
+];
 
 /**
  * Daily Bible Plan: the day's chapters from the local DB, with voice-over
@@ -75,11 +90,14 @@ const BSI: AudioBible = { id: 3, version: 'BSI' };
     IonButtons,
     IonIcon,
     IonContent,
-    IonSegment,
-    IonSegmentButton,
     IonLabel,
     IonRange,
     IonSpinner,
+    IonPopover,
+    IonList,
+    IonItem,
+    IonModal,
+    IonDatetime,
   ],
 })
 export class DailyBiblePlanPage implements OnDestroy {
@@ -89,7 +107,14 @@ export class DailyBiblePlanPage implements OnDestroy {
   private auth = inject(AuthserviceProvider);
   readonly audio = inject(BiblePlanAudioService);
 
-  readonly offset = signal<DayOffset>(0);
+  readonly modes = MODES;
+  readonly maxOffset = MAX_OFFSET;
+  readonly minIso = toIso(BiblePlanService.dateFromToday(-MAX_OFFSET));
+  readonly maxIso = toIso(BiblePlanService.dateFromToday(MAX_OFFSET));
+
+  /** Days from today of the plan shown (0 today, -1 yesterday, ...). */
+  readonly offset = signal(0);
+  readonly pickerOpen = signal(false);
   readonly day = signal<PlanDay | null>(null);
   readonly chapters = signal<PlanChapterView[]>([]);
   readonly loading = signal(true);
@@ -105,14 +130,26 @@ export class DailyBiblePlanPage implements OnDestroy {
   );
 
   readonly date = computed(() => BiblePlanService.dateFromToday(this.offset()));
-  readonly dateText = computed(() =>
-    this.date().toLocaleDateString(this.tamil() ? 'ta-IN' : 'en-IN', {
-      weekday: 'long',
+  readonly locale = computed(() => (this.tamil() ? 'ta-IN' : 'en-IN'));
+  readonly isoDate = computed(() => toIso(this.date()));
+  /** "Today · Sun, 20 Dec"; other days show the date alone (with the year if not this year). */
+  readonly dayLabel = computed(() => {
+    const d = this.date();
+    const otherYear = d.getFullYear() !== new Date().getFullYear();
+    const short = d.toLocaleDateString(this.locale(), {
+      weekday: 'short',
       day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    })
-  );
+      month: 'short',
+      ...(otherYear ? { year: 'numeric' } : {}),
+    });
+    const t = this.tamil();
+    const rel: Record<number, string> = t
+      ? { [-1]: 'நேற்று', 0: 'இன்று', 1: 'நாளை' }
+      : { [-1]: 'Yesterday', 0: 'Today', 1: 'Tomorrow' };
+    const name = rel[this.offset()];
+    return name ? `${name} · ${short}` : short;
+  });
+  readonly currentMode = computed(() => MODES.find((m) => m.value === this.mode())!);
   readonly references = computed(() => {
     const d = this.day();
     return d ? (this.tamil() ? d.tam : d.eng) : [];
@@ -134,6 +171,10 @@ export class DailyBiblePlanPage implements OnDestroy {
     addIcons({
       arrowBackOutline,
       bookOutline,
+      calendarOutline,
+      checkmark,
+      chevronBackOutline,
+      chevronForwardOutline,
       headsetOutline,
       pause,
       play,
@@ -173,11 +214,21 @@ export class DailyBiblePlanPage implements OnDestroy {
     this.navctrl.back();
   }
 
-  onDayChange(value: unknown) {
-    const offset = Number(value) as DayOffset;
-    if (offset === this.offset()) return;
-    this.offset.set(offset);
+  /** Moves to the plan `offset` days from today, within ±MAX_OFFSET. */
+  goTo(offset: number) {
+    const o = Math.max(-MAX_OFFSET, Math.min(MAX_OFFSET, Math.round(offset)));
+    if (o === this.offset()) return;
+    this.offset.set(o);
     this.load();
+  }
+
+  /** ion-datetime value ("YYYY-MM-DD", maybe with a time) to a day offset. */
+  onDatePicked(value: unknown) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(Array.isArray(value) ? value[0] : value ?? ''));
+    this.pickerOpen.set(false);
+    if (!m) return;
+    const picked = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12);
+    this.goTo((picked.getTime() - BiblePlanService.dateFromToday(0).getTime()) / DAY_MS);
   }
 
   toggleLang() {
@@ -299,6 +350,13 @@ export class DailyBiblePlanPage implements OnDestroy {
     const s = Math.floor(seconds % 60);
     return `${m}:${String(s).padStart(2, '0')}`;
   }
+}
+
+/** Local calendar date as "YYYY-MM-DD", the format ion-datetime uses. */
+function toIso(d: Date): string {
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${mm}-${dd}`;
 }
 
 function readStored<T extends string>(key: string, allowed: readonly T[]): T | null {

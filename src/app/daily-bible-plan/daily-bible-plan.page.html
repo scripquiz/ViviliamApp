@@ -8,6 +8,13 @@
     </ion-buttons>
     <ion-buttons slot="end">
       <button
+        id="plan-mode-btn"
+        class="mode-toggle"
+        [attr.aria-label]="tamil() ? 'முறை: ' + currentMode().ta : 'Mode: ' + currentMode().en"
+      >
+        <ion-icon [name]="currentMode().icon"></ion-icon>
+      </button>
+      <button
         class="lang-toggle"
         (click)="toggleLang()"
         [attr.aria-label]="tamil() ? 'Switch to English' : 'தமிழுக்கு மாற்று'"
@@ -16,49 +23,87 @@
       </button>
     </ion-buttons>
   </ion-toolbar>
-  <ion-toolbar class="segment-bar">
-    <ion-segment [value]="offset()" (ionChange)="onDayChange($event.detail.value)">
-      <ion-segment-button [value]="-1">
-        <ion-label>{{ tamil() ? 'நேற்று' : 'Yesterday' }}</ion-label>
-      </ion-segment-button>
-      <ion-segment-button [value]="0">
-        <ion-label>{{ tamil() ? 'இன்று' : 'Today' }}</ion-label>
-      </ion-segment-button>
-      <ion-segment-button [value]="1">
-        <ion-label>{{ tamil() ? 'நாளை' : 'Tomorrow' }}</ion-label>
-      </ion-segment-button>
-    </ion-segment>
-  </ion-toolbar>
-  <ion-toolbar class="segment-bar mode-bar">
-    <ion-segment [value]="mode()" (ionChange)="onModeChange($event.detail.value)">
-      <ion-segment-button value="listen" layout="icon-start">
-        <ion-icon name="headset-outline"></ion-icon>
-        <ion-label>{{ tamil() ? 'கேட்க' : 'Listen' }}</ion-label>
-      </ion-segment-button>
-      <ion-segment-button value="read" layout="icon-start">
-        <ion-icon name="book-outline"></ion-icon>
-        <ion-label>{{ tamil() ? 'வாசிக்க' : 'Read' }}</ion-label>
-      </ion-segment-button>
-      <ion-segment-button value="both" layout="icon-start">
-        <ion-icon name="reader-outline"></ion-icon>
-        <ion-label>{{ tamil() ? 'இரண்டும்' : 'Both' }}</ion-label>
-      </ion-segment-button>
-    </ion-segment>
+  <ion-toolbar class="day-bar">
+    <div class="day-row">
+      <button
+        class="day-arrow"
+        (click)="goTo(offset() - 1)"
+        [disabled]="offset() <= -maxOffset"
+        [attr.aria-label]="tamil() ? 'முந்தைய நாள்' : 'Previous day'"
+      >
+        <ion-icon name="chevron-back-outline"></ion-icon>
+      </button>
+      <button
+        class="day-label"
+        (click)="pickerOpen.set(true)"
+        [attr.aria-label]="tamil() ? 'தேதியைத் தேர்ந்தெடு' : 'Pick a date'"
+      >
+        <ion-icon name="calendar-outline"></ion-icon>
+        <span>{{ dayLabel() }}</span>
+      </button>
+      @if (offset() !== 0) {
+        <button class="today-chip" (click)="goTo(0)">{{ tamil() ? 'இன்று' : 'Today' }}</button>
+      }
+      <button
+        class="day-arrow"
+        (click)="goTo(offset() + 1)"
+        [disabled]="offset() >= maxOffset"
+        [attr.aria-label]="tamil() ? 'அடுத்த நாள்' : 'Next day'"
+      >
+        <ion-icon name="chevron-forward-outline"></ion-icon>
+      </button>
+    </div>
   </ion-toolbar>
 </ion-header>
 
+<ion-popover trigger="plan-mode-btn" [dismissOnSelect]="true" alignment="end">
+  <ng-template>
+    <ion-list lines="none" class="mode-list">
+      @for (m of modes; track m.value) {
+        <ion-item button [detail]="false" (click)="onModeChange(m.value)">
+          <ion-icon slot="start" [name]="m.icon"></ion-icon>
+          <ion-label>{{ tamil() ? m.ta : m.en }}</ion-label>
+          @if (mode() === m.value) {
+            <ion-icon slot="end" name="checkmark" color="primary"></ion-icon>
+          }
+        </ion-item>
+      }
+    </ion-list>
+  </ng-template>
+</ion-popover>
+
+<ion-modal
+  [isOpen]="pickerOpen()"
+  (didDismiss)="pickerOpen.set(false)"
+  [initialBreakpoint]="1"
+  [breakpoints]="[0, 1]"
+  class="plan-date-modal"
+>
+  <ng-template>
+    <ion-datetime
+      presentation="date"
+      [value]="isoDate()"
+      [min]="minIso"
+      [max]="maxIso"
+      [locale]="locale()"
+      (ionChange)="onDatePicked($event.detail.value)"
+    ></ion-datetime>
+  </ng-template>
+</ion-modal>
+
 <ion-content class="ion-padding">
-  <div class="plan-head">
-    <div class="plan-date">{{ dateText() }}</div>
-    @if (day(); as d) {
-      <div class="badges">
-        <span class="badge">{{ tamil() ? 'நாள்' : 'Day' }} {{ d.day }}</span>
-        <span class="badge">{{ d.cnt }} {{ tamil() ? 'அதிகாரங்கள்' : 'chapters' }}</span>
-        <span class="badge">{{ d.vrs }} {{ tamil() ? 'வசனங்கள்' : 'verses' }}</span>
+  @if (day(); as d) {
+    <div class="plan-head">
+      <div class="meta">
+        {{ tamil() ? 'நாள்' : 'Day' }} {{ d.day }} · {{ d.cnt }}
+        {{ tamil() ? 'அதிகாரங்கள்' : 'chapters' }} · {{ d.vrs }}
+        {{ tamil() ? 'வசனங்கள்' : 'verses' }}
       </div>
-      <div class="refs">{{ references().join(' · ') }}</div>
-    }
-  </div>
+      @if (mode() === 'listen') {
+        <div class="refs">{{ references().join(' · ') }}</div>
+      }
+    </div>
+  }
 
   @if (loading()) {
     <div class="state"><ion-spinner name="crescent"></ion-spinner></div>
