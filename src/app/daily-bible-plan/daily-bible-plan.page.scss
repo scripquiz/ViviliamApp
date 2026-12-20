@@ -6,6 +6,70 @@
   --background: #edf3f8;
 }
 
+.mode-bar ion-segment-button {
+  min-height: 36px;
+
+  ion-icon {
+    font-size: 18px;
+  }
+}
+
+.lang-toggle {
+  background: #edf3f8;
+  color: #3880ff;
+  border-radius: 14px;
+  padding: 4px 12px;
+  margin-right: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.track-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.track {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 12px;
+  border-bottom: 1px solid #edf3f8;
+  cursor: pointer;
+
+  &.active {
+    background: #edf3f8;
+    border-radius: 8px;
+
+    .track-title {
+      color: #3880ff;
+      font-weight: 600;
+    }
+  }
+
+  .track-no {
+    color: #888;
+    min-width: 20px;
+    text-align: right;
+  }
+
+  .track-title {
+    flex: 1;
+    font-size: 16px;
+  }
+
+  ion-icon {
+    font-size: 22px;
+    color: #3880ff;
+  }
+
+  ion-spinner {
+    width: 20px;
+    height: 20px;
+  }
+}
+
 .plan-head {
   margin-bottom: 12px;
 
@@ -69,6 +133,10 @@
   margin: 8px 0;
   cursor: pointer;
 
+  &.static {
+    cursor: default;
+  }
+
   ion-icon {
     font-size: 22px;
     color: #3880ff;
@@ -103,6 +171,10 @@
 
 .player-spacer {
   height: 150px;
+
+  &.large {
+    height: 200px;
+  }
 }
 
 .player {
@@ -134,8 +206,24 @@
   }
 
   .seek {
-    padding: 0;
+    --knob-size: 16px;
+    --bar-height: 4px;
+    --bar-border-radius: 2px;
+    --bar-background: #d7dde3;
     --bar-background-active: #3880ff;
+    --knob-background: #3880ff;
+    // Half the knob on each side so it is not clipped at 0 / 100%.
+    padding: 0 8px;
+    min-height: 32px;
+
+    &::part(knob) {
+      width: var(--knob-size);
+      height: var(--knob-size);
+      top: calc(50% - var(--knob-size) / 2);
+      border-radius: 50%;
+      background: var(--knob-background);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
   }
 
   .controls {
@@ -174,6 +262,26 @@
       ion-spinner {
         color: #fff;
         width: 22px;
+      }
+    }
+  }
+
+  // Listen mode: the player is the main control, so give it more room.
+  &.large {
+    padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
+
+    .now {
+      font-size: 17px;
+      margin-bottom: 6px;
+    }
+
+    .ctl {
+      font-size: 32px;
+
+      &.main {
+        width: 64px;
+        height: 64px;
+        font-size: 30px;
       }
     }
   }

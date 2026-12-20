@@ -6,6 +6,15 @@
         <ion-icon style="font-size: 24px" name="arrow-back-outline"></ion-icon>
       </button>
     </ion-buttons>
+    <ion-buttons slot="end">
+      <button
+        class="lang-toggle"
+        (click)="toggleLang()"
+        [attr.aria-label]="tamil() ? 'Switch to English' : 'தமிழுக்கு மாற்று'"
+      >
+        {{ tamil() ? 'English' : 'தமிழ்' }}
+      </button>
+    </ion-buttons>
   </ion-toolbar>
   <ion-toolbar class="segment-bar">
     <ion-segment [value]="offset()" (ionChange)="onDayChange($event.detail.value)">
@@ -17,6 +26,22 @@
       </ion-segment-button>
       <ion-segment-button [value]="1">
         <ion-label>{{ tamil() ? 'நாளை' : 'Tomorrow' }}</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+  <ion-toolbar class="segment-bar mode-bar">
+    <ion-segment [value]="mode()" (ionChange)="onModeChange($event.detail.value)">
+      <ion-segment-button value="listen" layout="icon-start">
+        <ion-icon name="headset-outline"></ion-icon>
+        <ion-label>{{ tamil() ? 'கேட்க' : 'Listen' }}</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="read" layout="icon-start">
+        <ion-icon name="book-outline"></ion-icon>
+        <ion-label>{{ tamil() ? 'வாசிக்க' : 'Read' }}</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="both" layout="icon-start">
+        <ion-icon name="reader-outline"></ion-icon>
+        <ion-label>{{ tamil() ? 'இரண்டும்' : 'Both' }}</ion-label>
       </ion-segment-button>
     </ion-segment>
   </ion-toolbar>
@@ -44,14 +69,20 @@
     </div>
   } @else if (!day()) {
     <div class="state">{{ tamil() ? 'இந்த நாளுக்கு வாசிப்பு இல்லை.' : 'No reading for this day.' }}</div>
-  } @else {
+  } @else if (showText()) {
     @for (c of chapters(); track c.book + '-' + c.chapter; let i = $index) {
-      <section class="chapter" [class.playing]="audio.index() === i && (audio.isPlaying() || audio.isLoading())">
-        <h3 class="chapter-title" (click)="playChapter(i)">
+      <section
+        class="chapter"
+        [id]="'plan-ch-' + i"
+        [class.playing]="mode() === 'both' && audio.index() === i && (audio.isPlaying() || audio.isLoading())"
+      >
+        <h3 class="chapter-title" [class.static]="mode() === 'read'" (click)="playChapter(i)">
           <span>{{ c.title }}</span>
-          <ion-icon
-            [name]="audio.index() === i && audio.isPlaying() ? 'pause' : 'volume-high-outline'"
-          ></ion-icon>
+          @if (mode() === 'both') {
+            <ion-icon
+              [name]="audio.index() === i && audio.isPlaying() ? 'pause' : 'volume-high-outline'"
+            ></ion-icon>
+          }
         </h3>
         @if (c.verses.length) {
           @for (v of c.verses; track v.n) {
@@ -64,12 +95,28 @@
         }
       </section>
     }
-    <div class="player-spacer"></div>
+  } @else {
+    <ol class="track-list">
+      @for (c of chapters(); track c.book + '-' + c.chapter; let i = $index) {
+        <li class="track" [class.active]="audio.index() === i" (click)="playChapter(i)">
+          <span class="track-no">{{ i + 1 }}</span>
+          <span class="track-title">{{ c.title }}</span>
+          @if (audio.index() === i && audio.isLoading()) {
+            <ion-spinner name="crescent"></ion-spinner>
+          } @else {
+            <ion-icon [name]="audio.index() === i && audio.isPlaying() ? 'pause' : 'play'"></ion-icon>
+          }
+        </li>
+      }
+    </ol>
+  }
+  @if (showPlayer()) {
+    <div class="player-spacer" [class.large]="mode() === 'listen'"></div>
   }
 </ion-content>
 
-@if (!loading() && chapters().length) {
-  <div class="player">
+@if (showPlayer()) {
+  <div class="player" [class.large]="mode() === 'listen'">
     <div class="now">
       <span class="now-title">{{ nowPlaying() }}</span>
       <span class="now-count">{{ audio.index() + 1 }} / {{ chapters().length }}</span>
