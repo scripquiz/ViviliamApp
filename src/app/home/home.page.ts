@@ -31,8 +31,8 @@ import {
 import { MenuController, NavController } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
-  addCircleOutline,
   bookOutline,
+  bulbOutline,
   discOutline,
   extensionPuzzleOutline,
   gameControllerOutline,
@@ -138,8 +138,8 @@ export class HomePage implements OnDestroy {
   public segmentSelected: string = '0';
   constructor() {
     addIcons({
-      addCircleOutline,
       bookOutline,
+      bulbOutline,
       discOutline,
       extensionPuzzleOutline,
       gameControllerOutline,
