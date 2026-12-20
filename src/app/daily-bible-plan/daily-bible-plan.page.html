@@ -95,9 +95,7 @@
   @if (day(); as d) {
     <div class="plan-head">
       <div class="meta">
-        {{ tamil() ? 'நாள்' : 'Day' }} {{ d.day }} · {{ d.cnt }}
-        {{ tamil() ? 'அதிகாரங்கள்' : 'chapters' }} · {{ d.vrs }}
-        {{ tamil() ? 'வசனங்கள்' : 'verses' }}
+        Day {{ d.day }} · {{ d.cnt }} {{ d.cnt === 1 ? 'chapter' : 'chapters' }} · {{ d.vrs }} verses
       </div>
       @if (mode() === 'listen') {
         <div class="refs">{{ references().join(' · ') }}</div>
