@@ -1,6 +1,6 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>{{ tamil() ? 'தினசரி வேத வாசிப்பு' : 'Daily Bible Plan' }}</ion-title>
+    <ion-title [class.title-ta]="tamil()">{{ tamil() ? 'தின வேத வாசிப்பு' : 'Daily Bible Plan' }}</ion-title>
     <ion-buttons slot="start">
       <button (click)="navBack()" class="backicon">
         <ion-icon style="font-size: 24px" name="arrow-back-outline"></ion-icon>
@@ -42,7 +42,7 @@
         <span>{{ dayLabel() }}</span>
       </button>
       @if (offset() !== 0) {
-        <button class="today-chip" (click)="goTo(0)">{{ tamil() ? 'இன்று' : 'Today' }}</button>
+        <button class="today-chip" (click)="goTo(0)">Today</button>
       }
       <button
         class="day-arrow"
@@ -85,13 +85,13 @@
       [value]="isoDate()"
       [min]="minIso"
       [max]="maxIso"
-      [locale]="locale()"
+      [locale]="locale"
       (ionChange)="onDatePicked($event.detail.value)"
     ></ion-datetime>
   </ng-template>
 </ion-modal>
 
-<ion-content class="ion-padding">
+<ion-content class="ion-padding" [class.lang-en]="!tamil()">
   @if (day(); as d) {
     <div class="plan-head">
       <div class="meta">

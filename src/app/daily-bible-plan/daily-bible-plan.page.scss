@@ -43,6 +43,11 @@
   }
 }
 
+// Tamil title is 2px below Ionic's Android (md) title size of 20px.
+.title-ta {
+  font-size: 18px;
+}
+
 .backicon {
   background-color: var(--plan-backicon-bg);
   color: var(--plan-backicon-color);
@@ -269,6 +274,12 @@
   ::ng-deep .textgrey {
     color: var(--plan-dim);
   }
+}
+
+// Latin script looks smaller than Tamil at the same size, so English verses
+// get 2px more than the 16px default.
+.lang-en .verse {
+  font-size: 18px;
 }
 
 .missing {

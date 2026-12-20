@@ -130,24 +130,20 @@ export class DailyBiblePlanPage implements OnDestroy {
   );
 
   readonly date = computed(() => BiblePlanService.dateFromToday(this.offset()));
-  readonly locale = computed(() => (this.tamil() ? 'ta-IN' : 'en-IN'));
+  /** Date navigation is always shown in English, whatever the reading language. */
+  readonly locale = 'en-IN';
   readonly isoDate = computed(() => toIso(this.date()));
   /** "Today · Sun, 20 Dec"; other days show the date alone (with the year if not this year). */
   readonly dayLabel = computed(() => {
     const d = this.date();
     const otherYear = d.getFullYear() !== new Date().getFullYear();
-    const short = d.toLocaleDateString(this.locale(), {
+    const short = d.toLocaleDateString(this.locale, {
       weekday: 'short',
       day: 'numeric',
       month: 'short',
       ...(otherYear ? { year: 'numeric' } : {}),
     });
-    const t = this.tamil();
-    const rel: Record<number, string> = t
-      ? { [-1]: 'நேற்று', 0: 'இன்று', 1: 'நாளை' }
-      : { [-1]: 'Yesterday', 0: 'Today', 1: 'Tomorrow' };
-    const name = rel[this.offset()];
-    return name ? `${name} · ${short}` : short;
+    return this.offset() === 0 ? `Today · ${short}` : short;
   });
   readonly currentMode = computed(() => MODES.find((m) => m.value === this.mode())!);
   readonly references = computed(() => {
