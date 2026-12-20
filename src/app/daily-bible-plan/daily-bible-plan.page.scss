@@ -43,6 +43,12 @@
   }
 }
 
+// Keep the last verse clear of the Android navigation / gesture bar
+// (edge-to-edge) when no player is shown, e.g. in read mode.
+ion-content {
+  --padding-bottom: calc(32px + var(--ion-safe-area-bottom, env(safe-area-inset-bottom, 0px)));
+}
+
 // Tamil title is 2px below Ionic's Android (md) title size of 20px.
 .title-ta {
   font-size: 18px;
