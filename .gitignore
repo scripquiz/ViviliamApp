@@ -180,3 +180,6 @@ src/assets/databases/viviliamSQLite.db
 *.jks
 # Kotlin compiler daemon session files
 android/.kotlin/
+
+# PHP source of the old vvlm.in/bible-plan site (contains DB credentials)
+daily-bible/

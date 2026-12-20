@@ -28,7 +28,7 @@ import {
   IonSegmentButton,
   IonSpinner,
 } from '@ionic/angular/standalone';
-import { MenuController } from '@ionic/angular/standalone';
+import { MenuController, NavController } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
   addCircleOutline,
@@ -98,6 +98,7 @@ export class HomePage implements OnDestroy {
   private databaseService = inject(DatabaseService);
   private logger = inject(LoggerService);
   private audioFocusService = inject(AudioFocusService);
+  private navctrl = inject(NavController);
 
   @ViewChild('audioPlayer') audio: any;
   private lastConnectivityResult: boolean = false;
@@ -663,6 +664,9 @@ export class HomePage implements OnDestroy {
     track.durationintime = this.convertHMS(
       Math.max(0, Math.floor(track.duration) - Math.floor(position))
     );
+  }
+  openDailyBiblePlan() {
+    this.navctrl.navigateForward('/daily-bible-plan');
   }
   async openExternalURLDirectly(url: string) {
     if (url != '') {

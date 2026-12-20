@@ -129,6 +129,31 @@ export class BibleRepository {
     return this.query<VerseRow>(sql, params);
   }
 
+  /**
+   * Verses for a list of chapters (e.g. one day of the reading plan), in the
+   * given order. Chapters missing from this bible come back with no verses.
+   */
+  getPlanChapters(
+    bibleId: number,
+    readings: { book: number; chapter: number }[]
+  ): Promise<{ book: number; chapter: number; verses: VerseRow[] }[]> {
+    return Promise.all(
+      readings.map(async (r) => ({
+        ...r,
+        verses: await this.getChapterVerses({ bibleId, book: r.book, chapter: r.chapter }),
+      }))
+    );
+  }
+
+  /** One row of the bibles table (title is the version text, e.g. "BSI"). */
+  async getBible(id: number): Promise<{ id: any; title: string; language: string } | null> {
+    const rows = await this.query<{ id: any; title: string; language: string }>(
+      'select id, title, language from bibles where id = ?',
+      [id]
+    );
+    return rows[0] ?? null;
+  }
+
   async getVerse(vid: number): Promise<VerseRow | null> {
     const rows = await this.query<VerseRow>('select * from vers where vid = ?', [vid]);
     return rows[0] ?? null;
