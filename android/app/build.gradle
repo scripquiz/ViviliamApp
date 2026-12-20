@@ -37,9 +37,12 @@ android {
     }
 
     // Generate per-ABI APKs so each device installs a smaller binary.
+    // Disabled for app bundles (bundleRelease etc.): AGP rejects ABI splits there,
+    // and Play already serves per-ABI downloads from the .aab.
+    def isBundleBuild = gradle.startParameter.taskNames.any { it.toLowerCase().contains("bundle") }
     splits {
         abi {
-            enable true
+            enable !isBundleBuild
             reset()
             include "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
             universalApk false
