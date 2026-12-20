@@ -150,8 +150,50 @@ ion-content {
   flex-shrink: 0;
 }
 
-.mode-list ion-icon[slot='start'] {
-  margin-inline-end: 12px;
+// The popover may render outside :host, so the list carries its own colours.
+.mode-list {
+  --mode-sel-bg: #edf3f8;
+  --mode-accent: #3880ff;
+  padding: 6px;
+
+  ion-item {
+    --border-radius: 8px;
+    --inner-padding-end: 16px;
+  }
+
+  ion-icon[slot='start'] {
+    margin-inline-end: 12px;
+  }
+
+  ion-item.selected {
+    --background: var(--mode-sel-bg);
+
+    ion-icon[slot='start'] {
+      color: var(--mode-accent);
+    }
+
+    ion-label {
+      font-weight: 500;
+    }
+  }
+
+  .mode-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--mode-accent);
+    margin: 0;
+  }
+}
+
+:host-context(body.dark-theme) .plan-head .day-pill {
+  background: #253140;
+  color: #8db8ff;
+}
+
+:host-context(body.dark-theme) .mode-list {
+  --mode-sel-bg: #253140;
+  --mode-accent: #4c8dff;
 }
 
 .track-list {
@@ -207,6 +249,16 @@ ion-content {
     color: var(--plan-muted);
     font-size: 14px;
     font-weight: 400;
+  }
+
+  // Darker blue than --plan-accent so 14px text keeps ≥4.5:1 contrast.
+  .day-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background: #e3ecfa;
+    color: #1f5fcf;
+    font-weight: 500;
   }
 
   .refs {

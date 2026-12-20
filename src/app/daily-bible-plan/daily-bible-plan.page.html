@@ -60,11 +60,16 @@
   <ng-template>
     <ion-list lines="none" class="mode-list">
       @for (m of modes; track m.value) {
-        <ion-item button [detail]="false" (click)="onModeChange(m.value)">
+        <ion-item
+          button
+          [detail]="false"
+          [class.selected]="mode() === m.value"
+          (click)="onModeChange(m.value)"
+        >
           <ion-icon slot="start" [name]="m.icon"></ion-icon>
           <ion-label>{{ tamil() ? m.ta : m.en }}</ion-label>
           @if (mode() === m.value) {
-            <ion-icon slot="end" name="checkmark" color="primary"></ion-icon>
+            <span slot="end" class="mode-dot" aria-hidden="true"></span>
           }
         </ion-item>
       }
@@ -95,7 +100,7 @@
   @if (day(); as d) {
     <div class="plan-head">
       <div class="meta">
-        Day {{ d.day }} · {{ d.cnt }} {{ d.cnt === 1 ? 'chapter' : 'chapters' }} · {{ d.vrs }} verses
+<span class="day-pill">Day {{ d.day }}</span> · {{ d.cnt }} {{ d.cnt === 1 ? 'chapter' : 'chapters' }} · {{ d.vrs }} verses
       </div>
       @if (mode() === 'listen') {
         <div class="refs">{{ references().join(' · ') }}</div>
