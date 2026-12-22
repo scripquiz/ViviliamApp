@@ -13,7 +13,7 @@
         Place the root CA file at: res/raw/viviliam_ca.cer
     -->
     <domain-config cleartextTrafficPermitted="false">
-        <domain includeSubdomains="true">api.viviliam.com</domain>
+        <domain includeSubdomains="true">apis.viviliam.com</domain>
         <trust-anchors>
             <certificates src="system" />
             <certificates src="@raw/viviliam_ca" />

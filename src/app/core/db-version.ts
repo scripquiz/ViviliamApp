@@ -8,4 +8,4 @@
 //
 // scripts/build-prebuilt-db.mjs reads this value and writes it into the
 // prebuilt database, so keep it a plain string literal.
-export const DB_VERSION = '41000';
+export const DB_VERSION = '41001';

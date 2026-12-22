@@ -11,7 +11,7 @@ export class AuthserviceProvider {
 
   // The only place the API server address is set. Change it here and every
   // API call and voice-over audio URL in the app follows.
-  readonly API_SERVER = 'https://api.viviliam.com';
+  readonly API_SERVER = 'https://apis.viviliam.com';
   API_URL = `${this.API_SERVER}/api/`;
   readonly VOICEOVER_URL = `${this.API_SERVER}/assets/voiceover/`;
 

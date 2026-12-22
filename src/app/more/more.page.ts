@@ -14,6 +14,7 @@ import { IonLoaderService } from '../ion-loader.service';
 import { AlertController } from '@ionic/angular/standalone';
 import { Browser } from '@capacitor/browser';
 import { App } from '@capacitor/app';
+import { ExternalLinkService } from '../core/external-link.service';
 import { addIcons } from "ionicons";
 import { informationCircleOutline, shieldOutline, bugOutline, mailOutline, settingsOutline, starHalfOutline, shareSocialOutline, logoYoutube, chatbubbleOutline, listOutline, sparklesOutline } from "ionicons/icons";
 import { IonHeader, IonToolbar, IonTitle, IonContent, IonIcon } from "@ionic/angular/standalone";
@@ -35,6 +36,7 @@ export class MorePage {
   navctrl = inject(NavController);
   menuCtrl = inject(MenuController);
   authservice = inject(AuthserviceProvider);
+  externalLink = inject(ExternalLinkService);
 
   public database: DatabaseConnection;
   public backupDate: string;
@@ -440,10 +442,7 @@ export class MorePage {
 
   async openYouTube() {
     try {
-      await Browser.open({
-        url: 'https://viviliam.in/misc/youtube',
-        presentationStyle: 'popover',
-      });
+      await this.externalLink.open('https://www.youtube.com/@Viviliam/videos');
     } catch (error) {
       console.error('Error opening YouTube:', error);
       this.authservice.showAlert(
