@@ -48,5 +48,14 @@ public class MainActivity extends BridgeActivity {
         if (getBridge() != null && getBridge().getWebView() != null) {
             getBridge().getWebView().setBackgroundColor(Color.TRANSPARENT);
         }
+
+        // Android 15+ (always edge-to-edge): with 3-button navigation the
+        // system draws a contrast scrim behind the buttons, white in light
+        // mode (windowLightNavigationBar), which showed as a white strip over
+        // the red splash. The app already keeps content clear of the bar
+        // (SystemBars insetsHandling 'css'), so the scrim is not needed.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            getWindow().setNavigationBarContrastEnforced(false);
+        }
     }
 }
