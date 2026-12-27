@@ -1,83 +1,32 @@
 <ion-content>
-  <div style="width: 100%; height: 100px; position: fixed; margin-top: calc(-3px + var(--ion-safe-area-top, 0px))">
-    <div style="width: 100%">
-      <div
-        style="
-          width: 100%;
-          display: inline-flex;
-          padding-left: 15px;
-          padding-right: 15px;
-          padding-top: 10px;
-          padding-bottom: 5px;
-        "
-      >
-        <div
-          style="
-            width: 90%;
-            height: 48px;
-            display: flex;
-            margin-top: 10px;
-            border: 1px solid #2e353d;
-            border-radius: 25px;
-            padding-left: 5px;
-          "
-        >
-          <ion-item class="search-input">
-            <ion-input
-              class="search-input"
-              inputmode="text"
-              [readonly]="searchInprocess"
-              (ionFocus)="handleInputFocus()"
-              (keyup.enter)="initiateSearchBible()"
-              [(ngModel)]="searchText"
-              type="text"
-              placeholder="Search"
-            ></ion-input>
-          </ion-item>
-          <button
-            style="
-              width: 35px;
-              background-color: transparent;
-              display: inline-block;
-            "
-            (click)="initiateSearchBible()"
-          >
-            <ion-icon
-              style="
-                font-size: 24px;
-                top: 2px;
-                position: relative;
-                color: var(--app-text-primary);
-              "
-              name="arrow-forward-outline"
-            ></ion-icon>
-          </button>
-        </div>
-        <div
-          style="width: calc(30px); display: inline-block; text-align: right"
-        >
-          <ion-menu-toggle>
-            <button
-              style="
-                background-color: transparent;
-                position: relative;
-                top: 5px;
-              "
-            >
-              <ion-icon
-                class="search-gear"
-                name="settings-outline"
-                style="color: var(--app-text-primary)"
-              ></ion-icon>
-            </button>
-          </ion-menu-toggle>
-        </div>
+  <div class="search-header">
+    <div class="search-row">
+      <div class="search-box">
+        <ion-item class="search-input" lines="none">
+          <ion-input
+            class="search-input"
+            inputmode="text"
+            [readonly]="searchInprocess"
+            (ionFocus)="handleInputFocus()"
+            (keyup.enter)="initiateSearchBible()"
+            [(ngModel)]="searchText"
+            type="text"
+            placeholder="Search"
+          ></ion-input>
+        </ion-item>
+        <button class="search-go-btn" (click)="initiateSearchBible()">
+          <ion-icon name="arrow-forward-outline"></ion-icon>
+        </button>
       </div>
+      <ion-menu-toggle>
+        <button class="search-gear-btn">
+          <ion-icon class="search-gear" name="settings-outline"></ion-icon>
+        </button>
+      </ion-menu-toggle>
     </div>
 
-    <div class="search-info">{{ authservice.searchInfo }}</div>
     <div class="searchresultnavigation {{ showSearchNavigation }}">
-      <div class="nav-container">
+      <div class="nav-group">
         <button class="search-nav-left" (click)="gotoPrevPage()">
           <ion-icon
             name="chevron-back"
@@ -93,7 +42,9 @@
             style="font-size: 26px; color: var(--app-text-primary)"
           ></ion-icon>
         </button>
+      </div>
 
+      <div class="nav-group">
         <ion-input
           type="number"
           [(ngModel)]="gotoPage"
@@ -108,10 +59,9 @@
           ></ion-icon>
         </button>
       </div>
-      <div class="search-info" style="margin-left: auto; margin-right: auto">
-        {{ searchinfo }}
-      </div>
     </div>
+
+    <div class="search-info">{{ authservice.searchInfo }}</div>
   </div>
   <div class="searchversedata {{ showverse }}">
     @for (verseItem of verseList; track verseItem; let i = $index) {
@@ -125,7 +75,7 @@
     ></div>
     }
   </div>
-  <div style="width: 100%; text-align: center; z-index: 0">
+  <div class="search-pic-wrap">
     <img
       src="../../assets/images/viviliam-search.png"
       class="search-pic"

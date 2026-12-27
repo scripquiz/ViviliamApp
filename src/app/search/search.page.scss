@@ -128,36 +128,116 @@
   top: var(--ion-safe-area-top, 0px);
 }
 
-.searchresultnavigation {
-  position: absolute;
-  top: calc(100px + var(--ion-safe-area-top, 0px));
-  left: 0px;
-  background-color: #d5d5d5;
+/* Layout heights for the search page (see search.page.html) */
+$search-row-h: 64px;
+$search-nav-h: 44px;
+$search-info-h: 24px;
+$search-tabbar-h: 54px;
+
+/* Solid fixed header: status-bar inset + search row, then the pager bar
+   (only after a search) and the search-info line, stacked in normal flow. */
+app-search .search-header {
+  position: fixed;
+  top: 0;
+  left: 0;
   width: 100%;
-  height: 38px;
-  padding-left: 10px;
-  padding-right: 10px;
-  z-index: 999;
+  padding-top: var(--ion-safe-area-top, 0px);
+  background: var(--ion-background-color, #fff);
   display: flex;
   flex-direction: column;
+  z-index: 1000;
 }
 
-.nav-container {
+app-search .search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: $search-row-h;
+  padding: 0 12px 0 15px;
+}
+
+app-search .search-box {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  border: 1px solid #2e353d;
+  border-radius: 25px;
+  padding-left: 5px;
+  overflow: hidden;
+
+  ion-item.search-input {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+    min-height: 0 !important;
+    display: flex;
+    align-items: center;
+    --min-height: 46px;
+  }
+
+  ion-input.search-input {
+    width: 100%;
+    min-height: 0 !important;
+    display: block;
+  }
+}
+
+app-search .search-go-btn,
+app-search .search-gear-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  height: 38px;
-  gap: 8px;
+  flex-shrink: 0;
+  background-color: transparent;
+  padding: 0;
+  margin: 0;
+  border: none;
 
-  /* Keep pager text and arrow controls on the same vertical baseline */
-  >* {
-    position: relative;
-    top: 0 !important;
-    margin-top: 0 !important;
-    margin-bottom: 0 !important;
-    align-self: center;
+  ion-icon {
+    color: var(--app-text-primary);
   }
+}
+
+app-search .search-go-btn {
+  width: 35px;
+  height: 46px;
+
+  ion-icon {
+    font-size: 24px;
+  }
+}
+
+app-search .search-gear-btn {
+  width: 40px;
+  height: 40px;
+}
+
+app-search ion-menu-toggle {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.searchresultnavigation {
+  background-color: #d5d5d5;
+  width: 100%;
+  height: $search-nav-h;
+  padding-left: 10px;
+  padding-right: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+app-search .searchresultnavigation.show {
+  display: flex;
+}
+
+app-search .nav-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
 }
 
 .searchnav {
@@ -339,10 +419,10 @@ ion-item {
 .searchversedata {
   width: 100%;
   position: absolute;
-  top: calc(136px + var(--ion-safe-area-top, 0px));
+  top: calc(#{$search-row-h + $search-nav-h + $search-info-h} + var(--ion-safe-area-top, 0px));
   left: 0px;
   overflow: auto;
-  height: calc(100vh - 190px - var(--ion-safe-area-top, 0px) - var(--ion-safe-area-bottom, 0px));
+  height: calc(100vh - #{$search-row-h + $search-nav-h + $search-info-h + $search-tabbar-h} - var(--ion-safe-area-top, 0px) - var(--ion-safe-area-bottom, 0px));
   padding-bottom: 150px;
   z-index: 999;
 }
@@ -376,7 +456,7 @@ ion-item {
 }
 
 .font18 {
-  font: size 18px, imp !important;
+  font-size: 18px !important;
 }
 
 .black-color {
@@ -392,6 +472,26 @@ ion-item {
   color: #666666;
   text-transform: capitalize;
   text-align: center;
+}
+
+app-search .search-header .search-info {
+  height: $search-info-h;
+  line-height: $search-info-h;
+  padding: 0 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Centre the idle illustration in the space below the header */
+app-search .search-pic-wrap {
+  width: 100%;
+  text-align: center;
+  z-index: 0;
+
+  .search-pic {
+    top: calc(50vh - 140px + (#{$search-row-h} + var(--ion-safe-area-top, 0px)) / 2);
+  }
 }
 
 ion-item {
@@ -415,8 +515,6 @@ ion-item {
 .search-gear {
   font-size: 30px;
   position: relative;
-  top: 14px;
-  margin-left: 5px;
 }
 
 .search-input-pageno {
@@ -464,8 +562,13 @@ body.dark-theme {
       background: #1a1a1a !important;
     }
 
-    // Search input container - fix border-radius
-    div[style*="border:1px solid #2e353d"] {
+    // Solid header
+    .search-header {
+      background: #1a1a1a !important;
+    }
+
+    // Search input container
+    .search-box {
       border-color: #444 !important;
       background-color: #2d2d2d !important;
       border-radius: 25px !important;
