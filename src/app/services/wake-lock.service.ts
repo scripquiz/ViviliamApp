@@ -42,7 +42,7 @@ export class WakeLockService implements OnDestroy {
    * Acquires a wake lock to prevent the device screen from turning off
    * Uses the modern Web Wake Lock API with fallbacks for older devices
    */
-  async keepAwake(): Promise<void> {
+  async keepAwake(opts?: { noMaxTimeout?: boolean }): Promise<void> {
     // If already active, skip re-acquisition and just reset inactivity timeout
     if (this.keepAwakeActive) {
       console.log('Wake lock already active, resetting inactivity timeout');
@@ -59,8 +59,16 @@ export class WakeLockService implements OnDestroy {
     // Setup inactivity timeout
     this.resetInactivityTimeout();
 
-    // Setup max timeout (30 minutes)
-    this.setupMaxTimeout();
+    // Setup max timeout (30 minutes). Long audio playback opts out and keeps
+    // the lock alive by calling resetActivity() while it plays.
+    if (opts?.noMaxTimeout) {
+      if (this.maxTimeoutId) {
+        clearTimeout(this.maxTimeoutId);
+        this.maxTimeoutId = null;
+      }
+    } else {
+      this.setupMaxTimeout();
+    }
 
     try {
       // Release any existing wake lock first

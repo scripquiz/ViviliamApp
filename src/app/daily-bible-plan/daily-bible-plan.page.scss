@@ -1,0 +1,466 @@
+// Theme tokens. Light values match the original design; dark values follow
+// the palette used by bible-topics.
+:host {
+  --plan-pill: #edf3f8;
+  --plan-border: #edf3f8;
+  --plan-text: var(--ion-text-color, #000);
+  --plan-muted: #666;
+  --plan-faint: #888;
+  --plan-dim: #999;
+  --plan-accent: #3880ff;
+  --plan-on-accent: #fff;
+  --plan-red: #c00;
+  --plan-player-bg: #fff;
+  --plan-player-shadow: 0 -2px 8px rgba(0, 0, 0, 0.15);
+  --plan-player-border: transparent;
+  --plan-ctl: #333;
+  --plan-bar: #d7dde3;
+  --plan-backicon-bg: #fff;
+  --plan-backicon-color: inherit;
+}
+
+:host-context(body.dark-theme) {
+  --plan-pill: #253140;
+  --plan-border: #253140;
+  --plan-text: #e3edf7;
+  --plan-muted: #9fb0c0;
+  --plan-faint: #9fb0c0;
+  --plan-dim: #7d8e9f;
+  --plan-accent: #4c8dff;
+  --plan-on-accent: #fff;
+  --plan-red: #ff6b6b;
+  --plan-player-bg: #1c2530;
+  --plan-player-shadow: none;
+  --plan-player-border: #364657;
+  --plan-ctl: #e3edf7;
+  --plan-bar: #364657;
+  --plan-backicon-bg: #2d2d2d;
+  --plan-backicon-color: #e0e0e0;
+
+  ion-content {
+    --background: #141b22;
+    --color: var(--plan-text);
+  }
+}
+
+// Keep the last verse clear of the Android navigation / gesture bar
+// (edge-to-edge) when no player is shown, e.g. in read mode.
+ion-content {
+  --padding-bottom: calc(32px + var(--ion-safe-area-bottom, env(safe-area-inset-bottom, 0px)));
+}
+
+// Tamil title is 2px below Ionic's Android (md) title size of 20px.
+.title-ta {
+  font-size: 18px;
+}
+
+.backicon {
+  background-color: var(--plan-backicon-bg);
+  color: var(--plan-backicon-color);
+}
+
+.mode-toggle,
+.lang-toggle {
+  background: var(--plan-pill);
+  color: var(--plan-accent);
+  border-radius: 14px;
+  font-weight: 600;
+}
+
+.mode-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 30px;
+  margin-right: 6px;
+  font-size: 18px;
+}
+
+.lang-toggle {
+  padding: 4px 12px;
+  margin-right: 8px;
+  font-size: 14px;
+}
+
+// Compact day navigator: ‹ [📅 Today · Sun, 20 Dec] [Today] ›
+.day-bar {
+  --min-height: 40px;
+  --padding-top: 0;
+  --padding-bottom: 4px;
+}
+
+.day-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+}
+
+.day-arrow {
+  background: transparent;
+  color: var(--plan-accent);
+  font-size: 22px;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+
+  &:disabled {
+    opacity: 0.3;
+  }
+}
+
+.day-label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  background: var(--plan-pill);
+  color: var(--plan-text);
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 600;
+
+  ion-icon {
+    color: var(--plan-accent);
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.today-chip {
+  background: var(--plan-accent);
+  color: var(--plan-on-accent);
+  border-radius: 14px;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+// The popover may render outside :host, so the list carries its own colours.
+.mode-list {
+  --mode-sel-bg: #edf3f8;
+  --mode-accent: #3880ff;
+  padding: 6px;
+
+  ion-item {
+    --border-radius: 8px;
+    --inner-padding-end: 16px;
+  }
+
+  ion-icon[slot='start'] {
+    margin-inline-end: 12px;
+  }
+
+  ion-item.selected {
+    --background: var(--mode-sel-bg);
+
+    ion-icon[slot='start'] {
+      color: var(--mode-accent);
+    }
+
+    ion-label {
+      font-weight: 500;
+    }
+  }
+
+  .mode-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--mode-accent);
+    margin: 0;
+  }
+}
+
+:host-context(body.dark-theme) .plan-head .day-pill {
+  background: #253140;
+  color: #8db8ff;
+}
+
+:host-context(body.dark-theme) .mode-list {
+  --mode-sel-bg: #253140;
+  --mode-accent: #4c8dff;
+}
+
+.track-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.track {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--plan-border);
+  cursor: pointer;
+
+  &.active {
+    background: var(--plan-pill);
+    border-radius: 8px;
+
+    .track-title {
+      color: var(--plan-accent);
+      font-weight: 600;
+    }
+  }
+
+  .track-no {
+    color: var(--plan-faint);
+    min-width: 20px;
+    text-align: right;
+  }
+
+  .track-title {
+    flex: 1;
+    font-size: 16px;
+  }
+
+  ion-icon {
+    font-size: 22px;
+    color: var(--plan-accent);
+  }
+
+  ion-spinner {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.plan-head {
+  margin-bottom: 12px;
+
+  .meta {
+    color: var(--plan-muted);
+    font-size: 14px;
+    font-weight: 400;
+  }
+
+  // Darker blue than --plan-accent so 14px text keeps ≥4.5:1 contrast.
+  .day-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background: #e3ecfa;
+    color: #1f5fcf;
+    font-weight: 500;
+  }
+
+  .refs {
+    color: var(--plan-muted);
+    font-size: 14px;
+    margin-top: 6px;
+  }
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 32px 0;
+  color: var(--plan-muted);
+  text-align: center;
+}
+
+.retry {
+  background: var(--plan-accent);
+  color: var(--plan-on-accent);
+  border-radius: 6px;
+  padding: 6px 16px;
+}
+
+.chapter {
+  margin-bottom: 20px;
+  border-left: 3px solid transparent;
+  padding-left: 8px;
+
+  &.playing {
+    border-left-color: var(--plan-accent);
+  }
+}
+
+.chapter-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 18px;
+  margin: 8px 0;
+  cursor: pointer;
+
+  &.static {
+    cursor: default;
+  }
+
+  ion-icon {
+    font-size: 22px;
+    color: var(--plan-accent);
+  }
+}
+
+.verse {
+  line-height: 1.6;
+  margin: 4px 0;
+
+  sup {
+    color: var(--plan-faint);
+  }
+
+  ::ng-deep .showred {
+    color: var(--plan-red);
+  }
+
+  ::ng-deep .txtbold {
+    font-weight: bold;
+  }
+
+  ::ng-deep .textgrey {
+    color: var(--plan-dim);
+  }
+}
+
+// Latin script looks smaller than Tamil at the same size, so English verses
+// get 2px more than the 16px default.
+.lang-en .verse {
+  font-size: 18px;
+}
+
+.missing {
+  color: var(--plan-dim);
+  font-style: italic;
+}
+
+.player-spacer {
+  height: 150px;
+
+  &.large {
+    height: 200px;
+  }
+}
+
+.player {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  background: var(--plan-player-bg);
+  color: var(--plan-text);
+  box-shadow: var(--plan-player-shadow);
+  border-top: 1px solid var(--plan-player-border);
+  padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+
+  .now {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .now-count {
+    color: var(--plan-faint);
+    font-weight: normal;
+  }
+
+  .audio-error {
+    color: var(--plan-red);
+    font-size: 13px;
+    margin-top: 4px;
+  }
+
+  .seek {
+    --knob-size: 16px;
+    --bar-height: 4px;
+    --bar-border-radius: 2px;
+    --bar-background: var(--plan-bar);
+    --bar-background-active: var(--plan-accent);
+    --knob-background: var(--plan-accent);
+    // Half the knob on each side so it is not clipped at 0 / 100%.
+    padding: 0 8px;
+    min-height: 32px;
+
+    &::part(knob) {
+      width: var(--knob-size);
+      height: var(--knob-size);
+      top: calc(50% - var(--knob-size) / 2);
+      border-radius: 50%;
+      background: var(--knob-background);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .time {
+    font-size: 12px;
+    color: var(--plan-muted);
+    min-width: 40px;
+    text-align: center;
+  }
+
+  .ctl {
+    background: transparent;
+    font-size: 26px;
+    color: var(--plan-ctl);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &:disabled {
+      opacity: 0.3;
+    }
+
+    &.main {
+      background: var(--plan-accent);
+      color: var(--plan-on-accent);
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      font-size: 24px;
+
+      ion-spinner {
+        color: var(--plan-on-accent);
+        width: 22px;
+      }
+    }
+  }
+
+  // Listen mode: the player is the main control, so give it more room.
+  &.large {
+    padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
+
+    .now {
+      font-size: 17px;
+      margin-bottom: 6px;
+    }
+
+    .ctl {
+      font-size: 32px;
+
+      &.main {
+        width: 64px;
+        height: 64px;
+        font-size: 30px;
+      }
+    }
+  }
+}

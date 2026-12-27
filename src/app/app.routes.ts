@@ -76,6 +76,10 @@ export const routes: Routes = [
         loadComponent: () => import('./bible-topics/bible-topics.page').then(m => m.BibleTopicsPage)
     },
     {
+        path: 'daily-bible-plan',
+        loadComponent: () => import('./daily-bible-plan/daily-bible-plan.page').then(m => m.DailyBiblePlanPage)
+    },
+    {
         path: 'bible-topics/:id',
         loadComponent: () => import('./bible-topic-detail/bible-topic-detail.page').then(m => m.BibleTopicDetailPage)
     },

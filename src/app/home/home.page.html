@@ -90,7 +90,7 @@
               </div>
 
               <div class="audio-heading">
-                <span class="audio-title-center">Daily Audio 491.67</span>
+                <span class="audio-title-center">Daily Audio</span>
                 <span class="audio-subtitle">Hear God Every Day</span>
               </div>
 
@@ -169,24 +169,11 @@
 
         <!-- Quick links cards -->
         <div>
-          <ion-grid class="ion-no-padding">
-            <ion-row class="ion-align-items-center ion-justify-content-center">
-              <ion-col size="12">
-                <ion-card class="card simple-card" (click)="openExternalURLDirectly('https://viviliam.in/dmverse')">
-                  <h4 class="title card-item-daiy-header">
-                    <ion-icon name="book-outline"></ion-icon>&nbsp;&nbsp;Daily
-                    Memory Verse&nbsp;&nbsp;<ion-icon name="book-outline"></ion-icon>
-                  </h4>
-                </ion-card>
-              </ion-col>
-            </ion-row>
-          </ion-grid>
-
           <!-- Daily Bible Plan Card -->
           <ion-grid class="ion-no-padding">
             <ion-row class="ion-align-items-center ion-justify-content-center">
               <ion-col size="12">
-                <ion-card class="card simple-card" (click)="openExternalURLDirectly('https://vvlm.in/bible-plan')">
+                <ion-card class="card simple-card" (click)="openDailyBiblePlan()">
                   <h4 class="title card-item-daiy-header">
                     <ion-icon name="radio-button-off"></ion-icon>&nbsp;&nbsp;Daily Bible Plan&nbsp;&nbsp;<ion-icon
                       name="radio-button-off"></ion-icon>
@@ -211,6 +198,20 @@
             </ion-row>
           </ion-grid>
 
+          <!-- Daily Memory Verse Card -->
+          <ion-grid class="ion-no-padding">
+            <ion-row class="ion-align-items-center ion-justify-content-center">
+              <ion-col size="12">
+                <ion-card class="card simple-card" (click)="openExternalURLDirectly('https://viviliam.in/dmverse')">
+                  <h4 class="title card-item-daiy-header">
+                    <ion-icon name="book-outline"></ion-icon>&nbsp;&nbsp;Daily
+                    Memory Verse&nbsp;&nbsp;<ion-icon name="book-outline"></ion-icon>
+                  </h4>
+                </ion-card>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+
           <!-- Prayer Request Card -->
           <ion-grid class="ion-no-padding">
             <ion-row class="ion-align-items-center ion-justify-content-center">
@@ -226,14 +227,14 @@
             </ion-row>
           </ion-grid>
 
+          <!-- Viviliam Games Card (opens in the device's external browser) -->
           <ion-grid class="ion-no-padding">
             <ion-row class="ion-align-items-center ion-justify-content-center">
               <ion-col size="12">
-                <ion-card class="card simple-card"
-                  (click)="openExternalURLDirectly('https://viviliam.in/today/new/word-search')">
+                <ion-card class="card simple-card" (click)="openInExternalBrowser('https://games.viviliam.com')">
                   <h4 class="title card-item-daiy-header">
-                    <ion-icon name="add-circle-outline"></ion-icon>&nbsp;&nbsp;Word Search&nbsp;&nbsp;<ion-icon
-                      name="add-circle-outline"></ion-icon>
+                    <ion-icon name="game-controller-outline"></ion-icon>&nbsp;&nbsp;Viviliam Games&nbsp;&nbsp;<ion-icon
+                      name="game-controller-outline"></ion-icon>
                   </h4>
                 </ion-card>
               </ion-col>
@@ -278,22 +279,22 @@
           <ion-row class="ion-align-items-center ion-justify-content-center">
             <ion-col size="12">
               <ion-card class="card simple-card"
-                (click)="openExternalURLDirectly('https://viviliam.in/misc/new/sample')">
+                (click)="openExternalURLDirectly('https://viviliam.in/misc/new/scripquiz')">
                 <h4 class="title card-item-daiy-header">
-                  <ion-icon name="add-circle-outline" style="font-size: 30px"></ion-icon>&nbsp;&nbsp;Sample Games
+                  <ion-icon name="disc-outline" style="font-size: 30px"></ion-icon>&nbsp;&nbsp;Join ScripQuiz
                 </h4>
               </ion-card>
             </ion-col>
           </ion-row>
         </ion-grid>
 
+        <!-- ScripQuiz app card (opens in the device's external browser) -->
         <ion-grid class="ion-no-padding">
           <ion-row class="ion-align-items-center ion-justify-content-center">
             <ion-col size="12">
-              <ion-card class="card simple-card"
-                (click)="openExternalURLDirectly('https://viviliam.in/misc/new/scripquiz')">
+              <ion-card class="card simple-card" (click)="openInExternalBrowser('https://app.scripquiz.com')">
                 <h4 class="title card-item-daiy-header">
-                  <ion-icon name="disc-outline" style="font-size: 30px"></ion-icon>&nbsp;&nbsp;ScripQuiz
+                  <ion-icon name="bulb-outline" style="font-size: 30px"></ion-icon>&nbsp;&nbsp;ScripQuiz
                 </h4>
               </ion-card>
             </ion-col>
@@ -318,32 +319,6 @@
 
       <!-- Events Tab Content -->
       <div [ngStyle]="{'display': tabRowitemSelected==='2' ? 'block' : 'none'}">
-        <ion-grid class="ion-no-padding">
-          <ion-row class="ion-align-items-center ion-justify-content-center">
-            <ion-col size="12">
-              <ion-card class="card simple-card"
-                (click)="openExternalURLDirectly('https://viviliam.in/events/new/instructions')">
-                <h4 class="title card-item-daiy-header">
-                  <ion-icon name="reader-outline" style="font-size: 30px"></ion-icon>&nbsp;&nbsp;Events Instructions
-                </h4>
-              </ion-card>
-            </ion-col>
-          </ion-row>
-        </ion-grid>
-
-        <ion-grid class="ion-no-padding">
-          <ion-row class="ion-align-items-center ion-justify-content-center">
-            <ion-col size="12">
-              <ion-card class="card simple-card"
-                (click)="openExternalURLDirectly('https://viviliam.in/events/new/leaderboard')">
-                <h4 class="title card-item-daiy-header">
-                  <ion-icon name="podium-outline" style="font-size: 30px"></ion-icon>&nbsp;&nbsp;Leaderboard
-                </h4>
-              </ion-card>
-            </ion-col>
-          </ion-row>
-        </ion-grid>
-
         <ion-grid class="ion-no-padding">
           <ion-row class="ion-align-items-center ion-justify-content-center">
             <ion-col size="12">

@@ -1,0 +1,212 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title [class.title-ta]="tamil()">{{ tamil() ? 'தின வேத வாசிப்பு' : 'Daily Bible Plan' }}</ion-title>
+    <ion-buttons slot="start">
+      <button (click)="navBack()" class="backicon">
+        <ion-icon style="font-size: 24px" name="arrow-back-outline"></ion-icon>
+      </button>
+    </ion-buttons>
+    <ion-buttons slot="end">
+      <button
+        id="plan-mode-btn"
+        class="mode-toggle"
+        [attr.aria-label]="tamil() ? 'முறை: ' + currentMode().ta : 'Mode: ' + currentMode().en"
+      >
+        <ion-icon [name]="currentMode().icon"></ion-icon>
+      </button>
+      <button
+        class="lang-toggle"
+        (click)="toggleLang()"
+        [attr.aria-label]="tamil() ? 'Switch to English' : 'தமிழுக்கு மாற்று'"
+      >
+        {{ tamil() ? 'English' : 'தமிழ்' }}
+      </button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar class="day-bar">
+    <div class="day-row">
+      <button
+        class="day-arrow"
+        (click)="goTo(offset() - 1)"
+        [disabled]="offset() <= -maxOffset"
+        [attr.aria-label]="tamil() ? 'முந்தைய நாள்' : 'Previous day'"
+      >
+        <ion-icon name="chevron-back-outline"></ion-icon>
+      </button>
+      <button
+        class="day-label"
+        (click)="pickerOpen.set(true)"
+        [attr.aria-label]="tamil() ? 'தேதியைத் தேர்ந்தெடு' : 'Pick a date'"
+      >
+        <ion-icon name="calendar-outline"></ion-icon>
+        <span>{{ dayLabel() }}</span>
+      </button>
+      @if (offset() !== 0) {
+        <button class="today-chip" (click)="goTo(0)">Today</button>
+      }
+      <button
+        class="day-arrow"
+        (click)="goTo(offset() + 1)"
+        [disabled]="offset() >= maxOffset"
+        [attr.aria-label]="tamil() ? 'அடுத்த நாள்' : 'Next day'"
+      >
+        <ion-icon name="chevron-forward-outline"></ion-icon>
+      </button>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-popover trigger="plan-mode-btn" [dismissOnSelect]="true" alignment="end">
+  <ng-template>
+    <ion-list lines="none" class="mode-list">
+      @for (m of modes; track m.value) {
+        <ion-item
+          button
+          [detail]="false"
+          [class.selected]="mode() === m.value"
+          (click)="onModeChange(m.value)"
+        >
+          <ion-icon slot="start" [name]="m.icon"></ion-icon>
+          <ion-label>{{ tamil() ? m.ta : m.en }}</ion-label>
+          @if (mode() === m.value) {
+            <span slot="end" class="mode-dot" aria-hidden="true"></span>
+          }
+        </ion-item>
+      }
+    </ion-list>
+  </ng-template>
+</ion-popover>
+
+<ion-modal
+  [isOpen]="pickerOpen()"
+  (didDismiss)="pickerOpen.set(false)"
+  [initialBreakpoint]="1"
+  [breakpoints]="[0, 1]"
+  class="plan-date-modal"
+>
+  <ng-template>
+    <ion-datetime
+      presentation="date"
+      [value]="isoDate()"
+      [min]="minIso"
+      [max]="maxIso"
+      [locale]="locale"
+      (ionChange)="onDatePicked($event.detail.value)"
+    ></ion-datetime>
+  </ng-template>
+</ion-modal>
+
+<ion-content class="ion-padding" [class.lang-en]="!tamil()">
+  @if (day(); as d) {
+    <div class="plan-head">
+      <div class="meta">
+<span class="day-pill">Day {{ d.day }}</span> · {{ d.cnt }} {{ d.cnt === 1 ? 'chapter' : 'chapters' }} · {{ d.vrs }} verses
+      </div>
+      @if (mode() === 'listen') {
+        <div class="refs">{{ references().join(' · ') }}</div>
+      }
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="state"><ion-spinner name="crescent"></ion-spinner></div>
+  } @else if (loadError()) {
+    <div class="state">
+      {{ tamil() ? 'வாசிப்பை ஏற்ற முடியவில்லை.' : 'Could not load the reading.' }}
+      <button class="retry" (click)="load()">{{ tamil() ? 'மீண்டும் முயற்சி' : 'Retry' }}</button>
+    </div>
+  } @else if (!day()) {
+    <div class="state">{{ tamil() ? 'இந்த நாளுக்கு வாசிப்பு இல்லை.' : 'No reading for this day.' }}</div>
+  } @else if (showText()) {
+    @for (c of chapters(); track c.book + '-' + c.chapter; let i = $index) {
+      <section
+        class="chapter"
+        [id]="'plan-ch-' + i"
+        [class.playing]="mode() === 'both' && audio.index() === i && (audio.isPlaying() || audio.isLoading())"
+      >
+        <h3 class="chapter-title" [class.static]="mode() === 'read'" (click)="playChapter(i)">
+          <span>{{ c.title }}</span>
+          @if (mode() === 'both') {
+            <ion-icon
+              [name]="audio.index() === i && audio.isPlaying() ? 'pause' : 'volume-high-outline'"
+            ></ion-icon>
+          }
+        </h3>
+        @if (c.verses.length) {
+          @for (v of c.verses; track v.n) {
+            <p class="verse"><sup>{{ v.n }}</sup> <span [innerHTML]="v.html"></span></p>
+          }
+        } @else {
+          <p class="missing">
+            {{ tamil() ? 'இந்த அதிகாரம் உங்கள் வேதாகமத்தில் இல்லை.' : 'This chapter is not in your Bible.' }}
+          </p>
+        }
+      </section>
+    }
+  } @else {
+    <ol class="track-list">
+      @for (c of chapters(); track c.book + '-' + c.chapter; let i = $index) {
+        <li class="track" [class.active]="audio.index() === i" (click)="playChapter(i)">
+          <span class="track-no">{{ i + 1 }}</span>
+          <span class="track-title">{{ c.title }}</span>
+          @if (audio.index() === i && audio.isLoading()) {
+            <ion-spinner name="crescent"></ion-spinner>
+          } @else {
+            <ion-icon [name]="audio.index() === i && audio.isPlaying() ? 'pause' : 'play'"></ion-icon>
+          }
+        </li>
+      }
+    </ol>
+  }
+  @if (showPlayer()) {
+    <div class="player-spacer" [class.large]="mode() === 'listen'"></div>
+  }
+</ion-content>
+
+@if (showPlayer()) {
+  <div class="player" [class.large]="mode() === 'listen'">
+    <div class="now">
+      <span class="now-title">{{ nowPlaying() }}</span>
+      <span class="now-count">{{ audio.index() + 1 }} / {{ chapters().length }}</span>
+    </div>
+    @if (audio.error(); as err) {
+      <div class="audio-error">
+        @if (err === 'offline') {
+          {{ tamil() ? 'ஒலி கேட்க இணைய இணைப்பு தேவை.' : 'Audio needs an internet connection.' }}
+        } @else {
+          {{ tamil() ? 'இந்த அதிகாரத்திற்கு ஒலி கிடைக்கவில்லை.' : 'Audio is not available for this chapter.' }}
+        }
+      </div>
+    }
+    <ion-range
+      class="seek"
+      [min]="0"
+      [max]="audio.duration() || 1"
+      [value]="audio.currentTime()"
+      [disabled]="!audio.duration()"
+      (ionKnobMoveEnd)="onSeek($event.detail.value)"
+    ></ion-range>
+    <div class="controls">
+      <span class="time">{{ formatTime(audio.currentTime()) }}</span>
+      <button class="ctl" (click)="audio.previous()" aria-label="Previous chapter">
+        <ion-icon name="play-skip-back"></ion-icon>
+      </button>
+      <button class="ctl main" (click)="audio.toggle()" aria-label="Play or pause">
+        @if (audio.isLoading()) {
+          <ion-spinner name="crescent"></ion-spinner>
+        } @else {
+          <ion-icon [name]="audio.isPlaying() ? 'pause' : 'play'"></ion-icon>
+        }
+      </button>
+      <button
+        class="ctl"
+        (click)="audio.next()"
+        [disabled]="audio.index() >= chapters().length - 1"
+        aria-label="Next chapter"
+      >
+        <ion-icon name="play-skip-forward"></ion-icon>
+      </button>
+      <span class="time">{{ formatTime(audio.duration()) }}</span>
+    </div>
+  </div>
+}

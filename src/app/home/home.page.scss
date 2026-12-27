@@ -82,8 +82,10 @@ body {
   --knob-box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.6);
 }
 
-/* Ionic-specific styling for the slider knob */
-ion-range::part(knob) {
+/* Ionic-specific styling for the slider knob. Scoped to the home slider:
+   home.page uses ViewEncapsulation.None, so a bare ion-range selector leaks
+   into every other page's ranges (where --knob-top is undefined). */
+.home-audio-slider::part(knob) {
   width: var(--knob-size);
   height: var(--knob-size);
   background: var(--knob-background);
