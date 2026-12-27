@@ -1,8 +1,8 @@
 {
   "name": "viviliam",
-  "version": "0.0.1",
-  "author": "Ionic Framework",
-  "homepage": "https://ionicframework.com/",
+  "version": "4.10.2",
+  "author": "scripquiz",
+  "homepage": "https://play.google.com/store/apps/details?id=com.fredfrank.viviliam",
   "scripts": {
     "ng": "node --max_old_space_size=8192 ./node_modules/@angular/cli/bin/ng",
     "start": "node --max_old_space_size=8192 ./node_modules/@angular/cli/bin/ng serve",
@@ -70,5 +70,5 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.73.0"
   },
-  "description": "An Ionic project"
+  "description": "Viviliam, Tamil Bible app with reading plans, version comparison, notes, search and more."
 }
