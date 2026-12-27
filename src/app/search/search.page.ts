@@ -326,7 +326,43 @@ export class SearchPage {
           " and vnumber <>'0' order by a.bibleid,a.booknumber,a.cnumber, a.vnumber";
       console.log('Search qry ' + qry);
       this.database.executeSql(qry, []).then((data) => {
-        if (data.rows.length == 0) {
+        // SQL LIKE matches raw code points, so 'கடந்த' also hits 'கடந்து'
+        // (same code points + vowel sign ு). Re-check each row in JS and keep
+        // only matches that end on a whole letter, i.e. are not followed by a
+        // combining mark (\p{M}: Tamil vowel signs and ்).
+        const searchMode = this.authservice.searchOption.toUpperCase();
+        const terms: string[] =
+          searchMode == 'EXACT'
+            ? [this.toSearchForm(this.searchInput)]
+            : this.searchInput
+                .split(' ')
+                .filter((t: string) => t != '')
+                .map((t: string) => this.toSearchForm(t));
+        const termMatchers = terms.map(
+          (t) => new RegExp(this.escapeRegExp(t) + '(?!\\p{M})', 'iu')
+        );
+        // Longest first so a longer term wins over a shorter one it contains.
+        const highlightRegex = new RegExp(
+          '(?:' +
+            [...terms]
+              .sort((a, b) => b.length - a.length)
+              .map((t) => this.escapeRegExp(t))
+              .join('|') +
+            ')(?!\\p{M})',
+          'giu'
+        );
+        const matchedRows: any[] = [];
+        for (let r = 0; r < data.rows.length; r++) {
+          const row = data.rows.item(r);
+          const text = this.toVerseSearchForm(row.vers);
+          const isMatch =
+            searchMode == 'ANY'
+              ? termMatchers.some((m) => m.test(text))
+              : termMatchers.every((m) => m.test(text));
+          if (isMatch) matchedRows.push(row);
+        }
+
+        if (matchedRows.length == 0) {
           this.pager = 'Verse not found';
           this.showverse = 'hide';
         } else {
@@ -337,64 +373,28 @@ export class SearchPage {
           this.verseList = [];
           if (this.authservice.searchLanguage == 'Tamil') font = 'font16';
           else font = 'font18';
-          this.totalpages = parseInt((data.rows.length / 25).toString());
-          if (data.rows.length % 25 > 0) this.totalpages++;
+          this.totalpages = parseInt((matchedRows.length / 25).toString());
+          if (matchedRows.length % 25 > 0) this.totalpages++;
+          if (this.currentpage > this.totalpages)
+            this.currentpage = this.totalpages;
           var startIndex, endIndex;
           startIndex = this.currentpage * 25 - 25;
           endIndex = this.currentpage * 25 - 1;
-          if (this.currentpage == this.totalpages && data.rows.length % 25 > 0)
-            endIndex = (data.rows.length % 25) + this.currentpage * 25 - 25 - 1;
+          if (this.currentpage == this.totalpages && matchedRows.length % 25 > 0)
+            endIndex = (matchedRows.length % 25) + this.currentpage * 25 - 25 - 1;
           this.pager = 'Page ' + this.currentpage + ' of ' + this.totalpages;
-          var myarr = this.searchInput.split(' ');
           var sn = 1;
           for (var i = startIndex; i <= endIndex; i++) {
+            const row = matchedRows[i];
             this.versData = '';
-            var versetext = data.rows
-              .item(i)
-              .vers.split('&quot;')
-              .join('$$$$$$')
-              .split('&apos;')
-              .join('______')
-              .split('.')
-              .join('~~~~~~');
-            var vnumber = data.rows.item(i).vnumber;
-            var cnumber = data.rows.item(i).cnumber;
-            var bookname = data.rows.item(i).bookname;
+            var versetext = this.toVerseSearchForm(row.vers);
+            var vnumber = row.vnumber;
+            var cnumber = row.cnumber;
+            var bookname = row.bookname;
 
-            if (this.authservice.searchOption.toUpperCase() == 'EXACT') {
-              versetext = versetext.replace(
-                new RegExp(
-                  this.searchInput
-                    .split("'")
-                    .join('______')
-                    .split('"')
-                    .join('$$$$$$')
-                    .split('.')
-                    .join('~~~~~~'),
-                  'gi'
-                ),
-                '<span class=showYellow>$&</span>'
-              );
-            } else if (
-              this.authservice.searchOption.toUpperCase() == 'ANY' ||
-              this.authservice.searchOption.toUpperCase() == 'ALL'
-            ) {
-              for (var j = 0; j < myarr.length; j++) {
-                versetext = versetext.replace(
-                  new RegExp(
-                    myarr[j]
-                      .split("'")
-                      .join('______')
-                      .split('"')
-                      .join('$$$$$$')
-                      .split('.')
-                      .join('~~~~~~'),
-                    'gi'
-                  ),
-                  '###$&@@@'
-                );
-              }
-            }
+            // One pass for all terms, so a later term can't match inside an
+            // earlier highlight. ###/@@@ become <span> tags below.
+            versetext = versetext.replace(highlightRegex, '###$&@@@');
             versetext = versetext
               .split('______')
               .join('&apos;')
@@ -420,7 +420,7 @@ export class SearchPage {
             versetext = versetext.split('§').join('');
             versetext = versetext.split('⒫').join('');
             versetext = versetext.split('⒯').join('');
-            if (data.rows.item(i).bibleid == 2) {
+            if (row.bibleid == 2) {
               versetext = versetext
                 .split('[')
                 .join(
@@ -430,7 +430,7 @@ export class SearchPage {
                 );
               versetext = versetext.split(']').join('</span>');
             }
-            if (data.rows.item(i).bibleid == 3) {
+            if (row.bibleid == 3) {
               if (this.authservice.BSINumberShow == '1')
                 versetext = versetext
                   .split('[')
@@ -459,10 +459,10 @@ export class SearchPage {
             this.verseList.push({
               sn: sn,
               verseData: this.versData,
-              bibleid: data.rows.item(i).bibleid,
-              booknumber: data.rows.item(i).booknumber,
-              cnumber: data.rows.item(i).cnumber,
-              vnumber: data.rows.item(i).vnumber,
+              bibleid: row.bibleid,
+              booknumber: row.booknumber,
+              cnumber: row.cnumber,
+              vnumber: row.vnumber,
             });
             sn++;
           }
@@ -472,6 +472,35 @@ export class SearchPage {
       });
     }
   }
+  // Escape regex metacharacters in user input (e.g. the $$$$$$ quote placeholder).
+  private escapeRegExp(s: string): string {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  // Search term -> same placeholder form as toVerseSearchForm, NFC-normalized.
+  private toSearchForm(s: string): string {
+    return s
+      .normalize('NFC')
+      .split("'")
+      .join('______')
+      .split('"')
+      .join('$$$$$$')
+      .split('.')
+      .join('~~~~~~');
+  }
+
+  // Stored verse -> placeholder form used for matching and highlighting.
+  private toVerseSearchForm(vers: string): string {
+    return (vers || '')
+      .normalize('NFC')
+      .split('&quot;')
+      .join('$$$$$$')
+      .split('&apos;')
+      .join('______')
+      .split('.')
+      .join('~~~~~~');
+  }
+
   scrollTo() {
     setTimeout(() => {
       let b = document.getElementById('item1');

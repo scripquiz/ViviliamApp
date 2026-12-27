@@ -27,20 +27,14 @@
 
     <div class="searchresultnavigation {{ showSearchNavigation }}">
       <div class="nav-group">
-        <button class="search-nav-left" (click)="gotoPrevPage()">
-          <ion-icon
-            name="chevron-back"
-            style="font-size: 26px; color: var(--app-text-primary)"
-          ></ion-icon>
+        <button class="search-nav-left" aria-label="Previous page" (click)="gotoPrevPage()">
+          <ion-icon name="chevron-back"></ion-icon>
         </button>
 
         <span class="pages">{{ pager }}</span>
 
-        <button class="search-nav-right" (click)="gotoNextPage()">
-          <ion-icon
-            name="chevron-forward"
-            style="font-size: 26px; color: var(--app-text-primary)"
-          ></ion-icon>
+        <button class="search-nav-right" aria-label="Next page" (click)="gotoNextPage()">
+          <ion-icon name="chevron-forward"></ion-icon>
         </button>
       </div>
 
@@ -52,12 +46,7 @@
           (keyup.enter)="gotoPageNumber()"
         ></ion-input>
 
-        <button class="btn-go" (click)="gotoPageNumber()">
-          <ion-icon
-            name="arrow-forward"
-            style="font-size: 24px; color: var(--app-text-primary)"
-          ></ion-icon>
-        </button>
+        <button class="btn-go" aria-label="Go to page" (click)="gotoPageNumber()">Go</button>
       </div>
     </div>
 
