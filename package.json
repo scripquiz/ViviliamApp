@@ -10,7 +10,8 @@
     "build:with-db": "npm run build:prebuilt-db; npm run build",
     "build:prebuilt-db": "node ./scripts/build-prebuilt-db.mjs",
     "android:release:apk": "npm run build:prebuilt-db && ionic build --prod && npx cap sync android && cd android && gradlew clean && gradlew assembleRelease",
-    "android:release:aab": "npm run build:prebuilt-db && ionic build --prod && npx cap sync android && cd android && gradlew clean && gradlew bundleRelease",
+    "android:debug:apk": "npm run build:prebuilt-db && ionic build --configuration=development && npx cap sync android && cd android && gradlew assembleDebug",
+    "android:release:aab":"npm run build:prebuilt-db && ionic build --prod && npx cap sync android && cd android && gradlew clean && gradlew bundleRelease",
     "watch": "node --max_old_space_size=8192 ./node_modules/@angular/cli/bin/ng build --watch --configuration development",
     "test": "node --max_old_space_size=8192 ./node_modules/@angular/cli/bin/ng test",
     "lint": "node --max_old_space_size=8192 ./node_modules/@angular/cli/bin/ng lint"

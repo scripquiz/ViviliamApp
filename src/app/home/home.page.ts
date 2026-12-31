@@ -114,6 +114,12 @@ export class HomePage implements OnDestroy {
 
   public APIMessage: any = '';
   public database: DatabaseConnection;
+
+  // The audio error card shows a short title; offline gets its own wording so
+  // users aren't told the server failed when it's their connection.
+  get isOfflineError(): boolean {
+    return this.APIMessage === this.authservice.noNetWorkMessage;
+  }
   public tabRowitemSelected: any = '0';
   public orientation: any;
   public currentAudioIndex: any = 0;

@@ -47,10 +47,13 @@
         @if (!isAudioLoading && audioLoadError) {
         <div class="audio-error">
           <ion-card class="card">
-            <div class="card-item-header">
-              <span class="title" style="padding-left: 10px; display: inline-block">{{ APIMessage || 'Unable to load
-                audio' }}</span>
-              <ion-button (click)="loadAudioDirectly()" fill="clear" class="button-normal retry">
+            <div class="card-item-header status-header" role="alert">
+              <span class="status-dot" [class.offline]="isOfflineError" aria-hidden="true"></span>
+              <div class="status-text">
+                <span class="status-title">{{ isOfflineError ? 'No Internet' : 'Server Error' }}</span>
+                <span class="status-sub">{{ isOfflineError ? 'Check connection' : 'Try later' }}</span>
+              </div>
+              <ion-button (click)="loadAudioDirectly()" fill="outline" size="small" class="retry-slim">
                 Retry
               </ion-button>
             </div>
@@ -63,8 +66,8 @@
         {
         <div class="no-audio">
           <ion-card class="card">
-            <div class="card-item-header">
-              <span class="title" style="padding-left: 10px; display: inline-block">No audio today</span>
+            <div class="card-item-header status-header">
+              <span class="title status-text">No audio today</span>
               <ion-button (click)="loadAudioDirectly()" fill="clear" class="button-normal retry">
                 Refresh
               </ion-button>

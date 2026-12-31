@@ -3,15 +3,17 @@ import { Injectable, inject } from '@angular/core';
 import { AlertController } from '@ionic/angular/standalone';
 import { timeout } from 'rxjs/operators';
 import { DB_VERSION } from '../../app/core/db-version';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class AuthserviceProvider {
   private http = inject(HttpClient);
   alertController = inject(AlertController);
 
-  // The only place the API server address is set. Change it here and every
-  // API call and voice-over audio URL in the app follows.
-  readonly API_SERVER = 'https://apis.viviliam.com';
+  // API server address comes from src/environments: environment.ts for
+  // development builds (test server), environment.prod.ts for production.
+  // Every API call and voice-over audio URL in the app follows it.
+  readonly API_SERVER = environment.apiServer;
   API_URL = `${this.API_SERVER}/api/`;
   readonly VOICEOVER_URL = `${this.API_SERVER}/assets/voiceover/`;
 

@@ -6,6 +6,7 @@ export const environment = {
   production: false,
   enableLogs: true,
   enableNetworkLogs: true,
+  apiServer: 'https://apis.fredrick.in',
 };
 
 /*
